@@ -1,0 +1,7 @@
+node_modules
+dist
+*.ofx
+*.qfx
+comptes-export*.json
+.tokensave
+.playwright-mcp

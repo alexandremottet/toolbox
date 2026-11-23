@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" class="dark" style="background:#020617;color-scheme:dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Comptes</title>
+    <script>
+      try {
+        const t = localStorage.getItem('comptes-theme') || 'system';
+        const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        const root = document.documentElement;
+        root.classList.toggle('dark', dark);
+        // Hard-coded dark default avoids a white flash before CSS loads; switch only when light is wanted.
+        if (!dark) root.style.cssText = 'background:#f1f5f9;color-scheme:light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
