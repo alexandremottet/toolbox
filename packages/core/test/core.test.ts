@@ -166,6 +166,54 @@ describe('app data', () => {
     expect(removed.extracts.map((e) => e.id)).toEqual([ea!.id]);
   });
 
+  describe('overlapping extracts', () => {
+    const month = (prefix: string, from: number, to: number, fitId = (d: number) => `${prefix}${d}`) =>
+      ofx(
+        '333',
+        Array.from({ length: to - from + 1 }, (_, i) => {
+          const d = from + i;
+          const day = `202601${String(d).padStart(2, '0')}`;
+          return trn(fitId(d), day, `-${d}.00`, `X1234 SHOP ${d}`, `Paiement par carte X1234 SHOP ${d}`);
+        }),
+      );
+    const base = addExtract(createEmptyAppData(), 'jan.ofx', parseOfx(month('A', 1, 20))).data;
+
+    it('trusts an overlap where every operation is found again', () => {
+      const { report, data } = addExtract(base, 'next.ofx', parseOfx(month('A', 11, 30)));
+      expect(report).toMatchObject({ added: 10, duplicates: 10, fitIdChanged: 0 });
+      expect(report.overlaps).toEqual([
+        expect.objectContaining({ from: '2026-01-11', to: '2026-01-20', expected: 10, matched: 10, confidence: 1 }),
+      ]);
+      expect(data.operations).toHaveLength(30);
+    });
+
+    it('skips known operations re-exported under a new FITID', () => {
+      const { report, data } = addExtract(base, 'next.ofx', parseOfx(month('B', 11, 30)));
+      expect(report).toMatchObject({ added: 10, duplicates: 10, fitIdChanged: 10 });
+      expect(report.overlaps[0]!.confidence).toBe(1);
+      expect(data.operations).toHaveLength(30);
+    });
+
+    it('keeps genuine same-day twins', () => {
+      const twin = ofx('333', [trn('A5', '20260105', '-5.00', 'X1234 SHOP 5', 'x'), trn('Z5', '20260105', '-5.00', 'X1234 SHOP 5', 'x')]);
+      const { report } = addExtract(base, 'twin.ofx', parseOfx(twin));
+      expect(report).toMatchObject({ added: 1, duplicates: 1, fitIdChanged: 0 });
+    });
+
+    it('scores a mismatching overlap low', () => {
+      const other = ofx(
+        '333',
+        Array.from({ length: 10 }, (_, i) => trn(`C${i}`, `202601${11 + i}`, '-99.00', `X1234 ELSEWHERE ${i}`, 'x')),
+      );
+      const [check] = addExtract(base, 'odd.ofx', parseOfx(other)).report.overlaps;
+      expect(check).toMatchObject({ expected: 10, matched: 0, confidence: 0 });
+    });
+
+    it('reports nothing when dates do not overlap', () => {
+      expect(addExtract(base, 'feb.ofx', parseOfx(month('A', 21, 31))).report.overlaps).toEqual([]);
+    });
+  });
+
   it('round-trips export/import and merges saves', () => {
     const { data } = addExtract(createEmptyAppData(), 'a.ofx', parseOfx(A));
     data.overrides.merchantCategory['B:starbucks'] = 'leisure';

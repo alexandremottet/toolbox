@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { get } from 'idb-keyval';
 import { describe, expect, it } from 'vitest';
-import { fixtureData } from './fixture';
+import { fixtureData, fixtureOfx } from './fixture';
 import { renderApp, renders, rendersDuring } from './renderApp';
 
 const tab = (name: string) => screen.getByRole('button', { name });
@@ -168,5 +168,24 @@ describe('persistence', () => {
     first.unmount();
     await renderApp('keep');
     expect(tab('Brands')).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('extract import', () => {
+  const upload = async (text: string) => {
+    const { user, container } = await renderApp(fixtureData());
+    const input = container.querySelector<HTMLInputElement>('input[accept^=".ofx"]')!;
+    await user.upload(input, new File([text], 'next.ofx', { type: 'application/x-ofx' }));
+  };
+
+  it('skips operations re-exported under new bank ids and trusts the overlap', async () => {
+    await upload(fixtureOfx().replaceAll('<FITID>F', '<FITID>G'));
+    expect(await screen.findByRole('status')).toHaveTextContent(/0 new operations, 97 already known · overlap .* \(100% confidence\)/);
+    expect(screen.getByRole('alert')).toHaveTextContent('97 known operations came with a different bank id');
+  });
+
+  it('warns with a confidence score when the overlap does not match', async () => {
+    await upload(fixtureOfx().replaceAll('<FITID>F', '<FITID>H').replaceAll('<NAME>', '<NAME>OTHER '));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/suspicious overlap .* only 0\/97 operations found again \(0% confidence\)/);
   });
 });

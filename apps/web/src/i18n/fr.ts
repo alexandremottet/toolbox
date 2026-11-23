@@ -43,6 +43,11 @@ export const fr: Record<MessageKey, string> = {
   'import.merge': 'Fusionner',
   'import.replace': 'Remplacer',
   'toast.imported': '{file} : {added} nouvelles opérations, {dup} déjà connues',
+  'toast.overlapOk': 'chevauchement du {from} au {to} vérifié (confiance {pct})',
+  'toast.overlapLow':
+    '{file} : chevauchement suspect du {from} au {to}, seulement {matched}/{expected} opérations retrouvées (confiance {pct}). Vérifiez que c’est le bon compte et le bon extrait.',
+  'toast.fitIdChanged':
+    '{file} : {n} opérations déjà connues sous un autre identifiant banque (même date, montant et libellé), ignorées pour éviter les doublons.',
   'toast.loaded': '{file} chargé ({n} opérations)',
   'toast.merged': '{file} fusionné ({n} opérations)',
   'kpi.income': 'Revenus',

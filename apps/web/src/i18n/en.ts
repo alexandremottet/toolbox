@@ -40,6 +40,11 @@ export const en = {
   'import.merge': 'Merge',
   'import.replace': 'Replace',
   'toast.imported': '{file}: {added} new operations, {dup} already known',
+  'toast.overlapOk': 'overlap {from} to {to} checked ({pct} confidence)',
+  'toast.overlapLow':
+    '{file}: suspicious overlap from {from} to {to}, only {matched}/{expected} operations found again ({pct} confidence). Check it is the right account and extract.',
+  'toast.fitIdChanged':
+    '{file}: {n} known operations came with a different bank id (same date, amount and label), skipped to avoid duplicates.',
   'toast.loaded': 'Loaded {file} ({n} operations)',
   'toast.merged': 'Merged {file} ({n} operations)',
   'kpi.income': 'Income',

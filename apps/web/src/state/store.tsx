@@ -1,6 +1,7 @@
 import {
   addExtract,
   createEmptyAppData,
+  OVERLAP_MIN_CONFIDENCE,
   mergeAppData,
   normalizeAppData,
   parseAppData,
@@ -12,6 +13,7 @@ import { decodeOfx, parseOfx } from '@comptes/ofx';
 import { get, set } from 'idb-keyval';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
+import { createFormatters } from '../lib/format';
 import { deepEqual } from '../lib/stable';
 import { compactUi, pickUi, readUrlUi, UI_DEFAULTS, writeUrlUi, type SetUi, type Ui } from './ui';
 
@@ -19,7 +21,7 @@ const KEY = 'comptes-app-data';
 
 export interface Toast {
   id: number;
-  kind: 'ok' | 'error';
+  kind: 'ok' | 'warn' | 'error';
   text: string;
 }
 
@@ -83,7 +85,7 @@ const keepUnchanged = (prev: AppData, next: AppData): AppData =>
 const withUi = (stored: Record<string, string> | undefined, url: Partial<Ui>): Ui => ({ ...UI_DEFAULTS, ...pickUi(stored), ...url });
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [data, setData] = useState<AppData>(createEmptyAppData);
   // Read once at mount: writeUrlUi strips defaults before saved data finishes loading.
   const [urlUi] = useState(readUrlUi);
@@ -115,7 +117,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((kind: Toast['kind'], text: string) => {
     const id = Date.now() + Math.random();
     setToasts((all) => [...all, { id, kind, text }]);
-    setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), 5000);
+    // Warnings stay longer: they ask the user to check something.
+    setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), kind === 'warn' ? 20000 : 5000);
   }, []);
 
   const setUi = useCallback<SetUi>((patch) => setUiState((prev) => ({ ...prev, ...patch })), []);
@@ -146,12 +149,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (!item) continue;
           const r = addExtract(current, item.f.name, item.p);
           current = r.data;
-          toast('ok', t('toast.imported', { file: item.f.name, added: r.report.added, dup: r.report.duplicates }));
+          const file = item.f.name;
+          const f = createFormatters(locale);
+          const span = (o: { from: string; to: string }) => ({ from: f.date(o.from), to: f.date(o.to) });
+          const trusted = r.report.overlaps.filter((o) => o.confidence >= OVERLAP_MIN_CONFIDENCE);
+          const imported = t('toast.imported', { file, added: r.report.added, dup: r.report.duplicates });
+          toast('ok', [imported, ...trusted.map((o) => t('toast.overlapOk', { ...span(o), pct: f.pct(o.confidence, 0) }))].join(' · '));
+          if (r.report.fitIdChanged) toast('warn', t('toast.fitIdChanged', { file, n: r.report.fitIdChanged }));
+          for (const o of r.report.overlaps)
+            if (o.confidence < OVERLAP_MIN_CONFIDENCE)
+              toast(
+                'warn',
+                t('toast.overlapLow', { file, ...span(o), matched: o.matched, expected: o.expected, pct: f.pct(o.confidence, 0) }),
+              );
         }
         return current;
       });
     },
-    [toast, t],
+    [toast, t, locale],
   );
 
   const loadSave = useCallback(

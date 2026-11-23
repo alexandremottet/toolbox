@@ -4,6 +4,7 @@ export * from './brands';
 export * from './normalize';
 export * from './classify';
 export * from './appdata';
+export * from './overlap';
 export * from './analytics';
 export * from './naf';
 export * from './sublabels';

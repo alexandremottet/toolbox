@@ -1,6 +1,7 @@
 import { detectOwnerNames } from './normalize';
 import { firstMatch, type Rule } from '@comptes/rules';
 import { DEFAULT_SUBLABEL_RULES } from './sublabels';
+import { contentPool, overlapCheck, type OverlapCheck } from './overlap';
 import { APP_DATA_FORMAT, APP_DATA_VERSION } from './types';
 import type { Account, AppData, Extract, Operation, ParsedExtract } from './types';
 
@@ -78,15 +79,18 @@ export interface ImportReport {
   extracts: Extract[];
   added: number;
   duplicates: number;
+  /** Known operations the bank re-exported under a new FITID: skipped, matched on date + amount + label. */
+  fitIdChanged: number;
+  overlaps: OverlapCheck[];
 }
 
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-/** Merge a parsed bank extract into app data. Operations are deduplicated per account by FITID. */
+/** Merge a parsed bank extract into app data. Operations are deduplicated per account by FITID, then by content. */
 export function addExtract(data: AppData, fileName: string, parsed: ParsedExtract): { data: AppData; report: ImportReport } {
   const next: AppData = structuredClone(data);
   const byId = new Map(next.operations.map((o) => [o.id, o]));
-  const report: ImportReport = { extracts: [], added: 0, duplicates: 0 };
+  const report: ImportReport = { extracts: [], added: 0, duplicates: 0, fitIdChanged: 0, overlaps: [] };
 
   for (const acc of parsed.accounts) {
     const accountId = [acc.bankId, acc.branchId, acc.acctId].filter(Boolean).join('-');
@@ -117,12 +121,20 @@ export function addExtract(data: AppData, fileName: string, parsed: ParsedExtrac
       newOpCount: 0,
       hidden: false,
     };
+    const known = next.operations.filter((o) => o.accountId === accountId);
+    const pool = contentPool(known);
+    const matches = new Map(acc.operations.map((raw) => [raw, byId.get(`${accountId}:${raw.fitId}`)]));
+    for (const m of matches.values()) if (m) pool.remove(m);
+    for (const [raw, m] of matches) if (!m) matches.set(raw, pool.take(raw));
+    report.overlaps.push(...[overlapCheck(accountId, known, acc.operations, (raw) => !!matches.get(raw))].filter((c) => !!c));
+
     for (const raw of acc.operations) {
       const id = `${accountId}:${raw.fitId}`;
-      const existing = byId.get(id);
+      const existing = matches.get(raw) ?? byId.get(id);
       if (existing) {
         if (!existing.sources.includes(extract.id)) existing.sources.push(extract.id);
         report.duplicates++;
+        if (existing.id !== id) report.fitIdChanged++;
         continue;
       }
       const op: Operation = { ...raw, id, accountId, sources: [extract.id] };
