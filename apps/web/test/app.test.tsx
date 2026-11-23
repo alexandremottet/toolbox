@@ -108,6 +108,13 @@ describe('operations render budget', () => {
     expect(screen.getByRole('button', { name: 'Previous month' })).toBeEnabled();
   });
 
+  it('flags a period that goes past the last operation', async () => {
+    const { user } = await renderApp(fixtureData(), '/?tab=categories');
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'm2026-12');
+    expect(screen.getByRole('note')).toHaveTextContent('Month not over yet: operations known up to');
+  });
+
   it('renders category options only when a select is focused', async () => {
     const { user } = await renderApp(fixtureData(), '/?tab=operations');
     const select = within(opRows()[0]!).getByRole('combobox', { name: 'Category' });

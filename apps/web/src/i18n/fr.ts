@@ -10,6 +10,8 @@ export const fr: Record<MessageKey, string> = {
   'tab.settings': 'Réglages',
   'period.last12': '12 derniers mois',
   'period.all': 'Tout',
+  'period.partial':
+    'Mois pas encore terminé : opérations connues jusqu’au {date}. Des dépenses ou revenus peuvent manquer, montants et pourcentages provisoires.',
   'period.years': 'Années',
   'period.months': 'Mois',
   'period.prevMonth': 'Mois précédent',
@@ -143,6 +145,11 @@ export const fr: Record<MessageKey, string> = {
   'settings.internalBody':
     'Les virements vers/depuis ces noms sont des mouvements entre tes comptes, exclus des revenus et dépenses. Un nom par ligne.',
   'settings.internalCount': '{n} opérations actuellement internes',
+  'settings.salary': 'Mois du salaire',
+  'settings.salaryBody':
+    'Un salaire versé en fin de mois finance le mois suivant : il est compté dans ce mois-là pour les revenus et les pourcentages (la date affichée ne change pas).',
+  'settings.salaryToggle': 'Rattacher le salaire au mois suivant',
+  'settings.salaryFromDay': 'à partir du jour',
   'settings.logos': 'Logos des marques',
   'settings.logosBody':
     'Les logos automatiques sont des favicons récupérés par domaine. Seul le domaine est envoyé. Les logos choisis sont intégrés dans App Data.',

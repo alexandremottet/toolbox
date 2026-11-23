@@ -196,6 +196,17 @@ const CATEGORY_PRECEDENCE: Rule<PrecedenceCtx, CategoryId>[] = [
   { when: () => true, then: ({ d }) => d.baseCategory },
 ];
 
+const firstOfNextMonth = (date: string) => {
+  const [y, m] = date.split('-').map(Number) as [number, number];
+  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+};
+
+/** A salary paid at the end of a month funds the next one. */
+export const periodDate = (date: string, category: CategoryId, salaryNextMonthFromDay: number) =>
+  category === 'salary' && salaryNextMonthFromDay > 0 && Number(date.slice(8, 10)) >= salaryNextMonthFromDay
+    ? firstOfNextMonth(date)
+    : date;
+
 const autoLogo = (l?: MerchantLookup): LogoChoice | undefined =>
   l?.status === 'found' && l.logo ? { kind: 'url', value: l.logo, source: AUTO_LOGO_SOURCE } : undefined;
 
@@ -226,6 +237,7 @@ export function enrich(data: AppData): EnrichedOperation[] {
       logo: data.logos?.[d.merchantKey] ?? autoLogo(d.lookup),
       category,
       subLabel: subLabel(op, category),
+      periodDate: periodDate(op.date, category, data.settings.salaryNextMonthFromDay ?? 0),
       hidden,
       visible: op.sources.some((s) => !hiddenExtracts.has(s)) && !hidden,
     };

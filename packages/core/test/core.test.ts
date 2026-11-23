@@ -214,6 +214,23 @@ describe('app data', () => {
     });
   });
 
+  it('counts a late salary in the next month', () => {
+    const late = ofx('444', [
+      trn('s1', '20261023', '4000.00', 'ACME SAS SALAIRE', 'Virement en votre faveur ACME SAS SALAIRE'),
+      trn('s2', '20261205', '4000.00', 'ACME SAS SALAIRE', 'Virement en votre faveur ACME SAS SALAIRE'),
+      trn('d1', '20261110', '-400.00', 'X1234 DELIVEROO', 'Paiement par carte X1234 DELIVEROO'),
+    ]);
+    const { data } = addExtract(createEmptyAppData(), 'late.ofx', parseOfx(late));
+    const nov = { from: '2026-11-01', to: '2026-11-30' };
+    const by = Object.fromEntries(enrich(data).map((o) => [o.fitId, o]));
+    expect(by['s1']).toMatchObject({ date: '2026-10-23', periodDate: '2026-11-01' });
+    expect(by['s2']!.periodDate).toBe('2026-12-05');
+    expect(analyze(enrich(data), nov)).toMatchObject({ income: 4000, expenses: 400 });
+    expect(analyze(enrich(data), nov).expensesByCategory[0]!.shareOfIncome).toBe(0.1);
+    data.settings.salaryNextMonthFromDay = 0;
+    expect(analyze(enrich(data), nov).income).toBe(0);
+  });
+
   it('round-trips export/import and merges saves', () => {
     const { data } = addExtract(createEmptyAppData(), 'a.ofx', parseOfx(A));
     data.overrides.merchantCategory['B:starbucks'] = 'leisure';

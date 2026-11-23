@@ -39,7 +39,7 @@ export function createEmptyAppData(): AppData {
     operations: [],
     hiddenOps: [],
     overrides: { merchantCategory: {}, opCategory: {}, merchantDomain: {}, merchantLabel: {}, opSubLabel: {} },
-    settings: { selfNames: [], logoProvider: 'google', onlineLookup: true, lookupProviders: {} },
+    settings: { selfNames: [], logoProvider: 'google', onlineLookup: true, lookupProviders: {}, salaryNextMonthFromDay: 20 },
     lookups: {},
     customCategories: [],
     subLabelRules: structuredClone(DEFAULT_SUBLABEL_RULES),

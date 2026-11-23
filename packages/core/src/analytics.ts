@@ -90,7 +90,7 @@ export function opValue(op: Pick<EnrichedOperation, 'amount' | 'category'>, regi
 export function filterOps(ops: EnrichedOperation[], f: AnalysisFilter = {}): EnrichedOperation[] {
   const accounts = f.accountIds?.length ? new Set(f.accountIds) : undefined;
   return ops.filter(
-    (o) => o.visible && (!accounts || accounts.has(o.accountId)) && (!f.from || o.date >= f.from) && (!f.to || o.date <= f.to),
+    (o) => o.visible && (!accounts || accounts.has(o.accountId)) && (!f.from || o.periodDate >= f.from) && (!f.to || o.periodDate <= f.to),
   );
 }
 
@@ -117,13 +117,13 @@ export function analyze(all: EnrichedOperation[], filter: AnalysisFilter = {}, r
   const months = new Map<string, MonthTotal>();
   const merchants = new Map<string, MerchantTotal>();
 
-  const dates = ops.map((o) => o.date).sort();
+  const dates = ops.map((o) => o.periodDate).sort();
   const span = dates.length ? monthRange(dates[0]!.slice(0, 7), dates[dates.length - 1]!.slice(0, 7)) : [];
   for (const m of span) months.set(m, { month: m, income: 0, expenses: 0, net: 0, savingsRate: 0, byCategory: {} });
 
   for (const op of ops) {
     const g = categoryGroup(op.category);
-    const month = op.date.slice(0, 7);
+    const month = op.periodDate.slice(0, 7);
     const mt = months.get(month)!;
     if (g === 'neutral') {
       if (op.amount < 0) internalOut -= op.amount;

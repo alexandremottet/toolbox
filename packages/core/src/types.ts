@@ -131,6 +131,8 @@ export interface Settings {
   onlineLookup: boolean;
   /** Enabled state per lookup provider id (missing = enabled). */
   lookupProviders: Record<string, boolean>;
+  /** Salary received on or after this day of the month counts for the next month (0 = off). */
+  salaryNextMonthFromDay: number;
 }
 
 /** Built-in merchants whose label is translated by the UI. */
@@ -172,6 +174,8 @@ export interface EnrichedOperation extends Operation {
   logo?: LogoChoice;
   category: CategoryId;
   subLabel?: string;
+  /** Date used for periods and months: the operation date, or the 1st of next month for a late salary. */
+  periodDate: string;
   visible: boolean;
   hidden: boolean;
 }

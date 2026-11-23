@@ -11,6 +11,8 @@ import { countRender } from './lib/renderCount';
 import { useStableItems } from './lib/stable';
 import * as A from './state/actions';
 import { periodRange } from './state/period';
+import { AlertTriangle } from 'lucide-react';
+import { useFormat } from './lib/format';
 import { useSecrets } from './state/secrets';
 import { useStore } from './state/store';
 import { useLookupQueue } from './state/useLookupQueue';
@@ -31,6 +33,7 @@ import {
   LogosCard,
   LookupCard,
   OverridesCard,
+  SalaryMonthCard,
   SubLabelRulesCard,
 } from './views/SettingsView';
 import type { MerchantActions } from './views/types';
@@ -81,6 +84,7 @@ function Shell() {
   const store = useStore();
   const { data, ui, setUi, apply, loaded } = store;
   const { t } = useI18n();
+  const fmt = useFormat();
   const { registry } = useCategories();
   const [theme, nextTheme] = useTheme();
   const [secrets, setSecrets] = useSecrets();
@@ -95,8 +99,8 @@ function Shell() {
     (o) => o.id,
   );
   const lastDate = useMemo(() => ops.reduce((m, o) => (o.date > m ? o.date : m), ''), [ops]);
-  const years = useMemo(() => [...new Set(ops.map((o) => o.date.slice(0, 4)))].sort().reverse(), [ops]);
-  const months = useMemo(() => [...new Set(ops.map((o) => o.date.slice(0, 7)))].sort().reverse(), [ops]);
+  const years = useMemo(() => [...new Set(ops.map((o) => o.periodDate.slice(0, 4)))].sort().reverse(), [ops]);
+  const months = useMemo(() => [...new Set(ops.map((o) => o.periodDate.slice(0, 7)))].sort().reverse(), [ops]);
   const filter = useMemo(
     () => ({ ...periodRange(ui.period, lastDate), accountIds: ui.account ? [ui.account] : [] }),
     [ui.period, ui.account, lastDate],
@@ -106,7 +110,9 @@ function Shell() {
     () =>
       ops.filter(
         (o) =>
-          (!filter.from || o.date >= filter.from) && (!filter.to || o.date <= filter.to) && (!ui.account || o.accountId === ui.account),
+          (!filter.from || o.periodDate >= filter.from) &&
+          (!filter.to || o.periodDate <= filter.to) &&
+          (!ui.account || o.accountId === ui.account),
       ),
     [ops, filter, ui.account],
   );
@@ -229,6 +235,15 @@ function Shell() {
           />
         ) : (
           <>
+            {tab !== 'settings' && tab !== 'extracts' && filter.to && lastDate && filter.to > lastDate && (
+              <p
+                role="note"
+                className="mb-4 flex items-start gap-2 rounded-xl border border-amber-300/70 bg-amber-50/80 px-3 py-2 text-sm text-amber-800 backdrop-blur dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                {t('period.partial', { date: fmt.date(lastDate) })}
+              </p>
+            )}
             {tab === 'overview' && <OverviewView analysis={analysis} onEditLogo={setLogoFor} />}
             {tab === 'categories' && (
               <CategoriesView
@@ -302,6 +317,10 @@ function Shell() {
                   names={data.settings.selfNames}
                   internalCount={ops.filter((o) => o.category === 'internal').length}
                   onSave={(n) => apply(A.patchSettings({ selfNames: n }))}
+                />
+                <SalaryMonthCard
+                  day={data.settings.salaryNextMonthFromDay}
+                  onDay={(d) => apply(A.patchSettings({ salaryNextMonthFromDay: d }))}
                 />
                 <LogosCard provider={data.settings.logoProvider} onProvider={(p) => apply(A.patchSettings({ logoProvider: p }))} />
                 <LookupCard

@@ -8,6 +8,8 @@ export const en = {
   'tab.settings': 'Settings',
   'period.last12': 'Last 12 months',
   'period.all': 'All time',
+  'period.partial':
+    'Month not over yet: operations known up to {date}. Some expenses or income may be missing, amounts and percentages are provisional.',
   'period.years': 'Years',
   'period.months': 'Months',
   'period.prevMonth': 'Previous month',
@@ -140,6 +142,11 @@ export const en = {
   'settings.internalBody':
     'Transfers to/from these names are moves between your own accounts and are excluded from income and expenses. One name per line.',
   'settings.internalCount': '{n} operations currently internal',
+  'settings.salary': 'Salary month',
+  'settings.salaryBody':
+    'A salary paid at the end of a month funds the next one: it counts in that month for income and percentages (the displayed date does not change).',
+  'settings.salaryToggle': 'Count salary in the next month',
+  'settings.salaryFromDay': 'from day',
   'settings.logos': 'Brand logos',
   'settings.logosBody':
     'Automatic logos are favicons fetched by brand domain. Only the domain is sent. Logos you pick are embedded in the app data.',

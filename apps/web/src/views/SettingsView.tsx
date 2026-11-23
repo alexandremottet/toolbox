@@ -135,6 +135,31 @@ export function LookupCard(p: LookupProps) {
   );
 }
 
+export function SalaryMonthCard({ day, onDay }: { day: number; onDay: (d: number) => void }) {
+  const { t } = useI18n();
+  return (
+    <Card title={t('settings.salary')}>
+      <p className="mb-3 text-sm text-slate-600 dark:text-slate-300">{t('settings.salaryBody')}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Toggle checked={day > 0} onChange={(on) => onDay(on ? 20 : 0)} label={t('settings.salaryToggle')} />
+        {day > 0 && (
+          <label className="inline-flex items-center gap-2 text-sm">
+            {t('settings.salaryFromDay')}
+            <input
+              type="number"
+              min={1}
+              max={31}
+              className="field w-16 py-0.5"
+              value={day}
+              onChange={(e) => onDay(Math.min(31, Math.max(1, Number(e.target.value) || 1)))}
+            />
+          </label>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="inline-flex cursor-pointer items-center gap-2">
