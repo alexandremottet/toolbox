@@ -11,6 +11,13 @@ const setOrDelete = <V>(map: Record<string, V>, key: string, value: V | null | u
 export const setMerchantCategory: Mutator<[string, CategoryId | null]> = (key, cat) => (d) =>
   setOrDelete(d.overrides.merchantCategory, key, cat);
 export const setOpCategory: Mutator<[string, CategoryId | null]> = (id, cat) => (d) => setOrDelete(d.overrides.opCategory, id, cat);
+/** Category picked on one operation applies to its whole merchant; self transfers ignore merchant overrides, so they stay per-operation. */
+export const setOpMerchantCategory: Mutator<[{ id: string; merchantKey: string }, CategoryId | null]> = (op, cat) => (d) => {
+  if (op.merchantKey === 'SELF') return setOrDelete(d.overrides.opCategory, op.id, cat);
+  if (cat === null && op.id in d.overrides.opCategory) return void delete d.overrides.opCategory[op.id];
+  delete d.overrides.opCategory[op.id];
+  setOrDelete(d.overrides.merchantCategory, op.merchantKey, cat);
+};
 export const setOpSubLabel: Mutator<[string, string | null]> = (id, label) => (d) => {
   if (label === null) delete d.overrides.opSubLabel[id];
   else d.overrides.opSubLabel[id] = label;

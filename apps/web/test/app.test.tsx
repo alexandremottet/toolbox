@@ -79,6 +79,35 @@ describe('operations render budget', () => {
     expect(opRows()).toHaveLength(count);
   });
 
+  it('applies a category picked on one operation to the whole merchant', async () => {
+    const { user } = await renderApp(fixtureData(), '/?tab=operations');
+    await user.type(screen.getByRole('textbox', { name: /Search label|Rechercher/ }), 'boulangerie');
+    const select = within(opRows()[0]!).getByRole('combobox', { name: 'Category' });
+    await user.click(select);
+    await user.selectOptions(select, 'leisure');
+    await waitFor(() => opRows().forEach((r) => expect(within(r).getByRole('combobox', { name: 'Category' })).toHaveValue('leisure')));
+    expect(opRows()).toHaveLength(12);
+    await waitFor(async () => {
+      const saved = await get('comptes-app-data');
+      expect(Object.values(saved?.overrides.merchantCategory ?? {})).toEqual(['leisure']);
+      expect(saved?.overrides.opCategory).toEqual({});
+    });
+  });
+
+  it('narrows to one month and steps between months', async () => {
+    const { user } = await renderApp(fixtureData(), '/?tab=operations');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'm2026-03');
+    expect(opRows()).toHaveLength(9);
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.getByRole('combobox', { name: 'Period' })).toHaveValue('m2026-04');
+    expect(opRows()).toHaveLength(8);
+    expect(new URLSearchParams(location.search).get('period')).toBe('m2026-04');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'm2026-12');
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    for (const name of ['Overview', 'Categories', 'Brands']) await user.click(tab(name));
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeEnabled();
+  });
+
   it('renders category options only when a select is focused', async () => {
     const { user } = await renderApp(fixtureData(), '/?tab=operations');
     const select = within(opRows()[0]!).getByRole('combobox', { name: 'Category' });

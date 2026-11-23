@@ -48,6 +48,9 @@ const KEYWORD_TABLE: readonly (readonly [RegExp, CategoryId])[] = [
 
 const COMPANY = /\b(SAS|SA|SARL|SASU|EURL|GMBH|LTD|LIMITED|INC|LLC|BV|SPA|SNC|SCI)\b|SALAIRE|PAIE\b|REMUNERATION/;
 const TRANSFER_KINDS: OperationKind[] = ['transfer-in', 'transfer-out', 'cancel'];
+// Bank-generated lines: a brand match there is a false positive ("TOTAL INCIDENTS" is not TotalEnergies).
+const BANK_KINDS: OperationKind[] = ['fee', 'interest', 'loan'];
+const SAVINGS = /^(LIVRET|LDD|LEP|PEL|CEL|COMPTE EPARGNE|EPARGNE)\b/;
 
 interface Ctx {
   op: Operation;
@@ -118,6 +121,13 @@ const MERCHANT_RULES: Rule<Ctx, Derived>[] = [
     then: { ...builtin('SELF', 'self', 'internal'), selfTransfer: true },
   },
   {
+    when: (c) => !!c.counterpart && !c.brand && SAVINGS.test(c.counterpart),
+    then: (c) => {
+      const { key, label } = cleanMerchant(c.counterpart!);
+      return { merchantKey: `P:${key}`, merchant: label, baseCategory: 'internal' };
+    },
+  },
+  {
     when: (c) => !!c.counterpart && !c.brand,
     then: (c) => {
       const { key, label } = cleanMerchant(c.counterpart!);
@@ -137,8 +147,10 @@ const MERCHANT_RULES: Rule<Ctx, Derived>[] = [
   {
     when: (c) => c.kind === 'loan',
     then: (c) => {
-      const acct = /^\d{5,}/.exec(c.op.name)?.[0] ?? '';
-      return builtin(`LOAN:${acct}`, 'loan', 'housing', acct.slice(-4));
+      const acct = /^\d{5,}/.exec(c.op.name)?.[0];
+      if (acct) return builtin(`LOAN:${acct}`, 'loan', 'housing', acct.slice(-4));
+      const { key, label } = cleanMerchant(c.op.name.replace(/\s+ECH\b.*$/i, ''));
+      return { merchantKey: `LOAN:${key}`, merchant: label, baseCategory: 'housing' };
     },
   },
   {
@@ -147,6 +159,7 @@ const MERCHANT_RULES: Rule<Ctx, Derived>[] = [
   },
   { when: (c) => c.kind === 'check', then: builtin('CHECKS', 'checks', 'cash') },
   { when: (c) => c.kind === 'cash', then: builtin('CASH', 'cash', 'cash') },
+  { when: (c) => c.kind === 'interest' && c.op.amount < 0, then: builtin('INTEREST:DEBIT', 'interest', 'bank-fees') },
   { when: (c) => c.kind === 'interest', then: builtin('INTEREST', 'interest', 'other-income') },
   { when: () => true, then: merchantFromLabel },
 ];
@@ -155,12 +168,13 @@ function derive(op: Operation, data: AppData, checkCounts: Map<number, number>):
   const kind = detectKind(op);
   const isTransfer = TRANSFER_KINDS.includes(kind);
   const counterpart = isTransfer ? transferCounterpart(op.name) : undefined;
+  const brand = matchBrand(op.name, isTransfer ? '' : op.memo);
   const ctx: Ctx = {
     op,
     kind,
     text: normalizeText(op.name),
     counterpart,
-    brand: matchBrand(op.name, isTransfer ? '' : op.memo),
+    brand: BANK_KINDS.includes(kind) && brand?.category !== 'bank-fees' ? undefined : brand,
     selfNames: data.settings.selfNames,
     lookups: data.lookups ?? {},
     checkCounts,

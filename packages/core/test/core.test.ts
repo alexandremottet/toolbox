@@ -68,6 +68,69 @@ describe('normalize', () => {
   });
 });
 
+const lcl = (trns: [id: string, date: string, amt: string, type: string, name: string, memo?: string][]) =>
+  ofx(
+    '222',
+    trns.map(
+      ([id, date, amt, type, name, memo = '']) =>
+        `<STMTTRN>\n<TRNTYPE>${type}\n<DTPOSTED>${date}\n<TRNAMT>${amt}\n<FITID>${id}\n<NAME>${name}\n<MEMO>${memo}\n</STMTTRN>`,
+    ),
+  );
+
+describe('labels without memo (LCL)', () => {
+  const { data } = addExtract(
+    createEmptyAppData(),
+    'lcl.ofx',
+    parseOfx(
+      lcl([
+        ['1', '20260105', '-622.23', 'DEBIT', 'PRET IMMOBILIER ECH 05/01/26'],
+        ['2', '20260126', '-16.00', 'XFER', 'Total Incidents Fonctionnement'],
+        ['3', '20260127', '-4.35', 'DEBIT', 'COTISATION MENSUELLE CARTE 4162'],
+        ['4', '20260401', '-1.49', 'INT', 'INTERETS DEBITEURS AU 31 03 26'],
+        ['5', '20260116', '-20.00', 'ATM', 'CB RETRAIT DU 15/01', 'CB RETRAIT DU 15/01'],
+        ['6', '20260112', '-311.17', 'XFER', 'PRLV SEPA SDC MENESTREL'],
+        ['7', '20260105', '-200.00', 'XFER', 'VIR.PERMANENT Livret A'],
+        ['8', '20260703', '-16.25', 'XFER', 'PRLV SEPA SAVELYS'],
+        ['9', '20260120', '-12.00', 'XFER', 'PRLV SEPA MEDIAPART by Adyen'],
+        ['10', '20260420', '-12.00', 'XFER', 'PRLV SEPA MEDIAPART'],
+        ['11', '20260105', '-6.00', 'XFER', 'PRLV SEPA ACTION CONTRE LA FAIM'],
+        ['12', '20260106', '-42.37', 'XFER', 'PRLV SEPA ALS ACTION LOGEMENT S'],
+        ['13', '20260125', '-6.00', 'XFER', 'PRLV SEPA SOME LOCAL SHOP'],
+      ]),
+    ),
+  );
+  const by = Object.fromEntries(enrich(data).map((o) => [o.fitId, o]));
+
+  it('reads kind from NAME', () => {
+    expect(by['1']).toMatchObject({ kind: 'loan', category: 'housing', merchant: 'Pret Immobilier' });
+    expect(by['2']).toMatchObject({ kind: 'fee', category: 'bank-fees' });
+    expect(by['2']!.brandId).toBeUndefined();
+    expect(by['3']).toMatchObject({ kind: 'fee', category: 'bank-fees' });
+    expect(by['4']).toMatchObject({ kind: 'interest', category: 'bank-fees' });
+    expect(by['5']).toMatchObject({ kind: 'cash', category: 'cash' });
+  });
+
+  it('identifies direct debits behind PRLV SEPA', () => {
+    expect(by['6']!.category).toBe('housing');
+    expect(by['8']).toMatchObject({ brandId: 'savelys', category: 'utilities' });
+    expect(by['9']!.merchantKey).toBe(by['10']!.merchantKey);
+    expect(by['11']!.category).toBe('donations');
+    expect(by['12']!.category).toBe('housing');
+    expect(by['13']).toMatchObject({ merchantKey: 'M:SOME LOCAL SHOP', merchant: 'Some Local Shop' });
+  });
+
+  it('treats standing orders to savings as internal', () => {
+    expect(transferCounterpart('VIR.PERMANENT Livret A')).toBe('LIVRET A');
+    expect(by['7']!.category).toBe('internal');
+  });
+
+  it('migrates overrides keyed on the old PRLV label', () => {
+    const saved = { ...data, overrides: { ...data.overrides, merchantCategory: { 'M:PRLV SEPA SOME LOCAL SHOP': 'leisure' as const } } };
+    const ops = enrich(parseAppData(serializeAppData(saved)));
+    expect(ops.find((o) => o.fitId === '13')!.category).toBe('leisure');
+  });
+});
+
 describe('app data', () => {
   it('detects owner, classifies, nets refunds', () => {
     const { data } = addExtract(createEmptyAppData(), 'a.ofx', parseOfx(A));

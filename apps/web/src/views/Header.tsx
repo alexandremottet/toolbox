@@ -1,6 +1,8 @@
 import type { Account } from '@comptes/core';
 import {
   BarChart3,
+  ChevronLeft,
+  ChevronRight,
   Download,
   FilePlus2,
   FolderOpen,
@@ -16,6 +18,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useI18n, type MessageKey } from '../i18n';
+import { useFormat } from '../lib/format';
+import { shiftMonth } from '../state/period';
 
 export type Tab = 'overview' | 'categories' | 'brands' | 'operations' | 'extracts' | 'settings';
 export type Theme = 'system' | 'light' | 'dark';
@@ -35,6 +39,8 @@ interface Props {
   tab: Tab;
   period: string;
   years: string[];
+  /** Months with operations, newest first (`YYYY-MM`). */
+  months: string[];
   account: string;
   accounts: Account[];
   theme: Theme;
@@ -49,7 +55,11 @@ interface Props {
 
 export function Header(p: Props) {
   const { t, lang, setLang } = useI18n();
+  const f = useFormat();
   const ThemeIcon = THEME_ICON[p.theme];
+  const prev = shiftMonth(p.period, p.months, -1);
+  const next = shiftMonth(p.period, p.months, 1);
+  const isMonth = p.period.startsWith('m');
   return (
     <header className="sticky top-0 z-30 border-b border-white/50 bg-white/40 backdrop-blur-2xl dark:border-white/5 dark:bg-slate-950/40">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
@@ -59,15 +69,46 @@ export function Header(p: Props) {
         </div>
         {p.hasData && (
           <div className="flex flex-wrap items-center gap-2">
+            {isMonth && (
+              <button
+                className="btn px-2"
+                disabled={!prev}
+                onClick={() => prev && p.onPeriod(prev)}
+                aria-label={t('period.prevMonth')}
+                title={t('period.prevMonth')}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            )}
             <select className="field" value={p.period} onChange={(e) => p.onPeriod(e.target.value)} aria-label="Period">
               <option value="last12">{t('period.last12')}</option>
-              {p.years.map((y) => (
-                <option key={y} value={`y${y}`}>
-                  {y}
-                </option>
-              ))}
               <option value="all">{t('period.all')}</option>
+              <optgroup label={t('period.years')}>
+                {p.years.map((y) => (
+                  <option key={y} value={`y${y}`}>
+                    {y}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t('period.months')}>
+                {p.months.map((m) => (
+                  <option key={m} value={`m${m}`}>
+                    {f.monthLong(m)}
+                  </option>
+                ))}
+              </optgroup>
             </select>
+            {isMonth && (
+              <button
+                className="btn px-2"
+                disabled={!next}
+                onClick={() => next && p.onPeriod(next)}
+                aria-label={t('period.nextMonth')}
+                title={t('period.nextMonth')}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            )}
             {p.accounts.length > 1 && (
               <select className="field" value={p.account} onChange={(e) => p.onAccount(e.target.value)} aria-label="Account">
                 <option value="">{t('account.all')}</option>

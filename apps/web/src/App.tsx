@@ -96,6 +96,7 @@ function Shell() {
   );
   const lastDate = useMemo(() => ops.reduce((m, o) => (o.date > m ? o.date : m), ''), [ops]);
   const years = useMemo(() => [...new Set(ops.map((o) => o.date.slice(0, 4)))].sort().reverse(), [ops]);
+  const months = useMemo(() => [...new Set(ops.map((o) => o.date.slice(0, 7)))].sort().reverse(), [ops]);
   const filter = useMemo(
     () => ({ ...periodRange(ui.period, lastDate), accountIds: ui.account ? [ui.account] : [] }),
     [ui.period, ui.account, lastDate],
@@ -123,7 +124,7 @@ function Shell() {
   const opHandlers = useMemo(
     () => ({
       onHidden: (ids: string[], hidden: boolean) => apply(A.setOpsHidden(ids, hidden)),
-      onCategory: (id: string, c: CategoryId | null) => apply(A.setOpCategory(id, c)),
+      onCategory: (op: { id: string; merchantKey: string }, c: CategoryId | null) => apply(A.setOpMerchantCategory(op, c)),
       onSubLabel: (id: string, label: string | null) => apply(A.setOpSubLabel(id, label)),
     }),
     [apply],
@@ -184,6 +185,7 @@ function Shell() {
         tab={tab}
         period={ui.period}
         years={years}
+        months={months}
         account={ui.account}
         accounts={Object.values(data.accounts)}
         theme={theme}
@@ -269,6 +271,7 @@ function Shell() {
                 filters={{ query: ui.oQ, category: ui.oCat, extract: ui.oExt, visibility: ui.oVis as Visibility }}
                 subLabelSuggestions={subLabelSuggestions}
                 categoryOverrides={data.overrides.opCategory}
+                merchantCategoryOverrides={data.overrides.merchantCategory}
                 onFilters={(p) =>
                   setUi({
                     ...(p.query !== undefined && { oQ: p.query }),

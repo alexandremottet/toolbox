@@ -14,10 +14,10 @@ const KIND_RULES: Rule<KindCtx, OperationKind>[] = [
       [/^PRELEVEMENT/, 'direct-debit'],
       [/^VIREMENT (EMIS|DE VOTRE PART)/, 'transfer-out'],
       [/^VIREMENT (EN VOTRE FAVEUR|RECU)/, 'transfer-in'],
-      [/^REMBOURSEMENT DE PRET|ECHEANCE PRET/, 'loan'],
-      [/^(COTISATION|FRAIS|COMMISSION|AGIOS)/, 'fee'],
+      [/^REMBOURSEMENT DE PRET|ECHEANCE PRET|^PRET\b.*\bECH\b/, 'loan'],
+      [/^(COTISATION|FRAIS|COMMISSION|AGIOS|TENUE DE COMPTE|TOTAL INCIDENTS|INCIDENTS?\b)/, 'fee'],
       [/^CHEQUE/, 'check'],
-      [/^(RETRAIT|DAB)/, 'cash'],
+      [/^(CB )?(RETRAIT|DAB)\b/, 'cash'],
       [/^ANNUL/, 'cancel'],
       [/^INTERETS/, 'interest'],
     ],
@@ -40,12 +40,14 @@ const KIND_RULES: Rule<KindCtx, OperationKind>[] = [
 ];
 
 export function detectKind(op: Pick<RawOperation, 'memo' | 'name' | 'trnType' | 'amount'>): OperationKind {
-  const ctx: KindCtx = { memo: normalizeText(op.memo), name: normalizeText(op.name), trnType: op.trnType.toUpperCase(), amount: op.amount };
+  const name = normalizeText(op.name);
+  // Some banks (LCL) leave MEMO empty and put the whole label in NAME.
+  const ctx: KindCtx = { memo: normalizeText(op.memo) || name, name, trnType: op.trnType.toUpperCase(), amount: op.amount };
   return firstMatch(KIND_RULES, ctx) ?? 'other';
 }
 
 const TRANSFER_PREFIX =
-  /^(ANNUL\.? OPE\.? DEBITRICES |)?(VIR(EMENT)?( SEPA)?( INST(ANTANE)?)?( WERO)?|WEB|WERO|PRLV)\s+((VERS|DE|POUR|FROM|TO)\s+)?/;
+  /^(ANNUL\.? OPE\.? DEBITRICES |)?(VIR(EMENT)?(\.? ?PERMANENT)?( SEPA)?( INST(ANTANE)?)?( WERO)?|WEB|WERO|PRLV)\s+((VERS|DE|POUR|FROM|TO)\s+)?/;
 const CIVILITY = /^(DE\s+)?(MONSIEUR|MADAME|MLLE|MME|MR|M|MRS|MS)\s+/;
 const TRANSFER_MARKERS = [TRANSFER_PREFIX, CIVILITY, /\bVIREMENT DE$/];
 const COUNTERPART_STEPS = [replace(TRANSFER_PREFIX), replace(CIVILITY), replace(/\s+(VIREMENT DE|INTERNET)$/), replace(CIVILITY)];
@@ -96,6 +98,7 @@ const CARD_STEPS = [
   (s: string) => s.trim(),
   replace(/^(CARTE\s+)?X\d{4}\s+/i),
   replace(/^CB\s+/i),
+  replace(/^PRLV(\s+SEPA)?\s+/i),
   replace(/\s+\d{2}\/\d{2}(\s+\d{2}H\d{2})?$/i),
   replace(/^\d{5,}\s+/),
 ];

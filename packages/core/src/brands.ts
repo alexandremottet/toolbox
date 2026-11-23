@@ -61,7 +61,7 @@ export const BRANDS: Brand[] = [
   b('aliexpress', 'AliExpress', 'aliexpress.com', 'shopping', ['ALIEXPRESS']),
   b('cdiscount', 'Cdiscount', 'cdiscount.com', 'shopping', ['CDISCOUNT']),
   b('etsy', 'Etsy', 'etsy.com', 'shopping', ['\\bETSY\\b']),
-  b('action', 'Action', 'action.com', 'shopping', ['^ACTION\\b']),
+  b('action', 'Action', 'action.com', 'shopping', ['^ACTION\\b(?! CONTRE LA FAIM| LOGEMENT)']),
   b('heinemann', 'Heinemann Duty Free', 'heinemann-dutyfree.com', 'shopping', ['HEINEMANN']),
   b('linvosges', 'Linvosges', 'linvosges.com', 'shopping', ['LINVOSGES']),
   b('cultura', 'Cultura', 'cultura.com', 'leisure', ['CULTURA']),
@@ -103,10 +103,12 @@ export const BRANDS: Brand[] = [
   b('maisons-du-monde', 'Maisons du Monde', 'maisonsdumonde.com', 'home-diy', ['MAISONS DU MONDE']),
   b('but', 'BUT', 'but.fr', 'home-diy', ['^BUT\\b']),
   b('conforama', 'Conforama', 'conforama.fr', 'home-diy', ['CONFORAMA']),
+  b('miliboo', 'Miliboo', 'miliboo.com', 'home-diy', ['MILIBOO']),
   // Housing / utilities / telecom
   b('ekwateur', 'ekWateur', 'ekwateur.fr', 'utilities', ['EKWATEUR']),
   b('edf', 'EDF', 'edf.fr', 'utilities', ['\\bEDF\\b']),
   b('engie', 'Engie', 'engie.fr', 'utilities', ['ENGIE']),
+  b('savelys', 'Savelys', 'savelys.fr', 'utilities', ['SAVELYS']),
   b('totalenergies-power', 'TotalEnergies Électricité', 'totalenergies.fr', 'utilities', [
     'TOTAL ?ENERGIES ELEC',
     'TOTALENERGIES ELECTRICITE',
@@ -121,8 +123,11 @@ export const BRANDS: Brand[] = [
   b('gandi', 'Gandi', 'gandi.net', 'subscriptions', ['\\bGANDI\\b']),
   b('smartloc', 'Smartloc', 'smartloc.fr', 'housing', ['SMARTLOC']),
   b('syndic', 'Co-ownership (syndic)', undefined, 'housing', ['^SDC\\b', 'SYNDIC']),
+  b('action-logement', 'Action Logement', 'actionlogement.fr', 'housing', ['ACTION LOGEMENT']),
   // Subscriptions / digital
   b('spotify', 'Spotify', 'spotify.com', 'subscriptions', ['SPOTIFY']),
+  b('mediapart', 'Mediapart', 'mediapart.fr', 'subscriptions', ['MEDIAPART']),
+  b('basic-fit', 'Basic-Fit', 'basic-fit.com', 'subscriptions', ['BASIC ?-?FIT']),
   b('netflix', 'Netflix', 'netflix.com', 'subscriptions', ['NETFLIX']),
   b('disney', 'Disney+', 'disneyplus.com', 'subscriptions', ['DISNEY']),
   b('deezer', 'Deezer', 'deezer.com', 'subscriptions', ['DEEZER']),
@@ -189,6 +194,7 @@ export const BRANDS: Brand[] = [
   b('helloasso', 'HelloAsso', 'helloasso.com', 'donations', ['HELLOASSO']),
   b('fondation-de-france', 'Fondation de France', 'fondationdefrance.org', 'donations', ['FONDATION DE FRANCE']),
   b('benevity', 'Benevity', 'benevity.com', 'donations', ['BENEVITY']),
+  b('action-contre-la-faim', 'Action contre la Faim', 'actioncontrelafaim.org', 'donations', ['ACTION CONTRE LA FAIM']),
   b('glady', 'Glady', 'glady.com', 'shopping', ['GLADY']),
   b('pluxee', 'Pluxee', 'pluxee.fr', 'restaurants', ['PLUXEE']),
   b('payplug', 'PayPlug', 'payplug.com', 'shopping', ['PAYPLUG']),
@@ -200,7 +206,7 @@ export const BRAND_BY_ID: Record<string, Brand> = Object.fromEntries(BRANDS.map(
 
 export function matchBrand(name: string, memo = ''): Brand | undefined {
   const cleaned = strip(name)
-    .replace(/^(CARTE\s+)?X\d{4}\s+|^CB\s+|^\d{5,}\s+/, '')
+    .replace(/^(CARTE\s+)?X\d{4}\s+|^CB\s+|^PRLV(\s+SEPA)?\s+|^\d{5,}\s+/, '')
     .replace(/^(SP|SQ|SUMUP|MP|ZTL|IZ|STRIPE)(\s*\*\s*|\s+)/, '');
   for (const text of [cleaned, strip(memo)]) {
     if (!text) continue;

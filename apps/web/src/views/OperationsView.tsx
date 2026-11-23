@@ -38,9 +38,10 @@ interface Props {
   subLabelSuggestions: string[];
   /** Manual per-operation categories. */
   categoryOverrides: Record<string, CategoryId>;
+  merchantCategoryOverrides: Record<string, CategoryId>;
   onFilters: (patch: Partial<OperationFilters>) => void;
   onHidden: (ids: string[], hidden: boolean) => void;
-  onCategory: (opId: string, c: CategoryId | null) => void;
+  onCategory: (op: EnrichedOperation, c: CategoryId | null) => void;
   onSubLabel: (opId: string, label: string | null) => void;
 }
 
@@ -121,7 +122,7 @@ export function OperationsView(p: Props) {
               <OperationRow
                 key={o.id}
                 op={o}
-                categoryOverridden={o.id in p.categoryOverrides}
+                categoryOverridden={o.id in p.categoryOverrides || o.merchantKey in p.merchantCategoryOverrides}
                 onHidden={p.onHidden}
                 onCategory={p.onCategory}
                 onSubLabel={p.onSubLabel}
@@ -175,7 +176,7 @@ const OperationRow = memo(function OperationRow({ op: o, categoryOverridden, onH
         </div>
       </td>
       <td className="py-1.5">
-        <CategorySelect value={o.category} overridden={categoryOverridden} onChange={(c) => onCategory(o.id, c)} />
+        <CategorySelect value={o.category} overridden={categoryOverridden} onChange={(c) => onCategory(o, c)} />
       </td>
       <td className="py-1.5">
         <input

@@ -48,18 +48,28 @@ export function createEmptyAppData(): AppData {
 }
 
 /** Fill fields added after a save was written (forward-compatible load). */
+const LEGACY_KEY = /^M:PRLV( SEPA)? /;
+const migrateKeys = <V>(map: Record<string, V> = {}): Record<string, V> =>
+  Object.fromEntries(Object.entries(map).map(([k, v]) => [k.replace(LEGACY_KEY, 'M:'), v]));
+
 export function normalizeAppData(raw: Partial<AppData>): AppData {
   const base = createEmptyAppData();
+  const o = { ...base.overrides, ...raw.overrides };
   return {
     ...base,
     ...raw,
-    overrides: { ...base.overrides, ...raw.overrides },
+    overrides: {
+      ...o,
+      merchantCategory: migrateKeys(o.merchantCategory),
+      merchantLabel: migrateKeys(o.merchantLabel),
+      merchantDomain: migrateKeys(o.merchantDomain),
+    },
     settings: { ...base.settings, ...raw.settings },
     hiddenOps: raw.hiddenOps ?? [],
     lookups: raw.lookups ?? {},
     customCategories: raw.customCategories ?? [],
     subLabelRules: raw.subLabelRules ?? base.subLabelRules,
-    logos: raw.logos ?? {},
+    logos: migrateKeys(raw.logos),
     ui: raw.ui ?? {},
   } as AppData;
 }
