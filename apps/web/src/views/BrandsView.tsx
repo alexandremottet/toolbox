@@ -71,7 +71,7 @@ export function BrandsView({ merchants, months, query, category, sort, actions, 
       >
         <p className="text-xs text-slate-500">{t('brands.hint')}</p>
       </Card>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-6">
         {list.slice(0, limit).map((m) => (
           <BrandCard key={m.merchantKey} merchant={m} months={months} actions={actions} overridden={m.merchantKey in categoryOverrides} />
         ))}

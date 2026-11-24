@@ -52,32 +52,34 @@ export function CategoriesView({
   const current = selected && cats.some((c) => c.category === selected) ? selected : cats[0]?.category;
   const scale = useCallback((v: number, income: number) => (mode === 'pct' ? (income > 0 ? (v / income) * 100 : 0) : v), [mode]);
   return (
-    <div className="grid gap-4">
-      <Card
-        title={t('cat.progression')}
-        actions={
-          <Segmented<CatMode>
-            value={mode}
-            onChange={onMode}
-            options={[
-              { value: 'eur', label: t('mode.eur') },
-              { value: 'pct', label: t('mode.pct') },
-            ]}
-          />
-        }
-      >
-        <StackChart analysis={a} mode={mode} scale={scale} />
-      </Card>
-      <Card
-        title={t('cat.table')}
-        actions={
-          <button className="btn" onClick={onNewCategory}>
-            <Plus className="h-4 w-4" /> {t('cat.new')}
-          </button>
-        }
-      >
-        <CategoryTable totals={cats} analysis={a} selected={current} onSelect={onSelect} onEdit={onEditCategory} />
-      </Card>
+    <div className="grid items-start gap-4 3xl:grid-cols-2">
+      <div className="grid gap-4">
+        <Card
+          title={t('cat.progression')}
+          actions={
+            <Segmented<CatMode>
+              value={mode}
+              onChange={onMode}
+              options={[
+                { value: 'eur', label: t('mode.eur') },
+                { value: 'pct', label: t('mode.pct') },
+              ]}
+            />
+          }
+        >
+          <StackChart analysis={a} mode={mode} scale={scale} />
+        </Card>
+        <Card
+          title={t('cat.table')}
+          actions={
+            <button className="btn" onClick={onNewCategory}>
+              <Plus className="h-4 w-4" /> {t('cat.new')}
+            </button>
+          }
+        >
+          <CategoryTable totals={cats} analysis={a} selected={current} onSelect={onSelect} onEdit={onEditCategory} />
+        </Card>
+      </div>
       {current && (
         <CategoryDetail
           category={current}
@@ -267,8 +269,8 @@ function CategoryDetail({ category, total, analysis: a, mode, scale, actions, ca
   const merchants = a.byMerchant.filter((m) => m.category === category);
   const subs = total.subLabels.filter((s) => s.label !== null || total.subLabels.length > 1);
   return (
-    <div className="grid gap-4 lg:grid-cols-5">
-      <div className="grid gap-4 lg:col-span-3">
+    <div className="grid gap-4 lg:grid-cols-5 3xl:grid-cols-1">
+      <div className="grid gap-4 lg:col-span-3 3xl:col-span-1">
         <Card title={t('cat.monthly', { c: meta.label })}>
           <div className="h-60 text-slate-500">
             <ResponsiveContainer>
@@ -311,7 +313,7 @@ function CategoryDetail({ category, total, analysis: a, mode, scale, actions, ca
           </Card>
         )}
       </div>
-      <Card title={t('cat.brands')} className="lg:col-span-2">
+      <Card title={t('cat.brands')} className="lg:col-span-2 3xl:col-span-1">
         <ul className="grid gap-3">
           {merchants.map((m) => (
             <li key={m.merchantKey}>

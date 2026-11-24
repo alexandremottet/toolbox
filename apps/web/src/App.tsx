@@ -226,7 +226,7 @@ function Shell() {
         }}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className={`mx-auto max-w-7xl px-4 py-6 ${tab === 'categories' || tab === 'brands' ? '3xl:max-w-none' : ''}`}>
         {!loaded ? null : empty ? (
           <EmptyState
             onAddExtract={() => ofxInput.current?.click()}
