@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { resolveNumeric, type Numeric } from '@toolbox/cnc-core';
+import { StepButtons, arrowDir, stepValue } from './StepButtons';
 
 const PLAIN = /^-?(\d+\.?\d*|\.\d+)$/;
 
@@ -20,10 +21,14 @@ interface Props {
   className?: string;
   /** Show the resolved value / error under a formula. */
   hint?: boolean;
+  step?: number;
+  min?: number;
+  max?: number;
 }
 
 /** Text field accepting a number or a formula over params. */
-export function FormulaInput({ value, onChange, scope, label, className = 'tfield w-24 text-right', hint = true }: Props) {
+/** ▲/▼ and arrow keys step a plain number (Shift ×10); a formula is left alone. */
+export function FormulaInput({ value, onChange, scope, label, className = 'tfield w-24 text-right', hint = true, step, min, max }: Props) {
   const [text, setText] = useState(String(value));
   useEffect(() => {
     setText((t) => (same(parseNumeric(t), value) ? t : String(value)));
@@ -37,20 +42,37 @@ export function FormulaInput({ value, onChange, scope, label, className = 'tfiel
       note = { ok: false, text: (e as Error).message };
     }
   }
+  const plain = typeof parsed === 'number' || parsed === undefined;
+  const bump = (dir: number) => {
+    const cur = parseNumeric(text);
+    if (typeof cur === 'string') return;
+    const n = stepValue(cur ?? 0, dir, step ?? 1, min, max);
+    setText(String(n));
+    onChange(n);
+  };
   return (
     <span className="flex min-w-0 flex-col gap-0.5">
-      <input
-        aria-label={label}
-        inputMode="text"
-        spellCheck={false}
-        className={`${className} ${note && !note.ok ? 'border-c-alarm' : ''}`}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          const v = parseNumeric(e.target.value);
-          if (v !== undefined) onChange(v);
-        }}
-      />
+      <span className="flex min-w-0 items-stretch">
+        <input
+          aria-label={label}
+          inputMode="text"
+          spellCheck={false}
+          className={`${className} ${note && !note.ok ? 'border-c-alarm' : ''}`}
+          value={text}
+          onKeyDown={(e) => {
+            const dir = arrowDir(e);
+            if (!dir || !plain) return;
+            e.preventDefault();
+            bump(dir);
+          }}
+          onChange={(e) => {
+            setText(e.target.value);
+            const v = parseNumeric(e.target.value);
+            if (v !== undefined) onChange(v);
+          }}
+        />
+        <StepButtons label={label} onStep={bump} disabled={!plain} />
+      </span>
       {note && (
         <span className={`font-mono text-xs ${note.ok ? 'text-c-muted' : 'text-c-alarm'}`} role={note.ok ? undefined : 'alert'} data-testid="formula-note">
           {note.text}

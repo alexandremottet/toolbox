@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { gotoWorkZeroCommands, homeCommands, probeZCommands, zeroHereCommands, type Axis } from '@toolbox/cnc-core';
+import { gotoWorkCommands, gotoWorkZeroCommands, homeCommands, probeZCommands, zeroHereCommands, type Axis } from '@toolbox/cnc-core';
 import { useData } from '../data';
 import { useMachine } from './MachineProvider';
 
@@ -17,6 +17,7 @@ export function useMachineActions() {
       probe: () => sendLines(probeZCommands(probe)),
       zero: (axes: Axis[]) => sendLines(zeroHereCommands(axes)),
       gotoZero: (axes: Axis[]) => sendLines(gotoWorkZeroCommands(axes)),
+      goto: (to: Partial<Record<Axis, number>>) => sendLines(gotoWorkCommands(to)),
     }),
     [sendLines, jog, clearAlarm, probe],
   );

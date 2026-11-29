@@ -32,7 +32,7 @@ function Field({ spec, value, scope, onChange }: { spec: FieldSpec; value: unkno
     case 'number':
       return (
         <div className="flex items-center gap-1.5">
-          <FormulaInput label={spec.label} value={value as Numeric} scope={scope} onChange={onChange} />
+          <FormulaInput label={spec.label} value={value as Numeric} scope={scope} step={spec.step} min={spec.min} max={spec.max} onChange={onChange} />
           {unit}
         </div>
       );
@@ -49,7 +49,7 @@ function Field({ spec, value, scope, onChange }: { spec: FieldSpec; value: unkno
           {v === null ? (
             <span className="tfield flex w-24 items-center justify-center text-c-muted">inchangé</span>
           ) : (
-            <FormulaInput label={spec.label} value={v} scope={scope} onChange={onChange} />
+            <FormulaInput label={spec.label} value={v} scope={scope} step={spec.step} min={spec.min} max={spec.max} onChange={onChange} />
           )}
           {unit}
         </div>

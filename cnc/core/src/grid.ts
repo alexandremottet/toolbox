@@ -83,6 +83,12 @@ export function setWorkOriginXYCommands(pos: Vec2): string[] {
   return [`G10 L2 P1 X${f(pos.x)} Y${f(pos.y)}`];
 }
 
+/** Current position takes these work coordinates. */
+export function setHereCommands(values: Partial<Record<'x' | 'y' | 'z', number>>): string[] {
+  const words = (['x', 'y', 'z'] as const).filter((a) => values[a] !== undefined && Number.isFinite(values[a])).map((a) => `${a.toUpperCase()}${f(values[a]!)}`);
+  return words.length ? [`G10 L20 P1 ${words.join(' ')}`] : [];
+}
+
 /** Current position becomes work 0 on the given axes. */
 export function zeroHereCommands(axes: ('x' | 'y' | 'z')[]): string[] {
   const order = (['x', 'y', 'z'] as const).filter((a) => axes.includes(a));
@@ -90,11 +96,17 @@ export function zeroHereCommands(axes: ('x' | 'y' | 'z')[]): string[] {
   return [`G10 L20 P1 ${order.map((a) => `${a.toUpperCase()}0`).join(' ')}`];
 }
 
-/** Rapids to work zero on the given axes; X/Y moves lift near machine Z top first, Z goes last. */
+/** Rapids to work coordinates (missing axis = unchanged); X/Y moves lift near machine Z top first, Z goes last. */
+export function gotoWorkCommands(to: Partial<Record<'x' | 'y' | 'z', number>>): string[] {
+  const has = (a: 'x' | 'y' | 'z') => to[a] !== undefined && Number.isFinite(to[a]);
+  const xy = (['x', 'y'] as const).filter(has);
+  const out = xy.length ? ['G53 G0 Z-1', `G90 G0 ${xy.map((a) => `${a.toUpperCase()}${f(to[a]!)}`).join(' ')}`] : [];
+  return has('z') ? [...out, `G90 G0 Z${f(to.z!)}`] : out;
+}
+
+/** Rapids to work zero on the given axes. */
 export function gotoWorkZeroCommands(axes: ('x' | 'y' | 'z')[]): string[] {
-  const xy = (['x', 'y'] as const).filter((a) => axes.includes(a));
-  const out = xy.length ? ['G53 G0 Z-1', `G90 G0 ${xy.map((a) => `${a.toUpperCase()}0`).join(' ')}`] : [];
-  return axes.includes('z') ? [...out, 'G90 G0 Z0'] : out;
+  return gotoWorkCommands(Object.fromEntries(axes.map((a) => [a, 0])));
 }
 
 /** Lifts near machine Z top, then rapids to machine XY. */

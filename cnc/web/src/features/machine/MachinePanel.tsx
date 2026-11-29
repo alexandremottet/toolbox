@@ -9,6 +9,7 @@ import {
   paramValues,
   gotoMachineXYCommands,
   setWorkOriginXYCommands,
+  setHereCommands,
   workOriginFromGrid,
   type Template,
   type TemplateParam,
@@ -19,6 +20,7 @@ import { useLink } from '../../shared/link';
 import { isHeld, runBlocker, useMachine, useMachineActions } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { NumberInput } from '../../shared/ui/NumberInput';
+import { OptNumberInput } from '../../shared/ui/OptNumberInput';
 
 export interface JobChoice {
   key: string;
@@ -92,10 +94,51 @@ function Connection() {
   );
 }
 
+/** WPos of one axis; clicked, it becomes a field whose value is set as the current work coordinate (G10 L20). */
+function WposValue({ axis, value, canSet, onSet }: { axis: Axis; value: number; canSet: boolean; onSet: (n: number) => void }) {
+  const [edit, setEdit] = useState<string | null>(null);
+  if (edit === null) {
+    return (
+      <button
+        className="text-right text-4xl leading-tight hover:underline disabled:hover:no-underline"
+        disabled={!canSet}
+        title={canSet ? `Définir la coordonnée pièce ${axis.toUpperCase()} ici` : undefined}
+        aria-label={`Définir ${axis.toUpperCase()}`}
+        onClick={() => setEdit(fmt(value))}
+      >
+        {fmt(value)}
+      </button>
+    );
+  }
+  const submit = () => {
+    const n = Number(edit.trim().replace(',', '.'));
+    if (edit.trim() !== '' && Number.isFinite(n)) onSet(n);
+    setEdit(null);
+  };
+  return (
+    <input
+      autoFocus
+      inputMode="decimal"
+      aria-label={`Coordonnée pièce ${axis.toUpperCase()}`}
+      className="tfield w-full text-right text-3xl"
+      value={edit}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => setEdit(e.target.value)}
+      onBlur={() => setEdit(null)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') submit();
+        else if (e.key === 'Escape') setEdit(null);
+      }}
+    />
+  );
+}
+
 function Dro() {
-  const { status, home: measured } = useMachine();
+  const m = useMachine();
+  const { status, home: measured } = m;
   const { data } = useData();
   const home = measured ?? data.settings.machineHome;
+  const canSet = m.up && m.connected && m.job.state !== 'running' && m.job.state !== 'paused';
   const [fromHome, setFromHome] = useState(false);
   const axes = ['x', 'y', 'z'] as const;
   const big = (a: Axis) => {
@@ -120,11 +163,16 @@ function Dro() {
         {axes.map((a) => (
           <div key={a} className="contents">
             <span className="text-2xl font-bold uppercase text-c-accent">{a}</span>
-            <span className="text-right text-4xl leading-tight">{big(a)}</span>
+            {status && !fromHome ? (
+              <WposValue axis={a} value={status.wpos[a]} canSet={canSet} onSet={(n) => m.sendLines(setHereCommands({ [a]: n }))} />
+            ) : (
+              <span className="text-right text-4xl leading-tight">{big(a)}</span>
+            )}
             <span className="text-right text-sm text-c-screen-muted">{status ? fmt(status.mpos[a]) : '—'}</span>
           </div>
         ))}
       </div>
+      {!fromHome && canSet && <p className="px-2 text-xs text-c-muted">Cliquez une coordonnée pièce pour la saisir : la position actuelle prend cette valeur (Entrée valide, Échap annule).</p>}
       {fromHome && (!home || home.z === undefined) && <p className="px-2 text-xs text-c-muted">Faites un home ($H) pour mesurer depuis l’origine machine.</p>}
       {fromHome && home && !measured && <p className="px-2 text-xs text-c-muted">Home calculé depuis les réglages GRBL ; un $H le mesure.</p>}
       {status && (
@@ -238,7 +286,36 @@ function Controls() {
           XYZ
         </ConfirmButton>
       </div>
+      <GotoForm can={can} onGo={act.goto} />
     </section>
+  );
+}
+
+/** Typed work coordinates to rapid to; an empty axis does not move. */
+function GotoForm({ can, onGo }: { can: boolean; onGo: (to: Partial<Record<Axis, number>>) => void }) {
+  const [to, setTo] = useState<Partial<Record<Axis, number>>>({});
+  const empty = !Object.values(to).some((v) => v !== undefined);
+  const desc = (['x', 'y', 'z'] as const)
+    .filter((a) => to[a] !== undefined)
+    .map((a) => `${a.toUpperCase()}${to[a]}`)
+    .join(' ');
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2"
+      aria-label="Aller à"
+      onSubmit={(e) => e.preventDefault()}
+    >
+      <span className="text-sm text-c-muted">Aller à</span>
+      {(['x', 'y', 'z'] as const).map((a) => (
+        <label key={a} className="flex items-center gap-1 text-sm uppercase">
+          {a}
+          <OptNumberInput className="tfield w-20 text-right" label={`Aller à ${a.toUpperCase()}`} value={to[a]} step={1} onChange={(n) => setTo({ ...to, [a]: n })} />
+        </label>
+      ))}
+      <ConfirmButton disabled={!can || empty} question={`${to.x !== undefined || to.y !== undefined ? 'Lever Z puis aller' : 'Aller'} à ${desc} (pièce) ?`} onConfirm={() => onGo(to)}>
+        Aller
+      </ConfirmButton>
+    </form>
   );
 }
 

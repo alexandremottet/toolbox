@@ -1,32 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BUILTIN_VARS, isParamKey, type TemplateParam } from '@toolbox/cnc-core';
-
-/** Optional number: empty text = undefined. */
-function OptNumber({ value, label, onChange }: { value: number | undefined; label: string; onChange: (n: number | undefined) => void }) {
-  const [text, setText] = useState(value === undefined ? '' : String(value));
-  useEffect(() => {
-    setText((t) => {
-      const n = t.trim() === '' ? undefined : Number(t.replace(',', '.'));
-      return n === value ? t : value === undefined ? '' : String(value);
-    });
-  }, [value]);
-  return (
-    <input
-      aria-label={label}
-      inputMode="decimal"
-      className="tfield w-full min-w-0 text-right"
-      placeholder="—"
-      value={text}
-      onChange={(e) => {
-        setText(e.target.value);
-        const t = e.target.value.trim().replace(',', '.');
-        if (t === '') return onChange(undefined);
-        const n = Number(t);
-        if (Number.isFinite(n)) onChange(n);
-      }}
-    />
-  );
-}
+import { OptNumberInput as OptNumber } from '../../shared/ui/OptNumberInput';
 
 function KeyInput({ value, taken, onChange }: { value: string; taken: (k: string) => boolean; onChange: (k: string) => void }) {
   const [text, setText] = useState(value);

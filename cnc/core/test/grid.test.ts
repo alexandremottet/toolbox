@@ -4,6 +4,7 @@ import {
   defaultSettings,
   gotoMachineXYCommands,
   gotoWorkZeroCommands,
+  gotoWorkCommands,
   gridCorner,
   gridHomeMissing,
   holeMachinePos,
@@ -13,6 +14,7 @@ import {
   signsFromHomingMask,
   teachGridOrigin,
   setWorkOriginXYCommands,
+  setHereCommands,
   workOriginFromGrid,
   zeroHereCommands,
 } from '../src/index';
@@ -47,8 +49,12 @@ describe('grid', () => {
     expect(setWorkOriginXYCommands({ x: -187.5, y: -87.5 })).toEqual(['G10 L2 P1 X-187.5 Y-87.5']);
     expect(zeroHereCommands(['z', 'x'])).toEqual(['G10 L20 P1 X0 Z0']);
     expect(zeroHereCommands([])).toEqual([]);
+    expect(setHereCommands({ z: 12.5, x: -3 })).toEqual(['G10 L20 P1 X-3 Z12.5']);
+    expect(setHereCommands({ y: NaN })).toEqual([]);
     expect(gotoMachineXYCommands({ x: -200, y: -100 })).toEqual(['G53 G0 Z-1', 'G53 G0 X-200 Y-100']);
     expect(gotoWorkZeroCommands(['z'])).toEqual(['G90 G0 Z0']);
+    expect(gotoWorkCommands({ x: 12.5, z: 3 })).toEqual(['G53 G0 Z-1', 'G90 G0 X12.5', 'G90 G0 Z3']);
+    expect(gotoWorkCommands({})).toEqual([]);
     expect(gotoWorkZeroCommands(['y'])).toEqual(['G53 G0 Z-1', 'G90 G0 Y0']);
     expect(gotoWorkZeroCommands(['z', 'x', 'y'])).toEqual(['G53 G0 Z-1', 'G90 G0 X0 Y0', 'G90 G0 Z0']);
   });
