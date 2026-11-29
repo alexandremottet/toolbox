@@ -1,0 +1,28 @@
+# @toolbox/cnc
+
+## 0.2.0
+
+### Minor Changes
+
+- 2132e15: Add CNC: G-code templates built from blocks, a bed hole grid with fixtures, and GRBL 1.1 control over USB from the desktop or a phone.
+
+  - `@toolbox/cnc-core`: types and hub protocol, block-to-G-code compiler (drilling expanded by hand, GRBL has no canned cycles), template params and formulas, grid and fixture math, GRBL status parser and job streamer.
+  - `@toolbox/cnc`: projects, global library, React Flow editor with preview and `.nc` export, machine panel, phone pendant view, Web Serial in Chrome/Edge, keyboard and USB keypad shortcuts with confirmation overlays, and a keyboard personalisation page with printable key stickers.
+  - `@toolbox/desktop`: the shell hosts the CNC hub: it owns the serial port and `cnc.json`, streams jobs so they survive a phone dropping off, and runs the LAN server for the phone.
+
+- 2132e15: Keyboard workflows for the bed grid, templates and step-by-step runs.
+
+  - "Origine depuis la grille" shortcut (default G): type hole X, hole Y, pick the fixture with the arrows, then G54 XY is set there and the machine moves to it.
+  - "Choisir un modèle" shortcut (default T): list of every template, arrows, Enter, then param entry and launch.
+  - "Projet pas à pas" shortcut (default P): pick a project and a template, then each block runs as its own job, shown full screen with its G-code; Enter starts the next block, Échap stops or leaves with the spindle off.
+  - New "Origine grille" block: sets G54 XY on a bed hole plus a fixture (by number) inside a program, formulas allowed.
+  - Personnalisation: drag a key onto another to swap their actions, colours and texts (or use "Déplacer vers une autre touche…"), and edit an existing action from the key panel or the shortcut table.
+
+### Patch Changes
+
+- Updated dependencies [2132e15]
+- Updated dependencies [2132e15]
+- Updated dependencies [a742855]
+  - @toolbox/cnc-core@0.2.0
+  - @toolbox/theme@0.2.0
+  - @toolbox/platform@0.2.0
