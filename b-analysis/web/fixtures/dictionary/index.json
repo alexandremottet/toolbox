@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "stocks": [
+    {
+      "ticker": "AAPL",
+      "fmpSymbol": "AAPL",
+      "name": "Apple Inc.",
+      "exchange": "NASDAQ",
+      "currency": "USD",
+      "timezone": "America/New_York",
+      "benchmark": "SPY",
+      "sectorBenchmark": "XLK",
+      "groups": [
+        "mega-tech"
+      ],
+      "lastAnalyzedAt": "2024-01-16T09:12:00+00:00",
+      "analyzedFrom": "2023-01-01"
+    },
+    {
+      "ticker": "ASML",
+      "fmpSymbol": "ASML",
+      "name": "ASML Holding N.V.",
+      "exchange": "NASDAQ",
+      "currency": "USD",
+      "timezone": "America/New_York",
+      "benchmark": "SPY",
+      "sectorBenchmark": "SOXX",
+      "groups": [
+        "semis"
+      ],
+      "lastAnalyzedAt": "2024-01-17T09:20:00+00:00",
+      "analyzedFrom": "2023-01-01"
+    },
+    {
+      "ticker": "NVDA",
+      "fmpSymbol": "NVDA",
+      "name": "NVIDIA Corporation",
+      "exchange": "NASDAQ",
+      "currency": "USD",
+      "timezone": "America/New_York",
+      "benchmark": "SPY",
+      "sectorBenchmark": "SOXX",
+      "groups": [
+        "mega-tech",
+        "semis"
+      ],
+      "lastAnalyzedAt": "2024-01-15T09:04:00+00:00",
+      "analyzedFrom": "2023-01-01"
+    }
+  ],
+  "groups": [
+    {
+      "id": "mega-tech",
+      "name": {
+        "en": "US mega-cap tech",
+        "fr": "Géants de la tech US"
+      },
+      "members": [
+        "AAPL",
+        "NVDA"
+      ]
+    },
+    {
+      "id": "semis",
+      "name": {
+        "en": "Semiconductors",
+        "fr": "Semi-conducteurs"
+      },
+      "members": [
+        "ASML",
+        "NVDA"
+      ]
+    }
+  ]
+}

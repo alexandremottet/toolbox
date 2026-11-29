@@ -1,0 +1,52 @@
+[
+  {
+    "id": "tr_aapl_1",
+    "ticker": "AAPL",
+    "start": "2023-01-03",
+    "end": "2023-07-31",
+    "direction": "up",
+    "changePct": 0.5707,
+    "maxDrawdownPct": -0.0076,
+    "drivers": [
+      "ev_aapl_20230202_earn",
+      "ev_aapl_20230504_earn"
+    ],
+    "reason": {
+      "en": "iPhone supply recovered and buybacks carried a re-rating to a $3T market cap.",
+      "fr": "Le retour de l’offre d’iPhone et les rachats d’actions ont porté la capitalisation à 3 000 Md$."
+    }
+  },
+  {
+    "id": "tr_aapl_2",
+    "ticker": "AAPL",
+    "start": "2023-08-01",
+    "end": "2023-10-26",
+    "direction": "down",
+    "changePct": -0.1462,
+    "maxDrawdownPct": -0.1471,
+    "drivers": [
+      "ev_aapl_20230803_earn",
+      "ev_aapl_20230906_china"
+    ],
+    "reason": {
+      "en": "Falling sales and the China iPhone ban reports.",
+      "fr": "Ventes en baisse et informations sur l’interdiction de l’iPhone en Chine."
+    }
+  },
+  {
+    "id": "tr_aapl_3",
+    "ticker": "AAPL",
+    "start": "2023-10-27",
+    "end": "2023-12-14",
+    "direction": "up",
+    "changePct": 0.1861,
+    "maxDrawdownPct": -0.0058,
+    "drivers": [
+      "ev_aapl_20231102_earn"
+    ],
+    "reason": {
+      "en": "Market-wide rally on lower rates.",
+      "fr": "Rallye général porté par la baisse des taux."
+    }
+  }
+]

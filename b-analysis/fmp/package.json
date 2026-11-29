@@ -1,0 +1,23 @@
+{
+  "name": "@toolbox/b-analysis-fmp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@toolbox/b-analysis-core": "workspace:*",
+    "p-limit": "^6.2.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^22.20.5",
+    "vitest": "^2.1.8"
+  }
+}

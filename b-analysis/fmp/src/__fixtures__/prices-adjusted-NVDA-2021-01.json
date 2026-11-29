@@ -1,0 +1,29 @@
+[
+	{
+		"symbol": "NVDA",
+		"date": "2021-01-08",
+		"adjOpen": 13.28,
+		"adjHigh": 13.34,
+		"adjLow": 12.96,
+		"adjClose": 13.2,
+		"volume": 292528600
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2021-01-07",
+		"adjOpen": 12.89,
+		"adjHigh": 13.3,
+		"adjLow": 12.81,
+		"adjClose": 13.26,
+		"volume": 461481480
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2021-01-06",
+		"adjOpen": 13.14,
+		"adjHigh": 13.17,
+		"adjLow": 12.51,
+		"adjClose": 12.53,
+		"volume": 580424000
+	}
+]

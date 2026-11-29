@@ -1,0 +1,38 @@
+[
+	{
+		"symbol": "AAPL",
+		"date": "2020-11-25",
+		"adjOpen": 112.09,
+		"adjHigh": 113.26,
+		"adjLow": 111.73,
+		"adjClose": 112.56,
+		"volume": 76499234
+	},
+	{
+		"symbol": "AAPL",
+		"date": "2020-11-24",
+		"adjOpen": 110.5,
+		"adjHigh": 112.38,
+		"adjLow": 109.22,
+		"adjClose": 111.72,
+		"volume": 113874218
+	},
+	{
+		"symbol": "AAPL",
+		"date": "2020-11-23",
+		"adjOpen": 113.67,
+		"adjHigh": 114.1,
+		"adjLow": 110.34,
+		"adjClose": 110.44,
+		"volume": 127959318
+	},
+	{
+		"symbol": "AAPL",
+		"date": "2020-11-20",
+		"adjOpen": 115.09,
+		"adjHigh": 115.22,
+		"adjLow": 113.78,
+		"adjClose": 113.83,
+		"volume": 73604300
+	}
+]

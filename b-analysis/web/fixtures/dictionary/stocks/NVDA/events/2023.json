@@ -1,0 +1,711 @@
+{
+  "ticker": "NVDA",
+  "year": 2023,
+  "events": [
+    {
+      "id": "ev_nvda_20230524_guid",
+      "tickers": [
+        "NVDA"
+      ],
+      "date": "2023-05-24",
+      "timestamp": "2023-05-24T16:20:00-04:00",
+      "category": "guidance",
+      "title": {
+        "en": "Nvidia guides Q2 revenue to $11B, 50% above consensus",
+        "fr": "Nvidia prévoit 11 Md$ de CA au T2, 50 % au-dessus du consensus"
+      },
+      "summary": {
+        "en": "After the close, Nvidia reported Q1 FY24 results and guided Q2 revenue to about $11.0B against a ~$7.2B consensus, citing surging data-centre demand for generative-AI chips.",
+        "fr": "Après la clôture, Nvidia a publié ses résultats du T1 2024 et annoncé environ 11,0 Md$ de chiffre d’affaires pour le T2, contre un consensus d’environ 7,2 Md$, porté par la demande des centres de données en puces d’IA générative."
+      },
+      "reasoning": {
+        "en": "The size of the guidance gap, not the quarter itself, explains the move. Q1 revenue beat by about 10%, a normal beat for Nvidia; the Q2 outlook beat by more than 50%, the largest guidance surprise in the company’s history. Analysts had to rebuild their data-centre models from scratch overnight, which is why the move kept building over the following week instead of fading.",
+        "fr": "C’est l’ampleur de l’écart sur les prévisions, plus que le trimestre lui-même, qui explique le mouvement. Le CA du T1 a dépassé le consensus d’environ 10 %, un écart habituel pour Nvidia ; la prévision du T2 l’a dépassé de plus de 50 %, la plus forte surprise de l’histoire du groupe. Les analystes ont dû refaire leurs modèles du jour au lendemain, d’où un mouvement qui s’est prolongé la semaine suivante au lieu de s’effacer."
+      },
+      "sources": [
+        {
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2024",
+          "publisher": "NVIDIA Newsroom",
+          "publishedAt": "2023-05-24T16:20:00-04:00",
+          "title": "NVIDIA Announces Financial Results for First Quarter Fiscal 2024",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000091/0001045810-23-000091-index.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-05-24T16:25:00-04:00",
+          "title": "NVIDIA Corp 8-K, Item 2.02 Results of Operations",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        },
+        {
+          "url": "https://www.ft.com/content/nvidia-forecast-ai-demand-2023",
+          "publisher": "Financial Times",
+          "publishedAt": "2023-05-24T18:02:00-04:00",
+          "title": "Nvidia forecast stuns Wall Street as AI chip demand soars",
+          "language": "en",
+          "kind": "gdelt",
+          "bodySource": "publisher"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.94,
+      "reaction": {
+        "sessionDate": "2023-05-25",
+        "ret": {
+          "d1": 0.2437,
+          "d5": 0.3159,
+          "d20": 0.3717
+        },
+        "abnormal": {
+          "d1": 0.2313,
+          "d5": 0.2606,
+          "d20": 0.2743
+        },
+        "car": 0.2552,
+        "zScore": 13.4,
+        "volumeRatio": 3.2,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "guidance",
+          "expected": 7150000000,
+          "actual": 11000000000,
+          "surprisePct": 0.538
+        },
+        {
+          "kind": "revenue",
+          "expected": 6520000000,
+          "actual": 7190000000,
+          "surprisePct": 0.103
+        },
+        {
+          "kind": "eps",
+          "expected": 0.92,
+          "actual": 1.09,
+          "surprisePct": 0.185
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-15T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_nvda_20230525_pt",
+      "tickers": [
+        "NVDA"
+      ],
+      "date": "2023-05-25",
+      "category": "analyst_action",
+      "title": {
+        "en": "Wall Street lifts Nvidia price targets after the guide",
+        "fr": "Wall Street relève ses objectifs de cours sur Nvidia"
+      },
+      "summary": {
+        "en": "More than a dozen brokers raised their targets the morning after the guidance, several to $500 and above.",
+        "fr": "Plus d’une douzaine de courtiers ont relevé leurs objectifs le lendemain matin, plusieurs à 500 $ et plus."
+      },
+      "reasoning": {
+        "en": "Same session as the guidance shock: its effect cannot be separated, so it is flagged as confounded and not used to score predictions.",
+        "fr": "Même séance que le choc sur les prévisions : son effet ne peut pas être isolé. Il est marqué comme brouillé et ne sert pas à évaluer les prévisions."
+      },
+      "sources": [
+        {
+          "url": "https://www.reuters.com/technology/nvidia-forecast-2023-05-25/",
+          "publisher": "Reuters",
+          "publishedAt": "2023-05-25T08:10:00-04:00",
+          "title": "Nvidia shares soar as AI demand powers forecast",
+          "language": "en",
+          "kind": "fmp_news",
+          "bodySource": "snippet"
+        },
+        {
+          "url": "https://financialmodelingprep.com/market-news/nvidia-price-targets-raised",
+          "publisher": "FMP",
+          "publishedAt": "2023-05-25T09:40:00-04:00",
+          "title": "Analysts race to raise Nvidia targets after record guide",
+          "language": "en",
+          "kind": "fmp_article",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.6,
+      "reaction": {
+        "sessionDate": "2023-05-25",
+        "ret": {
+          "d1": 0.2437,
+          "d5": 0.3159,
+          "d20": 0.3717
+        },
+        "abnormal": {
+          "d1": 0.2313,
+          "d5": 0.2606,
+          "d20": 0.2743
+        },
+        "car": 0.2552,
+        "zScore": 13.4,
+        "volumeRatio": 3.2,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "price_target",
+          "expected": 365,
+          "actual": 500,
+          "surprisePct": 0.37
+        }
+      ],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_nvda_20230524_guid"
+      ],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-15T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_nvda_20230529_computex",
+      "tickers": [
+        "NVDA"
+      ],
+      "date": "2023-05-29",
+      "category": "product_launch",
+      "title": {
+        "en": "Computex keynote: DGX GH200 and Spectrum-X unveiled",
+        "fr": "Keynote Computex : présentation du DGX GH200 et de Spectrum-X"
+      },
+      "summary": {
+        "en": "Jensen Huang presented the GH200 Grace Hopper superchip in full production and a new Ethernet platform for AI. The stock briefly crossed a $1 trillion market cap the next day.",
+        "fr": "Jensen Huang a présenté la puce GH200 Grace Hopper en pleine production et une plateforme Ethernet pour l’IA. L’action a brièvement dépassé 1 000 Md$ de capitalisation le lendemain."
+      },
+      "reasoning": {
+        "en": "Follow-through on the AI narrative rather than new information: the products had been announced before.",
+        "fr": "Prolongement du récit IA plutôt qu’information nouvelle : les produits avaient déjà été annoncés."
+      },
+      "sources": [
+        {
+          "url": "https://nvidianews.nvidia.com/news/computex-2023",
+          "publisher": "NVIDIA Newsroom",
+          "publishedAt": "2023-05-28T23:00:00-04:00",
+          "title": "NVIDIA Grace Hopper Superchips in Full Production",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.lesechos.fr/tech-medias/nvidia-1000-milliards",
+          "publisher": "Les Echos",
+          "publishedAt": "2023-05-30T11:20:00+02:00",
+          "title": "Nvidia frôle les 1 000 milliards de dollars de capitalisation",
+          "language": "fr",
+          "kind": "gdelt",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.55,
+      "reaction": {
+        "sessionDate": "2023-05-30",
+        "ret": {
+          "d1": 0.0299,
+          "d5": 0.0381,
+          "d20": 0.0819
+        },
+        "abnormal": {
+          "d1": 0.0177,
+          "d5": -0.0109,
+          "d20": -0.0029
+        },
+        "car": -0.0088,
+        "zScore": 1,
+        "volumeRatio": 1.8,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-15T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_nvda_20230823_earn",
+      "tickers": [
+        "NVDA"
+      ],
+      "date": "2023-08-23",
+      "timestamp": "2023-08-23T16:20:00-04:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q2 FY24: revenue $13.5B, Q3 guided to $16B",
+        "fr": "T2 2024 : CA de 13,5 Md$, T3 prévu à 16 Md$"
+      },
+      "summary": {
+        "en": "Revenue doubled year on year and beat by 20%, data-centre sales hit $10.3B and a $25B buyback was announced. The stock barely moved: the beat was largely expected.",
+        "fr": "Le CA a doublé sur un an et dépassé le consensus de 20 %, les ventes centres de données ont atteint 10,3 Md$ et un rachat d’actions de 25 Md$ a été annoncé. L’action a peu bougé : la surprise était largement attendue."
+      },
+      "reasoning": {
+        "en": "Whisper numbers were well above consensus after May, so a 20% beat was the minimum buyers hoped for. A classic case of good news already priced in: the reaction day was flat and the stock drifted lower into September with the rest of the sector.",
+        "fr": "Après mai, les attentes officieuses dépassaient largement le consensus : une surprise de 20 % était le minimum espéré. Un cas typique de bonne nouvelle déjà intégrée : séance de réaction plate, puis repli en septembre avec le reste du secteur."
+      },
+      "sources": [
+        {
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2024",
+          "publisher": "NVIDIA Newsroom",
+          "publishedAt": "2023-08-23T16:20:00-04:00",
+          "title": "NVIDIA Announces Financial Results for Second Quarter Fiscal 2024",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000175/0001045810-23-000175-index.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-08-28T16:10:00-04:00",
+          "title": "NVIDIA Corp 10-Q for the quarter ended July 30, 2023",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        },
+        {
+          "url": "https://www.cnbc.com/2023/08/24/nvidia-shares-after-earnings.html",
+          "publisher": "CNBC",
+          "publishedAt": "2023-08-24T15:30:00-04:00",
+          "title": "Nvidia stock barely moves despite blowout quarter",
+          "language": "en",
+          "kind": "fmp_news",
+          "bodySource": "publisher"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.82,
+      "reaction": {
+        "sessionDate": "2023-08-24",
+        "ret": {
+          "d1": 0.001,
+          "d5": 0.0441,
+          "d20": -0.047
+        },
+        "abnormal": {
+          "d1": 0.0002,
+          "d5": 0.027,
+          "d20": -0.0369
+        },
+        "car": 0.0204,
+        "zScore": 0,
+        "volumeRatio": 2.1,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 11220000000,
+          "actual": 13510000000,
+          "surprisePct": 0.204
+        },
+        {
+          "kind": "eps",
+          "expected": 2.09,
+          "actual": 2.7,
+          "surprisePct": 0.292
+        },
+        {
+          "kind": "guidance",
+          "expected": 12600000000,
+          "actual": 16000000000,
+          "surprisePct": 0.27
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-15T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_2023_1017_export_curbs",
+      "tickers": [
+        "NVDA",
+        "ASML"
+      ],
+      "date": "2023-10-17",
+      "timestamp": "2023-10-17T09:00:00-04:00",
+      "category": "legal_regulatory",
+      "title": {
+        "en": "US tightens AI-chip export rules to China",
+        "fr": "Les États-Unis durcissent les exportations de puces IA vers la Chine"
+      },
+      "summary": {
+        "en": "The Commerce Department closed loopholes that had let Nvidia sell the A800 and H800 in China, and widened curbs on chipmaking tools such as ASML’s immersion DUV scanners.",
+        "fr": "Le département du Commerce a fermé les brèches qui permettaient à Nvidia de vendre les A800 et H800 en Chine, et élargi les restrictions sur les équipements comme les scanners DUV à immersion d’ASML."
+      },
+      "reasoning": {
+        "en": "China was 20–25% of Nvidia’s data-centre revenue and close to half of ASML’s 2023 system sales. Both fell the same morning, more than the market, which points to the rule itself rather than a sector day. The hit faded within a month as demand elsewhere absorbed the lost units.",
+        "fr": "La Chine représentait 20 à 25 % du CA centres de données de Nvidia et près de la moitié des ventes de systèmes d’ASML en 2023. Les deux titres ont baissé le même matin, plus que le marché : c’est la règle elle-même et non une journée sectorielle. L’effet s’est effacé en un mois, la demande ailleurs compensant les volumes perdus."
+      },
+      "sources": [
+        {
+          "url": "https://www.bis.doc.gov/index.php/documents/about-bis/newsroom/press-releases/3355",
+          "publisher": "U.S. Department of Commerce",
+          "publishedAt": "2023-10-17T09:00:00-04:00",
+          "title": "Commerce Strengthens Restrictions on Advanced Computing Semiconductors",
+          "language": "en",
+          "kind": "other",
+          "bodySource": "publisher"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000220/0001045810-23-000220-index.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-10-24T06:05:00-04:00",
+          "title": "NVIDIA Corp 8-K, Item 8.01 Other Events",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        },
+        {
+          "url": "https://www.nrc.nl/nieuws/2023/10/17/asml-exportregels",
+          "publisher": "NRC",
+          "publishedAt": "2023-10-17T19:00:00+02:00",
+          "title": "Nieuwe Amerikaanse exportregels raken ASML",
+          "language": "nl",
+          "kind": "gdelt",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "down",
+      "confidence": 0.88,
+      "reaction": {
+        "sessionDate": "2023-10-17",
+        "ret": {
+          "d1": -0.0468,
+          "d5": -0.1014,
+          "d20": 0.0534
+        },
+        "abnormal": {
+          "d1": -0.0475,
+          "d5": -0.0462,
+          "d20": 0.069
+        },
+        "car": -0.0391,
+        "zScore": -2.8,
+        "volumeRatio": 1.7,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-15T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_nvda_20231121_earn",
+      "tickers": [
+        "NVDA"
+      ],
+      "date": "2023-11-21",
+      "timestamp": "2023-11-21T16:20:00-05:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q3 FY24: revenue $18.1B, warns on China",
+        "fr": "T3 2024 : CA de 18,1 Md$, avertissement sur la Chine"
+      },
+      "summary": {
+        "en": "Another large beat, but management warned China sales would fall significantly in Q4 because of the new rules.",
+        "fr": "Nouvelle forte surprise, mais la direction a prévenu que les ventes en Chine chuteraient nettement au T4 à cause des nouvelles règles."
+      },
+      "reasoning": {
+        "en": "Beat offset by the China warning and a stock already up 240% on the year: good news, price down.",
+        "fr": "Surprise compensée par l’avertissement sur la Chine et une action déjà en hausse de 240 % sur l’année : bonne nouvelle, cours en baisse."
+      },
+      "sources": [
+        {
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2024",
+          "publisher": "NVIDIA Newsroom",
+          "publishedAt": "2023-11-21T16:20:00-05:00",
+          "title": "NVIDIA Announces Financial Results for Third Quarter Fiscal 2024",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://financialmodelingprep.com/market-news/nvidia-q3-fy24-recap",
+          "publisher": "FMP",
+          "publishedAt": "2023-11-21T18:45:00-05:00",
+          "title": "Nvidia earnings recap: beat and raise, China the swing factor",
+          "language": "en",
+          "kind": "fmp_article",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.7,
+      "reaction": {
+        "sessionDate": "2023-11-22",
+        "ret": {
+          "d1": -0.0246,
+          "d5": -0.0578,
+          "d20": -0.0219
+        },
+        "abnormal": {
+          "d1": -0.0348,
+          "d5": -0.0862,
+          "d20": -0.1092
+        },
+        "car": -0.0924,
+        "zScore": -2,
+        "volumeRatio": 1.8,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 16180000000,
+          "actual": 18120000000,
+          "surprisePct": 0.12
+        },
+        {
+          "kind": "eps",
+          "expected": 3.37,
+          "actual": 4.02,
+          "surprisePct": 0.193
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-15T09:00:00+00:00"
+      }
+    }
+  ],
+  "predictions": [
+    {
+      "id": "pr_nvda_01",
+      "eventId": "ev_nvda_20230524_guid",
+      "ticker": "NVDA",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/northbridge-nvda-500",
+        "publisher": "Northbridge Research",
+        "publishedAt": "2023-05-25T07:30:00-04:00",
+        "title": "Raising our NVDA target to $500",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "NVDA will reach $500 within six months",
+        "fr": "NVDA atteindra 500 $ d’ici six mois"
+      },
+      "quote": "We see a path to $500 as data-centre estimates reset materially higher.",
+      "direction": "up",
+      "horizonDays": 126,
+      "target": {
+        "metric": "price",
+        "value": 500,
+        "currency": "USD"
+      },
+      "confidence": 0.7,
+      "outcome": {
+        "measuredAt": "2023-11-22",
+        "actual": 487.16,
+        "changePct": 0.5953,
+        "abnormalPct": 0.4282,
+        "baselineHitRate": 0.58
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "pr_nvda_02",
+      "ticker": "NVDA",
+      "source": {
+        "url": "https://valuationweekly.example.com/nvda-bubble",
+        "publisher": "Valuation Weekly",
+        "publishedAt": "2023-05-26T10:00:00-04:00",
+        "title": "The AI trade has run too far",
+        "language": "en",
+        "kind": "gdelt",
+        "bodySource": "publisher"
+      },
+      "claim": {
+        "en": "NVDA will fall back below $300 by the summer",
+        "fr": "NVDA repassera sous 300 $ d’ici l’été"
+      },
+      "quote": "At 50 times forward sales, this cannot hold. Expect a round trip below $300.",
+      "direction": "down",
+      "horizonDays": 60,
+      "target": {
+        "metric": "price",
+        "value": 300,
+        "currency": "USD"
+      },
+      "confidence": 0.5,
+      "outcome": {
+        "measuredAt": "2023-08-22",
+        "actual": 471,
+        "changePct": 0.2401,
+        "abnormalPct": 0.1469,
+        "baselineHitRate": 0.38
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "pr_nvda_06",
+      "ticker": "NVDA",
+      "source": {
+        "url": "https://chipstreet.example.com/nvda-long-run",
+        "publisher": "Chip Street Letter",
+        "publishedAt": "2023-06-12T08:00:00-04:00",
+        "title": "AI is a decade-long story",
+        "language": "en",
+        "kind": "fmp_news",
+        "bodySource": "snippet"
+      },
+      "claim": {
+        "en": "AI will transform Nvidia over the decade",
+        "fr": "L’IA transformera Nvidia sur la décennie"
+      },
+      "quote": "This is the iPhone moment for AI.",
+      "direction": "up",
+      "horizonDays": 2520,
+      "confidence": 0.3,
+      "verdict": "unscorable"
+    },
+    {
+      "id": "pr_nvda_03",
+      "eventId": "ev_nvda_20230823_earn",
+      "ticker": "NVDA",
+      "source": {
+        "url": "https://chipstreet.example.com/nvda-sell-the-news",
+        "publisher": "Chip Street Letter",
+        "publishedAt": "2023-08-21T08:00:00-04:00",
+        "title": "Earnings preview: priced for perfection",
+        "language": "en",
+        "kind": "fmp_news",
+        "bodySource": "publisher"
+      },
+      "claim": {
+        "en": "NVDA will sell off after its August earnings despite a beat",
+        "fr": "NVDA reculera après ses résultats d’août malgré une bonne surprise"
+      },
+      "quote": "Everyone knows it will beat. The risk is a sell-the-news reaction.",
+      "direction": "down",
+      "horizonDays": 20,
+      "confidence": 0.55,
+      "outcome": {
+        "measuredAt": "2023-09-18",
+        "actual": 461.71,
+        "changePct": -0.0222,
+        "abnormalPct": -0.0215,
+        "baselineHitRate": 0.45
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "pr_nvda_04",
+      "eventId": "ev_2023_1017_export_curbs",
+      "ticker": "NVDA",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/northbridge-nvda-china",
+        "publisher": "Northbridge Research",
+        "publishedAt": "2023-10-18T07:00:00-04:00",
+        "title": "China curbs are a speed bump",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "Export curbs will not dent NVDA beyond a few weeks",
+        "fr": "Les restrictions n’affecteront pas NVDA au-delà de quelques semaines"
+      },
+      "quote": "Demand outside China more than absorbs the lost units; buy the dip.",
+      "direction": "up",
+      "horizonDays": 20,
+      "confidence": 0.65,
+      "outcome": {
+        "measuredAt": "2023-11-14",
+        "actual": 492.52,
+        "changePct": 0.1209,
+        "abnormalPct": 0.1246,
+        "baselineHitRate": 0.52
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "pr_nvda_05",
+      "eventId": "ev_nvda_20231121_earn",
+      "ticker": "NVDA",
+      "source": {
+        "url": "https://valuationweekly.example.com/nvda-q3-preview",
+        "publisher": "Valuation Weekly",
+        "publishedAt": "2023-11-20T09:00:00-05:00",
+        "title": "Q3 preview: another leg up",
+        "language": "en",
+        "kind": "gdelt",
+        "bodySource": "snippet"
+      },
+      "claim": {
+        "en": "NVDA will jump again after its November earnings",
+        "fr": "NVDA bondira encore après ses résultats de novembre"
+      },
+      "quote": "Another beat-and-raise sends the stock to new highs within days.",
+      "direction": "up",
+      "horizonDays": 5,
+      "confidence": 0.6,
+      "outcome": {
+        "measuredAt": "2023-11-27",
+        "actual": 483.52,
+        "changePct": -0.0392,
+        "abnormalPct": -0.0804,
+        "baselineHitRate": 0.55
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "pr_nvda_07",
+      "ticker": "NVDA",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/valuation-weekly-nvda-2024",
+        "publisher": "Valuation Weekly",
+        "publishedAt": "2023-12-20T09:00:00-05:00",
+        "title": "2024 outlook: supply catches up",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "NVDA will lag the S&P 500 in H1 2024",
+        "fr": "NVDA fera moins bien que le S&P 500 au S1 2024"
+      },
+      "quote": "Supply catches up with demand in 2024, and multiples compress.",
+      "direction": "down",
+      "horizonDays": 120,
+      "confidence": 0.4,
+      "verdict": "pending"
+    }
+  ]
+}

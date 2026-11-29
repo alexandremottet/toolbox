@@ -1,0 +1,2622 @@
+{
+  "generatedAt": "2024-01-17T08:00:00Z",
+  "asOf": "2023-12-29",
+  "benchmark": "SPY",
+  "tickers": [
+    "AAPL",
+    "NVDA",
+    "ASML"
+  ],
+  "horizons": [
+    5,
+    20,
+    60
+  ],
+  "stats": [
+    {
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "horizon": 5,
+      "signals": 5,
+      "opinions": 5,
+      "pending": 0,
+      "rate": {
+        "n": 5,
+        "right": 0,
+        "partly": 1,
+        "wrong": 4,
+        "hitRate": 0.1,
+        "ci": [
+          0.010529638390925522,
+          0.5370635574107392
+        ],
+        "baseline": 0.6039366322502007,
+        "edge": -0.5039366322502007,
+        "meanAbnormal": -0.03490869025820765
+      },
+      "byRegime": {
+        "normal": {
+          "n": 3,
+          "right": 0,
+          "partly": 0,
+          "wrong": 3,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.5615060804490177
+          ],
+          "baseline": 0.5807037018383919,
+          "edge": -0.5807037018383919,
+          "meanAbnormal": -0.04304469924003936
+        },
+        "severe": {
+          "n": 2,
+          "right": 0,
+          "partly": 1,
+          "wrong": 1,
+          "hitRate": 0.25,
+          "ci": [
+            0.026676532765647132,
+            0.8021374907895433
+          ],
+          "baseline": 0.6387860278679137,
+          "edge": -0.3887860278679137,
+          "meanAbnormal": -0.022704676785460086
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 232,
+        "exposedDays": 25,
+        "alphaAnnual": -0.19514836481440073,
+        "tStat": -1.9435208905453543,
+        "beta": 0.23752232202081813,
+        "r2": 0.04143144306716129,
+        "halves": [
+          -1,
+          -1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 2,
+        "regimeMismatch": 2
+      }
+    },
+    {
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "horizon": 5,
+      "signals": 7,
+      "opinions": 7,
+      "pending": 0,
+      "rate": {
+        "n": 7,
+        "right": 1,
+        "partly": 2,
+        "wrong": 4,
+        "hitRate": 0.2857142857142857,
+        "ci": [
+          0.0822171657090155,
+          0.6410709098517873
+        ],
+        "baseline": 0.5224989855965295,
+        "edge": -0.23678469988224382,
+        "meanAbnormal": 0.01655016950298787
+      },
+      "byRegime": {
+        "normal": {
+          "n": 5,
+          "right": 1,
+          "partly": 1,
+          "wrong": 3,
+          "hitRate": 0.3,
+          "ci": [
+            0.07258233012539306,
+            0.7012142677754393
+          ],
+          "baseline": 0.534943897152888,
+          "edge": -0.23494389715288805,
+          "meanAbnormal": 0.03531212066728865
+        },
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.304635761589404,
+          "edge": 0.19536423841059603,
+          "meanAbnormal": 0.022863412180488905
+        },
+        "caution": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.6781376518218624,
+          "edge": -0.6781376518218624,
+          "meanAbnormal": -0.08357282899601708
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 151,
+        "exposedDays": 31,
+        "alphaAnnual": -0.00007155090599196947,
+        "tStat": -0.00026454303333893405,
+        "beta": 0.9393189625383017,
+        "r2": 0.03300517660036917,
+        "halves": [
+          1,
+          -1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 3,
+        "falsePositive": 3,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "articles",
+      "ticker": "ASML",
+      "horizon": 5,
+      "signals": 3,
+      "opinions": 3,
+      "pending": 0,
+      "rate": {
+        "n": 3,
+        "right": 0,
+        "partly": 1,
+        "wrong": 2,
+        "hitRate": 0.16666666666666666,
+        "ci": [
+          0.01765226206463416,
+          0.6900184582347109
+        ],
+        "baseline": 0.542724293695249,
+        "edge": -0.37605762702858236,
+        "meanAbnormal": -0.017461317473921156
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.4491017964071856,
+          "edge": 0.050898203592814384,
+          "meanAbnormal": 0.015349580610142806
+        },
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.6214953271028038,
+          "edge": -0.6214953271028038,
+          "meanAbnormal": -0.0528175231902821
+        },
+        "caution": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.5575757575757576,
+          "edge": -0.5575757575757576,
+          "meanAbnormal": -0.014916009841624174
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 211,
+        "exposedDays": 15,
+        "alphaAnnual": -0.06574622984044212,
+        "tStat": -1.332865760702723,
+        "beta": 0.016302155119950593,
+        "r2": 0.0005675687097520532,
+        "halves": [
+          -1,
+          -1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 1,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "articles",
+      "ticker": "ALL",
+      "horizon": 5,
+      "signals": 15,
+      "opinions": 15,
+      "pending": 0,
+      "rate": {
+        "n": 15,
+        "right": 1,
+        "partly": 4,
+        "wrong": 10,
+        "hitRate": 0.2,
+        "ci": [
+          0.07047420643610414,
+          0.4518593533465045
+        ],
+        "baseline": 0.5536899294341637,
+        "edge": -0.3536899294341637,
+        "meanAbnormal": -0.007405081146125773
+      },
+      "byRegime": {
+        "normal": {
+          "n": 9,
+          "right": 1,
+          "partly": 1,
+          "wrong": 7,
+          "hitRate": 0.16666666666666666,
+          "ci": [
+            0.039464463129268795,
+            0.49330403923803745
+          ],
+          "baseline": 0.5598139909313801,
+          "edge": -0.39314732426471344,
+          "meanAbnormal": -0.0005990019526618771
+        },
+        "severe": {
+          "n": 4,
+          "right": 0,
+          "partly": 3,
+          "wrong": 1,
+          "hitRate": 0.375,
+          "ci": [
+            0.0918970474761509,
+            0.7805779576248489
+          ],
+          "baseline": 0.5078274034331043,
+          "edge": -0.13282740343310429,
+          "meanAbnormal": -0.0017990901950721153
+        },
+        "caution": {
+          "n": 2,
+          "right": 0,
+          "partly": 0,
+          "wrong": 2,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.6576280471103807
+          ],
+          "baseline": 0.6178567046988099,
+          "edge": -0.6178567046988099,
+          "meanAbnormal": -0.04924441941882063
+        }
+      },
+      "alpha": {
+        "status": "RESIDUAL_FRAGILE",
+        "days": 232,
+        "exposedDays": 65,
+        "alphaAnnual": -0.1466110009312853,
+        "tStat": -0.6661562316451751,
+        "beta": 0.7895517909536875,
+        "r2": 0.030914234974283694,
+        "halves": [
+          1,
+          -1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 5,
+        "falsePositive": 6,
+        "regimeMismatch": 4
+      }
+    },
+    {
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "horizon": 20,
+      "signals": 5,
+      "opinions": 5,
+      "pending": 0,
+      "rate": {
+        "n": 5,
+        "right": 1,
+        "partly": 1,
+        "wrong": 3,
+        "hitRate": 0.3,
+        "ci": [
+          0.07258233012539306,
+          0.7012142677754393
+        ],
+        "baseline": 0.6422352792480954,
+        "edge": -0.34223527924809544,
+        "meanAbnormal": -0.030766309064142062
+      },
+      "byRegime": {
+        "normal": {
+          "n": 3,
+          "right": 0,
+          "partly": 1,
+          "wrong": 2,
+          "hitRate": 0.16666666666666666,
+          "ci": [
+            0.01765226206463416,
+            0.6900184582347109
+          ],
+          "baseline": 0.6089106505986777,
+          "edge": -0.44224398393201103,
+          "meanAbnormal": -0.03806423230887639
+        },
+        "severe": {
+          "n": 2,
+          "right": 1,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0.5,
+          "ci": [
+            0.09452865480086614,
+            0.9054713451991339
+          ],
+          "baseline": 0.6922222222222222,
+          "edge": -0.19222222222222218,
+          "meanAbnormal": -0.01981942419704056
+        }
+      },
+      "alpha": {
+        "status": "RESIDUAL_FRAGILE",
+        "days": 232,
+        "exposedDays": 100,
+        "alphaAnnual": -0.11072653137842597,
+        "tStat": -0.8723478714111329,
+        "beta": 0.3988170210265232,
+        "r2": 0.08527224344961837,
+        "halves": [
+          -1,
+          -1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 1,
+        "regimeMismatch": 2
+      }
+    },
+    {
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "horizon": 20,
+      "signals": 7,
+      "opinions": 7,
+      "pending": 1,
+      "rate": {
+        "n": 6,
+        "right": 2,
+        "partly": 2,
+        "wrong": 2,
+        "hitRate": 0.5,
+        "ci": [
+          0.18761280689940868,
+          0.8123871931005913
+        ],
+        "baseline": 0.5721934738893159,
+        "edge": -0.07219347388931585,
+        "meanAbnormal": 0.028980408137505062
+      },
+      "byRegime": {
+        "normal": {
+          "n": 4,
+          "right": 1,
+          "partly": 1,
+          "wrong": 2,
+          "hitRate": 0.375,
+          "ci": [
+            0.0918970474761509,
+            0.7805779576248489
+          ],
+          "baseline": 0.6153599718467383,
+          "edge": -0.2403599718467383,
+          "meanAbnormal": 0.006890452496896439
+        },
+        "severe": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.23059360730593606,
+          "edge": 0.769406392694064,
+          "meanAbnormal": 0.1146105198304308
+        },
+        "caution": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.7411273486430062,
+          "edge": -0.24112734864300622,
+          "meanAbnormal": 0.0317101190070138
+        }
+      },
+      "alpha": {
+        "status": "RESIDUAL_FRAGILE",
+        "days": 151,
+        "exposedDays": 98,
+        "alphaAnnual": 0.2718138401591971,
+        "tStat": 0.8210852344500512,
+        "beta": 1.339314653797081,
+        "r2": 0.06153337959889649,
+        "halves": [
+          1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 4,
+        "falsePositive": 2,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "articles",
+      "ticker": "ASML",
+      "horizon": 20,
+      "signals": 3,
+      "opinions": 3,
+      "pending": 0,
+      "rate": {
+        "n": 3,
+        "right": 0,
+        "partly": 1,
+        "wrong": 2,
+        "hitRate": 0.16666666666666666,
+        "ci": [
+          0.01765226206463416,
+          0.6900184582347109
+        ],
+        "baseline": 0.5397676565268616,
+        "edge": -0.373100989860195,
+        "meanAbnormal": -0.0014319851408163692
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.3448275862068966,
+          "edge": -0.3448275862068966,
+          "meanAbnormal": 0.04003383477115352
+        },
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.6828087167070218,
+          "edge": -0.6828087167070218,
+          "meanAbnormal": -0.09501642043693065
+        },
+        "caution": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.5916666666666667,
+          "edge": -0.09166666666666667,
+          "meanAbnormal": 0.05068663024332802
+        }
+      },
+      "alpha": {
+        "status": "RESIDUAL_FRAGILE",
+        "days": 211,
+        "exposedDays": 60,
+        "alphaAnnual": -0.054962901877200106,
+        "tStat": -0.6945736522924112,
+        "beta": 0.14991628310643315,
+        "r2": 0.022399928416366732,
+        "halves": [
+          -1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 2
+      }
+    },
+    {
+      "methodId": "articles",
+      "ticker": "ALL",
+      "horizon": 20,
+      "signals": 15,
+      "opinions": 15,
+      "pending": 1,
+      "rate": {
+        "n": 14,
+        "right": 3,
+        "partly": 4,
+        "wrong": 7,
+        "hitRate": 0.35714285714285715,
+        "ci": [
+          0.16344490737202735,
+          0.6123599531785959
+        ],
+        "baseline": 0.5902600149397828,
+        "edge": -0.2331171577969256,
+        "meanAbnormal": 0.0011253534344193542
+      },
+      "byRegime": {
+        "normal": {
+          "n": 8,
+          "right": 1,
+          "partly": 2,
+          "wrong": 5,
+          "hitRate": 0.25,
+          "ci": [
+            0.07147768885802763,
+            0.5907301208974108
+          ],
+          "baseline": 0.6213725694862511,
+          "edge": -0.3713725694862511,
+          "meanAbnormal": -0.022705913421996758
+        },
+        "severe": {
+          "n": 4,
+          "right": 2,
+          "partly": 0,
+          "wrong": 2,
+          "hitRate": 0.5,
+          "ci": [
+            0.15003570882017148,
+            0.8499642911798285
+          ],
+          "baseline": 0.48996640948931924,
+          "edge": 0.010033590510680757,
+          "meanAbnormal": 0.0287513765518758
+        },
+        "caution": {
+          "n": 2,
+          "right": 0,
+          "partly": 2,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.09452865480086614,
+            0.9054713451991339
+          ],
+          "baseline": 0.6663970076548364,
+          "edge": -0.16639700765483645,
+          "meanAbnormal": 0.04119837462517091
+        }
+      },
+      "alpha": {
+        "status": "RESIDUAL_FRAGILE",
+        "days": 232,
+        "exposedDays": 178,
+        "alphaAnnual": 0.027906756815074055,
+        "tStat": 0.1269310241605754,
+        "beta": 0.9809304529855352,
+        "r2": 0.04770226983071757,
+        "halves": [
+          1,
+          -1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 7,
+        "falsePositive": 3,
+        "regimeMismatch": 4
+      }
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "horizon": 5,
+      "signals": 4,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "NVDA",
+      "horizon": 5,
+      "signals": 2,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "horizon": 5,
+      "signals": 4,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "ALL",
+      "horizon": 5,
+      "signals": 10,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "horizon": 20,
+      "signals": 4,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "NVDA",
+      "horizon": 20,
+      "signals": 2,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "horizon": 20,
+      "signals": 4,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "earnings_score",
+      "ticker": "ALL",
+      "horizon": 20,
+      "signals": 10,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "horizon": 5,
+      "signals": 2,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 1,
+        "partly": 1,
+        "wrong": 0,
+        "hitRate": 0.75,
+        "ci": [
+          0.19786250921045673,
+          0.9733234672343529
+        ],
+        "baseline": 0.4844445234413418,
+        "edge": 0.2655554765586582,
+        "meanAbnormal": 0.013113513520484312
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.6325459317585301,
+          "edge": -0.13254593175853013,
+          "meanAbnormal": -0.006679710808101847
+        },
+        "high": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.3363431151241535,
+          "edge": 0.6636568848758465,
+          "meanAbnormal": 0.03290673784907047
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 1,
+        "articles": 0
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 10,
+        "alphaAnnual": 0.05021359119616782,
+        "tStat": 1.3770459198746425,
+        "beta": -0.026080761945336154,
+        "r2": 0.00832843159675345,
+        "halves": [
+          1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "pead",
+      "ticker": "ALL",
+      "horizon": 5,
+      "signals": 2,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 1,
+        "partly": 1,
+        "wrong": 0,
+        "hitRate": 0.75,
+        "ci": [
+          0.19786250921045673,
+          0.9733234672343529
+        ],
+        "baseline": 0.4844445234413418,
+        "edge": 0.2655554765586582,
+        "meanAbnormal": 0.013113513520484312
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.6325459317585301,
+          "edge": -0.13254593175853013,
+          "meanAbnormal": -0.006679710808101847
+        },
+        "high": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.3363431151241535,
+          "edge": 0.6636568848758465,
+          "meanAbnormal": 0.03290673784907047
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 1,
+        "articles": 0
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 10,
+        "alphaAnnual": 0.05021359119616782,
+        "tStat": 1.3770459198746425,
+        "beta": -0.026080761945336154,
+        "r2": 0.00832843159675345,
+        "halves": [
+          1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "horizon": 20,
+      "signals": 2,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 0,
+        "partly": 1,
+        "wrong": 1,
+        "hitRate": 0.25,
+        "ci": [
+          0.026676532765647132,
+          0.8021374907895433
+        ],
+        "baseline": 0.47999336091108724,
+        "edge": -0.22999336091108724,
+        "meanAbnormal": -0.008846746583982858
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.7076502732240437,
+          "edge": -0.20765027322404372,
+          "meanAbnormal": -0.016906819040047136
+        },
+        "high": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.2523364485981308,
+          "edge": -0.2523364485981308,
+          "meanAbnormal": -0.0007866741279185783
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 0,
+        "articles": 0
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 40,
+        "alphaAnnual": -0.005657745211957719,
+        "tStat": -0.06583334858076195,
+        "beta": -0.023557300584785754,
+        "r2": 0.0015116093920030105,
+        "halves": [
+          -1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "pead",
+      "ticker": "ALL",
+      "horizon": 20,
+      "signals": 2,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 0,
+        "partly": 1,
+        "wrong": 1,
+        "hitRate": 0.25,
+        "ci": [
+          0.026676532765647132,
+          0.8021374907895433
+        ],
+        "baseline": 0.47999336091108724,
+        "edge": -0.22999336091108724,
+        "meanAbnormal": -0.008846746583982858
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.7076502732240437,
+          "edge": -0.20765027322404372,
+          "meanAbnormal": -0.016906819040047136
+        },
+        "high": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.2523364485981308,
+          "edge": -0.2523364485981308,
+          "meanAbnormal": -0.0007866741279185783
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 0,
+        "articles": 0
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 40,
+        "alphaAnnual": -0.005657745211957719,
+        "tStat": -0.06583334858076195,
+        "beta": -0.023557300584785754,
+        "r2": 0.0015116093920030105,
+        "halves": [
+          -1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "horizon": 60,
+      "signals": 2,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 1,
+        "partly": 1,
+        "wrong": 0,
+        "hitRate": 0.75,
+        "ci": [
+          0.19786250921045673,
+          0.9733234672343529
+        ],
+        "baseline": 0.4855401302890393,
+        "edge": 0.2644598697109607,
+        "meanAbnormal": 0.06980641571116963
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.8190184049079755,
+          "edge": -0.3190184049079755,
+          "meanAbnormal": -0.047733462134571886
+        },
+        "high": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.15206185567010308,
+          "edge": 0.8479381443298969,
+          "meanAbnormal": 0.18734629355691115
+        }
+      },
+      "alpha": {
+        "status": "RESIDUAL_FRAGILE",
+        "days": 164,
+        "exposedDays": 120,
+        "alphaAnnual": 0.27044075039042176,
+        "tStat": 1.8212665992251504,
+        "beta": -0.0020185034889406137,
+        "r2": 0.0000022159896742035556,
+        "halves": [
+          1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "pead",
+      "ticker": "ALL",
+      "horizon": 60,
+      "signals": 2,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 1,
+        "partly": 1,
+        "wrong": 0,
+        "hitRate": 0.75,
+        "ci": [
+          0.19786250921045673,
+          0.9733234672343529
+        ],
+        "baseline": 0.4855401302890393,
+        "edge": 0.2644598697109607,
+        "meanAbnormal": 0.06980641571116963
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.8190184049079755,
+          "edge": -0.3190184049079755,
+          "meanAbnormal": -0.047733462134571886
+        },
+        "high": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.15206185567010308,
+          "edge": 0.8479381443298969,
+          "meanAbnormal": 0.18734629355691115
+        }
+      },
+      "alpha": {
+        "status": "RESIDUAL_FRAGILE",
+        "days": 164,
+        "exposedDays": 120,
+        "alphaAnnual": 0.27044075039042176,
+        "tStat": 1.8212665992251504,
+        "beta": -0.0020185034889406137,
+        "r2": 0.0000022159896742035556,
+        "halves": [
+          1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "horizon": 5,
+      "signals": 7,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 1,
+        "partly": 1,
+        "wrong": 0,
+        "hitRate": 0.75,
+        "ci": [
+          0.19786250921045673,
+          0.9733234672343529
+        ],
+        "baseline": 0.4844445234413418,
+        "edge": 0.2655554765586582,
+        "meanAbnormal": 0.013113513520484312
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.6325459317585301,
+          "edge": -0.13254593175853013,
+          "meanAbnormal": -0.006679710808101847
+        },
+        "high": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.3363431151241535,
+          "edge": 0.6636568848758465,
+          "meanAbnormal": 0.03290673784907047
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 1,
+        "articles": 0
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 10,
+        "alphaAnnual": 0.05021359119616782,
+        "tStat": 1.3770459198746425,
+        "beta": -0.026080761945336154,
+        "r2": 0.00832843159675345,
+        "halves": [
+          1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "horizon": 5,
+      "signals": 5,
+      "opinions": 1,
+      "pending": 0,
+      "rate": {
+        "n": 1,
+        "right": 1,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 1,
+        "ci": [
+          0.20654329147389294,
+          1
+        ],
+        "baseline": 0.6632911392405063,
+        "edge": 0.3367088607594937,
+        "meanAbnormal": 0.04209257982313486
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.6632911392405063,
+          "edge": 0.3367088607594937,
+          "meanAbnormal": 0.04209257982313486
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 1,
+        "articles": 1
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 150,
+        "exposedDays": 5,
+        "alphaAnnual": 0.07541941407358245,
+        "tStat": 1.1115617053272524,
+        "beta": 0.11260722088682226,
+        "r2": 0.018674041944668596,
+        "halves": [
+          1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "horizon": 5,
+      "signals": 6,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "ALL",
+      "horizon": 5,
+      "signals": 18,
+      "opinions": 3,
+      "pending": 0,
+      "rate": {
+        "n": 3,
+        "right": 2,
+        "partly": 1,
+        "wrong": 0,
+        "hitRate": 0.8333333333333334,
+        "ci": [
+          0.30998154176528897,
+          0.9823477379353658
+        ],
+        "baseline": 0.5440600620410633,
+        "edge": 0.2892732712922701,
+        "meanAbnormal": 0.022773202288034495
+      },
+      "byRegime": {
+        "normal": {
+          "n": 2,
+          "right": 1,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.75,
+          "ci": [
+            0.19786250921045673,
+            0.9733234672343529
+          ],
+          "baseline": 0.6479185354995183,
+          "edge": 0.10208146450048172,
+          "meanAbnormal": 0.017706434507516505
+        },
+        "high": {
+          "n": 1,
+          "right": 1,
+          "partly": 0,
+          "wrong": 0,
+          "hitRate": 1,
+          "ci": [
+            0.20654329147389294,
+            1
+          ],
+          "baseline": 0.3363431151241535,
+          "edge": 0.6636568848758465,
+          "meanAbnormal": 0.03290673784907047
+        }
+      },
+      "headToHead": {
+        "n": 2,
+        "method": 1,
+        "articles": 0.5
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 15,
+        "alphaAnnual": 0.11925482131669732,
+        "tStat": 1.6911227574984158,
+        "beta": 0.0834286777978378,
+        "r2": 0.009600980128144476,
+        "halves": [
+          1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 3,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "horizon": 20,
+      "signals": 7,
+      "opinions": 2,
+      "pending": 0,
+      "rate": {
+        "n": 2,
+        "right": 0,
+        "partly": 1,
+        "wrong": 1,
+        "hitRate": 0.25,
+        "ci": [
+          0.026676532765647132,
+          0.8021374907895433
+        ],
+        "baseline": 0.47999336091108724,
+        "edge": -0.22999336091108724,
+        "meanAbnormal": -0.008846746583982858
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.7076502732240437,
+          "edge": -0.20765027322404372,
+          "meanAbnormal": -0.016906819040047136
+        },
+        "high": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.2523364485981308,
+          "edge": -0.2523364485981308,
+          "meanAbnormal": -0.0007866741279185783
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 0,
+        "articles": 0
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 40,
+        "alphaAnnual": -0.005657745211957719,
+        "tStat": -0.06583334858076195,
+        "beta": -0.023557300584785754,
+        "r2": 0.0015116093920030105,
+        "halves": [
+          -1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "horizon": 20,
+      "signals": 5,
+      "opinions": 1,
+      "pending": 0,
+      "rate": {
+        "n": 1,
+        "right": 0,
+        "partly": 1,
+        "wrong": 0,
+        "hitRate": 0.5,
+        "ci": [
+          0.054619065145883494,
+          0.9453809348541165
+        ],
+        "baseline": 0.7342105263157894,
+        "edge": -0.23421052631578942,
+        "meanAbnormal": 0.034514910996691496
+      },
+      "byRegime": {
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.7342105263157894,
+          "edge": -0.23421052631578942,
+          "meanAbnormal": 0.034514910996691496
+        }
+      },
+      "headToHead": {
+        "n": 1,
+        "method": 0.5,
+        "articles": 1
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 150,
+        "exposedDays": 20,
+        "alphaAnnual": 0.154239322305711,
+        "tStat": 1.9875916372209048,
+        "beta": 0.1105146563887102,
+        "r2": 0.014283691301627988,
+        "halves": [
+          1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "horizon": 20,
+      "signals": 6,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "catalyst_quality",
+      "ticker": "ALL",
+      "horizon": 20,
+      "signals": 18,
+      "opinions": 3,
+      "pending": 0,
+      "rate": {
+        "n": 3,
+        "right": 0,
+        "partly": 2,
+        "wrong": 1,
+        "hitRate": 0.3333333333333333,
+        "ci": [
+          0.0614903152761605,
+          0.7923450448735121
+        ],
+        "baseline": 0.564732416045988,
+        "edge": -0.2313990827126547,
+        "meanAbnormal": 0.005607139276241927
+      },
+      "byRegime": {
+        "normal": {
+          "n": 2,
+          "right": 0,
+          "partly": 2,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.09452865480086614,
+            0.9054713451991339
+          ],
+          "baseline": 0.7209303997699166,
+          "edge": -0.22093039976991657,
+          "meanAbnormal": 0.00880404597832218
+        },
+        "high": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.2523364485981308,
+          "edge": -0.2523364485981308,
+          "meanAbnormal": -0.0007866741279185783
+        }
+      },
+      "headToHead": {
+        "n": 2,
+        "method": 0.25,
+        "articles": 0.5
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 164,
+        "exposedDays": 54,
+        "alphaAnnual": 0.10164940270676104,
+        "tStat": 1.0159534896581544,
+        "beta": 0.026608744768691482,
+        "r2": 0.001020836815013415,
+        "halves": [
+          1,
+          0
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 0,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "horizon": 5,
+      "signals": 4,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "NVDA",
+      "horizon": 5,
+      "signals": 2,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "ASML",
+      "horizon": 5,
+      "signals": 2,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "ALL",
+      "horizon": 5,
+      "signals": 8,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "horizon": 20,
+      "signals": 4,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "NVDA",
+      "horizon": 20,
+      "signals": 2,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "ASML",
+      "horizon": 20,
+      "signals": 2,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "move_cohort",
+      "ticker": "ALL",
+      "horizon": 20,
+      "signals": 8,
+      "opinions": 0,
+      "pending": 0,
+      "rate": {
+        "n": 0,
+        "right": 0,
+        "partly": 0,
+        "wrong": 0,
+        "hitRate": 0,
+        "ci": [
+          0,
+          1
+        ],
+        "baseline": 0.5,
+        "edge": 0,
+        "meanAbnormal": 0
+      },
+      "byRegime": {}
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "horizon": 5,
+      "signals": 10,
+      "opinions": 3,
+      "pending": 0,
+      "rate": {
+        "n": 3,
+        "right": 0,
+        "partly": 1,
+        "wrong": 2,
+        "hitRate": 0.16666666666666666,
+        "ci": [
+          0.01765226206463416,
+          0.6900184582347109
+        ],
+        "baseline": 0.5522284175697335,
+        "edge": -0.3855617509030669,
+        "meanAbnormal": -0.0006107958404012945
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.3970149253731343,
+          "edge": -0.3970149253731343,
+          "meanAbnormal": 0.00489834469895008
+        },
+        "normal": {
+          "n": 2,
+          "right": 0,
+          "partly": 1,
+          "wrong": 1,
+          "hitRate": 0.25,
+          "ci": [
+            0.026676532765647132,
+            0.8021374907895433
+          ],
+          "baseline": 0.6298351636680333,
+          "edge": -0.37983516366803327,
+          "meanAbnormal": -0.003365366110076982
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 15,
+        "alphaAnnual": 0.006203892573063988,
+        "tStat": 0.3149046084230289,
+        "beta": 0.01222188498560298,
+        "r2": 0.004028948147581146,
+        "halves": [
+          -1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 2,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "horizon": 5,
+      "signals": 10,
+      "opinions": 3,
+      "pending": 0,
+      "rate": {
+        "n": 3,
+        "right": 0,
+        "partly": 2,
+        "wrong": 1,
+        "hitRate": 0.3333333333333333,
+        "ci": [
+          0.0614903152761605,
+          0.7923450448735121
+        ],
+        "baseline": 0.5636352616761975,
+        "edge": -0.23030192834286417,
+        "meanAbnormal": -0.02366976278795167
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.3970149253731343,
+          "edge": -0.3970149253731343,
+          "meanAbnormal": -0.0459203241739216
+        },
+        "normal": {
+          "n": 2,
+          "right": 0,
+          "partly": 2,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.09452865480086614,
+            0.9054713451991339
+          ],
+          "baseline": 0.6469454298277291,
+          "edge": -0.14694542982772907,
+          "meanAbnormal": -0.012544482094966699
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 15,
+        "alphaAnnual": -0.06624029044066346,
+        "tStat": -0.825130822828813,
+        "beta": 0.09373858869092995,
+        "r2": 0.025201177934600083,
+        "halves": [
+          -1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 2,
+        "falsePositive": 1,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "horizon": 5,
+      "signals": 10,
+      "opinions": 3,
+      "pending": 0,
+      "rate": {
+        "n": 3,
+        "right": 0,
+        "partly": 3,
+        "wrong": 0,
+        "hitRate": 0.5,
+        "ci": [
+          0.12533145299844767,
+          0.8746685470015523
+        ],
+        "baseline": 0.5239837835272941,
+        "edge": -0.023983783527294134,
+        "meanAbnormal": 0.01957745320616418
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.44776119402985076,
+          "edge": 0.05223880597014924,
+          "meanAbnormal": 0.030471299292151525
+        },
+        "normal": {
+          "n": 2,
+          "right": 0,
+          "partly": 2,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.09452865480086614,
+            0.9054713451991339
+          ],
+          "baseline": 0.5620950782760159,
+          "edge": -0.0620950782760159,
+          "meanAbnormal": 0.014130530163170509
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 15,
+        "alphaAnnual": 0.07978195165381194,
+        "tStat": 1.9363267958045178,
+        "beta": -0.017309496388456802,
+        "r2": 0.0014024442217044353,
+        "halves": [
+          1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 3,
+        "falsePositive": 0,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "ALL",
+      "horizon": 5,
+      "signals": 30,
+      "opinions": 9,
+      "pending": 0,
+      "rate": {
+        "n": 9,
+        "right": 0,
+        "partly": 6,
+        "wrong": 3,
+        "hitRate": 0.3333333333333333,
+        "ci": [
+          0.12058159868274293,
+          0.6458026525009102
+        ],
+        "baseline": 0.5466158209244083,
+        "edge": -0.213282487591075,
+        "meanAbnormal": -0.0015677018073962598
+      },
+      "byRegime": {
+        "severe": {
+          "n": 3,
+          "right": 0,
+          "partly": 1,
+          "wrong": 2,
+          "hitRate": 0.16666666666666666,
+          "ci": [
+            0.01765226206463416,
+            0.6900184582347109
+          ],
+          "baseline": 0.41393034825870645,
+          "edge": -0.2472636815920398,
+          "meanAbnormal": -0.0035168933942733315
+        },
+        "normal": {
+          "n": 6,
+          "right": 0,
+          "partly": 5,
+          "wrong": 1,
+          "hitRate": 0.4166666666666667,
+          "ci": [
+            0.13946447968378445,
+            0.7589260259250596
+          ],
+          "baseline": 0.6129585572572595,
+          "edge": -0.19629189059059277,
+          "meanAbnormal": -0.0005931060139577239
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 15,
+        "alphaAnnual": 0.006581851262070818,
+        "tStat": 0.21019157783039707,
+        "beta": 0.02955032576269204,
+        "r2": 0.01187768001189382,
+        "halves": [
+          -1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 6,
+        "falsePositive": 3,
+        "regimeMismatch": 0
+      }
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "horizon": 20,
+      "signals": 10,
+      "opinions": 3,
+      "pending": 1,
+      "rate": {
+        "n": 2,
+        "right": 0,
+        "partly": 1,
+        "wrong": 1,
+        "hitRate": 0.25,
+        "ci": [
+          0.026676532765647132,
+          0.8021374907895433
+        ],
+        "baseline": 0.5112108236151603,
+        "edge": -0.26121082361516035,
+        "meanAbnormal": -0.01368496570021574
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.334375,
+          "edge": -0.334375,
+          "meanAbnormal": 0.007390125816418248
+        },
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.6880466472303207,
+          "edge": -0.18804664723032072,
+          "meanAbnormal": -0.03476005721684973
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 59,
+        "alphaAnnual": -0.040874258618452446,
+        "tStat": -1.0064639270505438,
+        "beta": -0.0033341488868587465,
+        "r2": 0.00006723224744997758,
+        "halves": [
+          -1,
+          -1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "horizon": 20,
+      "signals": 10,
+      "opinions": 3,
+      "pending": 1,
+      "rate": {
+        "n": 2,
+        "right": 0,
+        "partly": 1,
+        "wrong": 1,
+        "hitRate": 0.25,
+        "ci": [
+          0.026676532765647132,
+          0.8021374907895433
+        ],
+        "baseline": 0.5105821793002916,
+        "edge": -0.2605821793002916,
+        "meanAbnormal": -0.05437276624005153
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.315625,
+          "edge": -0.315625,
+          "meanAbnormal": -0.0935002141200109
+        },
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.7055393586005831,
+          "edge": -0.20553935860058314,
+          "meanAbnormal": -0.015245318360092163
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 59,
+        "alphaAnnual": -0.08003311252313329,
+        "tStat": -0.6698498219073158,
+        "beta": 0.13961078492475681,
+        "r2": 0.021316181785180244,
+        "halves": [
+          -1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "horizon": 20,
+      "signals": 10,
+      "opinions": 3,
+      "pending": 1,
+      "rate": {
+        "n": 2,
+        "right": 0,
+        "partly": 1,
+        "wrong": 1,
+        "hitRate": 0.25,
+        "ci": [
+          0.026676532765647132,
+          0.8021374907895433
+        ],
+        "baseline": 0.49122175655976674,
+        "edge": -0.24122175655976674,
+        "meanAbnormal": -0.00020463353977238918
+      },
+      "byRegime": {
+        "severe": {
+          "n": 1,
+          "right": 0,
+          "partly": 0,
+          "wrong": 1,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.7934567085261071
+          ],
+          "baseline": 0.346875,
+          "edge": -0.346875,
+          "meanAbnormal": 0.03202341332900804
+        },
+        "normal": {
+          "n": 1,
+          "right": 0,
+          "partly": 1,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.054619065145883494,
+            0.9453809348541165
+          ],
+          "baseline": 0.6355685131195336,
+          "edge": -0.13556851311953355,
+          "meanAbnormal": -0.032432680408552815
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 59,
+        "alphaAnnual": 0.10625778377585475,
+        "tStat": 1.3717329708200705,
+        "beta": 0.04344341310995395,
+        "r2": 0.002741256337204012,
+        "halves": [
+          -1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 1,
+        "falsePositive": 0,
+        "regimeMismatch": 1
+      }
+    },
+    {
+      "methodId": "analyst_consensus",
+      "ticker": "ALL",
+      "horizon": 20,
+      "signals": 30,
+      "opinions": 9,
+      "pending": 3,
+      "rate": {
+        "n": 6,
+        "right": 0,
+        "partly": 3,
+        "wrong": 3,
+        "hitRate": 0.25,
+        "ci": [
+          0.05998829831488156,
+          0.6351832185116508
+        ],
+        "baseline": 0.5043382531584063,
+        "edge": -0.2543382531584063,
+        "meanAbnormal": -0.02275412182667989
+      },
+      "byRegime": {
+        "severe": {
+          "n": 3,
+          "right": 0,
+          "partly": 0,
+          "wrong": 3,
+          "hitRate": 0,
+          "ci": [
+            0,
+            0.5615060804490177
+          ],
+          "baseline": 0.33229166666666665,
+          "edge": -0.33229166666666665,
+          "meanAbnormal": -0.018028891658194872
+        },
+        "normal": {
+          "n": 3,
+          "right": 0,
+          "partly": 3,
+          "wrong": 0,
+          "hitRate": 0.5,
+          "ci": [
+            0.12533145299844767,
+            0.8746685470015523
+          ],
+          "baseline": 0.6763848396501458,
+          "edge": -0.17638483965014584,
+          "meanAbnormal": -0.027479351995164904
+        }
+      },
+      "alpha": {
+        "status": "INSUFFICIENT_EVIDENCE",
+        "days": 210,
+        "exposedDays": 59,
+        "alphaAnnual": -0.004883195788576976,
+        "tStat": -0.08619079867793669,
+        "beta": 0.05990668304928401,
+        "r2": 0.013860499926170444,
+        "halves": [
+          -1,
+          1
+        ]
+      },
+      "postmortem": {
+        "truePositive": 3,
+        "falsePositive": 0,
+        "regimeMismatch": 3
+      }
+    }
+  ],
+  "regime": [
+    {
+      "from": "2023-01-02",
+      "to": "2023-02-09",
+      "regime": "normal",
+      "d25": 1
+    },
+    {
+      "from": "2023-02-10",
+      "to": "2023-02-14",
+      "regime": "high",
+      "d25": 2
+    },
+    {
+      "from": "2023-02-15",
+      "to": "2023-02-16",
+      "regime": "normal",
+      "d25": 2
+    },
+    {
+      "from": "2023-02-17",
+      "to": "2023-02-17",
+      "regime": "high",
+      "d25": 3
+    },
+    {
+      "from": "2023-02-21",
+      "to": "2023-03-24",
+      "regime": "severe",
+      "d25": 7
+    },
+    {
+      "from": "2023-03-27",
+      "to": "2023-03-31",
+      "regime": "caution",
+      "d25": 4
+    },
+    {
+      "from": "2023-04-03",
+      "to": "2023-08-01",
+      "regime": "normal",
+      "d25": 2
+    },
+    {
+      "from": "2023-08-02",
+      "to": "2023-08-08",
+      "regime": "high",
+      "d25": 3
+    },
+    {
+      "from": "2023-08-09",
+      "to": "2023-09-06",
+      "regime": "severe",
+      "d25": 6
+    },
+    {
+      "from": "2023-09-07",
+      "to": "2023-09-15",
+      "regime": "caution",
+      "d25": 4
+    },
+    {
+      "from": "2023-09-18",
+      "to": "2023-09-20",
+      "regime": "high",
+      "d25": 3
+    },
+    {
+      "from": "2023-09-21",
+      "to": "2023-09-22",
+      "regime": "caution",
+      "d25": 3
+    },
+    {
+      "from": "2023-09-25",
+      "to": "2023-09-25",
+      "regime": "high",
+      "d25": 4
+    },
+    {
+      "from": "2023-09-26",
+      "to": "2023-10-04",
+      "regime": "severe",
+      "d25": 4
+    },
+    {
+      "from": "2023-10-05",
+      "to": "2023-10-06",
+      "regime": "high",
+      "d25": 4
+    },
+    {
+      "from": "2023-10-09",
+      "to": "2023-10-19",
+      "regime": "caution",
+      "d25": 4
+    },
+    {
+      "from": "2023-10-20",
+      "to": "2023-11-08",
+      "regime": "severe",
+      "d25": 6
+    },
+    {
+      "from": "2023-11-09",
+      "to": "2023-11-09",
+      "regime": "high",
+      "d25": 4
+    },
+    {
+      "from": "2023-11-10",
+      "to": "2023-11-16",
+      "regime": "caution",
+      "d25": 4
+    },
+    {
+      "from": "2023-11-17",
+      "to": "2023-12-29",
+      "regime": "normal",
+      "d25": 2
+    }
+  ],
+  "notes": [
+    "ASML: earnings dates from dictionary events only (fixture)"
+  ]
+}

@@ -1,0 +1,90 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod dictionary;
+
+use serde::Deserialize;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::{AppHandle, Manager, WebviewWindow};
+
+#[derive(Deserialize)]
+struct AppEntry {
+    id: String,
+    name: String,
+    port: u16,
+}
+
+/// Discovered by build.rs from each `<product>/web/package.json`.
+const APPS_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/apps.json"));
+/// Identifier of the all-in-one shell; per-app builds override it (scripts/app.mjs) and get no Apps menu.
+const LAUNCHER_ID: &str = "dev.toolbox.desktop";
+const LAUNCHER_DEV_PORT: u16 = 5170;
+
+fn url_for(app: Option<&AppEntry>) -> String {
+    match (app, cfg!(debug_assertions)) {
+        (Some(a), true) => format!("http://localhost:{}/", a.port),
+        (Some(a), false) => format!("/{}/index.html", a.id),
+        (None, true) => format!("http://localhost:{LAUNCHER_DEV_PORT}/"),
+        (None, false) => "/index.html".to_string(),
+    }
+}
+
+fn open(handle: &AppHandle, url: &str) {
+    if let Some(window) = handle.get_webview_window("main") {
+        let target = serde_json::to_string(url).unwrap_or_default();
+        let _ = window.eval(&format!("window.location.href = {target};"));
+    }
+}
+
+/// window.print() does nothing in the macOS webview; apps call this instead (see @toolbox/platform).
+#[tauri::command]
+fn print_page(window: WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|e| e.to_string())
+}
+
+fn install_apps_menu(handle: &AppHandle) -> tauri::Result<()> {
+    let apps: Vec<AppEntry> = serde_json::from_str(APPS_JSON).expect("discovered apps are valid");
+    let home = MenuItem::with_id(handle, "home", "Accueil", true, Some("CmdOrCtrl+Shift+H"))?;
+    let separator = PredefinedMenuItem::separator(handle)?;
+    let items = apps
+        .iter()
+        .map(|a| MenuItem::with_id(handle, format!("app:{}", a.id), &a.name, true, None::<&str>))
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let mut refs: Vec<&dyn tauri::menu::IsMenuItem<tauri::Wry>> = vec![&home, &separator];
+    refs.extend(items.iter().map(|i| i as &dyn tauri::menu::IsMenuItem<tauri::Wry>));
+    let apps_menu = Submenu::with_items(handle, "Apps", true, &refs)?;
+
+    let menu = Menu::default(handle)?;
+    menu.append(&apps_menu)?;
+    handle.set_menu(menu)?;
+
+    handle.on_menu_event(move |handle, event| {
+        let id = event.id().as_ref();
+        if id == "home" {
+            open(handle, &url_for(None));
+        } else if let Some(app_id) = id.strip_prefix("app:") {
+            if let Some(app) = apps.iter().find(|a| a.id == app_id) {
+                open(handle, &url_for(Some(app)));
+            }
+        }
+    });
+    Ok(())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            print_page,
+            dictionary::dictionary_root,
+            dictionary::set_dictionary_root,
+            dictionary::read_dictionary_file
+        ])
+        .setup(|app| {
+            app.manage(dictionary::init(app.handle()));
+            if app.config().identifier == LAUNCHER_ID {
+                install_apps_menu(app.handle())?;
+            }
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running Toolbox");
+}

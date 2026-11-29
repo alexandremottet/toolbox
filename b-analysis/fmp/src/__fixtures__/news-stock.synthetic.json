@@ -1,0 +1,21 @@
+[
+	{
+		"symbol": "NVDA",
+		"publishedDate": "2023-05-25 16:02:00",
+		"publisher": "Example Wire",
+		"title": "Nvidia shares jump after guidance",
+		"image": "https://example.com/a.jpg",
+		"site": "example.com",
+		"text": "Nvidia raised its outlook for the second quarter.",
+		"url": "https://example.com/nvda-guidance"
+	},
+	{
+		"symbol": "NVDA",
+		"publishedDate": "2022-02-16 21:30:00",
+		"publisher": "Example Wire",
+		"title": "Nvidia reports fourth quarter results",
+		"site": "example.com",
+		"text": "Revenue rose 53%.",
+		"url": "https://example.com/nvda-q4"
+	}
+]

@@ -1,13 +1,21 @@
 {
-  "name": "comptes",
+  "name": "toolbox",
   "private": true,
   "packageManager": "pnpm@10.33.0",
   "scripts": {
-    "dev": "pnpm --filter @comptes/web dev",
+    "dev": "pnpm --filter @toolbox/desktop dev:all",
+    "dev:comptes": "pnpm --filter @toolbox/comptes dev",
+    "dev:patrons": "pnpm --filter @toolbox/patrons dev",
+    "dev:b-analysis": "pnpm --filter @toolbox/b-analysis dev",
+    "desktop": "pnpm --filter @toolbox/desktop desktop",
+    "desktop:build": "pnpm --filter @toolbox/desktop desktop:build",
+    "desktop:app": "pnpm --filter @toolbox/desktop app",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "analyze": "pnpm --filter @comptes/core analyze"
+    "analyze": "pnpm --filter @toolbox/comptes-core analyze",
+    "bana": "pnpm --silent --filter @toolbox/b-analysis-cli bana",
+    "lint:b-analysis": "biome check b-analysis/*/src"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -16,6 +24,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "@biomejs/biome": "^1.9.4"
   }
 }

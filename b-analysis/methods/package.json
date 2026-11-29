@@ -1,0 +1,22 @@
+{
+  "name": "@toolbox/b-analysis-methods",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@toolbox/b-analysis-core": "workspace:*",
+    "@toolbox/b-analysis-quant": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^22.20.5",
+    "vitest": "^2.1.8"
+  }
+}

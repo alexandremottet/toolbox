@@ -1,0 +1,63 @@
+[
+  {
+    "ticker": "AAPL",
+    "at": "2026-11-19T14:47:12.710Z",
+    "from": "2023-01-01",
+    "to": "2026-11-19",
+    "moves": 52,
+    "events": {
+      "added": 52,
+      "updated": 0
+    },
+    "predictions": {
+      "added": 3,
+      "updated": 0,
+      "scored": 0
+    },
+    "llmCalls": 30,
+    "llmCacheHits": 0,
+    "fmpCalls": 51,
+    "warnings": [
+      "price-target-news: FMP plan does not include price-target-news for AAPL: Restricted Endpoint",
+      "economic-calendar: FMP plan does not include economic-calendar: Restricted Endpoint",
+      "gdelt: window 2023-01-01..2023-01-05 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2023-01-31..2023-02-05 failed: fetch failed",
+      "gdelt: window 2023-05-02..2023-05-07 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20230502000000&enddatetime=20230507235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2023-08-01..2023-08-06 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2023-10-31..2023-11-05 failed: fetch failed",
+      "gdelt: window 2024-01-30..2024-02-04 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2024-03-18..2024-03-23 failed: fetch failed",
+      "gdelt: window 2024-04-08..2024-04-13 failed: fetch failed",
+      "gdelt: window 2024-04-30..2024-05-05 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2024-06-08..2024-06-13 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20240608000000&enddatetime=20240613235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2024-07-30..2024-08-04 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20240730000000&enddatetime=20240804235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2024-08-24..2024-08-29 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2024-10-29..2024-11-03 failed: fetch failed",
+      "gdelt: window 2025-01-03..2025-01-08 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2025-01-13..2025-02-02 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20250113000000&enddatetime=20250202235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2025-03-31..2025-04-11 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20250331000000&enddatetime=20250411235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2025-04-29..2025-05-04 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2025-07-06..2025-07-11 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20250706000000&enddatetime=20250711235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2025-07-25..2025-08-10 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20250725000000&enddatetime=20250810235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2025-08-31..2025-09-05 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2025-09-07..2025-09-12 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20250907000000&enddatetime=20250912235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2025-09-19..2025-09-24 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20250919000000&enddatetime=20250924235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2025-10-28..2025-11-02 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2025-12-05..2025-12-10 failed: fetch failed",
+      "gdelt: window 2026-01-02..2026-01-07 failed: fetch failed",
+      "gdelt: window 2026-01-27..2026-02-06 failed: fetch failed",
+      "gdelt: window 2026-04-18..2026-04-23 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20260418000000&enddatetime=20260423235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2026-04-28..2026-05-03 failed: fetch failed",
+      "gdelt: window 2026-06-06..2026-06-11 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20260606000000&enddatetime=20260611235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2026-06-22..2026-07-04 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20260622000000&enddatetime=20260704235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2026-07-12..2026-07-17 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20260712000000&enddatetime=20260717235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2026-07-21..2026-07-26 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2026-07-28..2026-08-05 failed: GDELT: The specified phrase is too short.",
+      "gdelt: window 2026-08-29..2026-09-03 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20260829000000&enddatetime=20260903235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2026-09-07..2026-09-12 failed: HTTP 429 for https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22Apple+Inc%22+OR+%22AAPL%22+OR+%22Tim+Cook%22+OR+iPhone%29&mode=artlist&format=json&maxrecords=250&sort=hybridrel&startdatetime=20260907000000&enddatetime=20260912235959: Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries. All high-traffic users should switch to our ngrams dataset:",
+      "gdelt: window 2026-10-31..2026-11-06 failed: GDELT: The specified phrase is too short.",
+      "fmp_news: not included in the FMP plan (news/stock)",
+      "fmp_press: not included in the FMP plan (news/press-releases)"
+    ]
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "ticker": "ASML",
+  "year": 2027,
+  "events": [
+    {
+      "id": "ev_asml_20270127_earn",
+      "tickers": [
+        "ASML"
+      ],
+      "date": "2027-01-27",
+      "category": "earnings",
+      "title": {
+        "en": "Q4 2026 earnings (scheduled)",
+        "fr": "Résultats T4 2026 (prévus)"
+      },
+      "summary": {
+        "en": "Scheduled before the open. Consensus from the earnings calendar.",
+        "fr": "Prévus avant l’ouverture. Consensus issu du calendrier des résultats."
+      },
+      "reasoning": {
+        "en": "Not happened yet.",
+        "fr": "Pas encore publié."
+      },
+      "sources": [
+        {
+          "url": "https://financialmodelingprep.com/financial-summary/ASML",
+          "publisher": "FMP",
+          "publishedAt": "2026-11-10T12:00:00+00:00",
+          "title": "Earnings calendar: ASML",
+          "language": "en",
+          "kind": "fmp_news",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.3,
+      "expectations": [
+        {
+          "kind": "eps",
+          "expected": 7.84
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": []
+    }
+  ],
+  "predictions": []
+}

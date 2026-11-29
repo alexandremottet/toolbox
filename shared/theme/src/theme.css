@@ -1,0 +1,59 @@
+/* Import after `@import 'tailwindcss';` in every app stylesheet. */
+@import './themes.css';
+
+@source './';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-bg: var(--tb-bg);
+  --color-fg: var(--tb-fg);
+  --color-muted: var(--tb-muted);
+  --color-surface: var(--tb-surface);
+  --color-surface-strong: var(--tb-surface-strong);
+  --color-subtle: var(--tb-subtle);
+  --color-line: var(--tb-line);
+  --color-field: var(--tb-field);
+  --color-field-line: var(--tb-field-line);
+  --color-btn: var(--tb-btn);
+  --color-btn-hover: var(--tb-btn-hover);
+  --color-accent: var(--tb-accent);
+  --color-accent-2: var(--tb-accent-2);
+  --color-accent-fg: var(--tb-accent-fg);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  :root.dark {
+    color-scheme: dark;
+  }
+  html {
+    background-color: var(--tb-bg);
+  }
+  body {
+    @apply min-h-screen bg-bg font-sans text-fg antialiased;
+  }
+}
+
+@utility glass {
+  @apply rounded-2xl border border-line bg-surface shadow-[0_8px_32px_-12px_var(--tb-shadow)] backdrop-blur-2xl backdrop-saturate-150;
+}
+
+@utility glass-subtle {
+  @apply rounded-xl border border-line bg-subtle backdrop-blur-xl;
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-btn px-3 py-1.5 text-sm font-medium text-fg/85 shadow-sm backdrop-blur-xl transition hover:bg-btn-hover disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply inline-flex cursor-pointer items-center gap-2 rounded-xl bg-linear-to-br from-accent to-accent-2 px-3 py-1.5 text-sm font-semibold text-accent-fg shadow-md shadow-accent/20 transition hover:brightness-110 disabled:opacity-50;
+}
+
+@utility field {
+  @apply rounded-lg border border-field-line bg-field px-2 py-1 text-sm outline-none backdrop-blur focus:ring-2 focus:ring-accent/50;
+}

@@ -5,3 +5,10 @@ dist
 comptes-export*.json
 .tokensave
 .playwright-mcp
+**/src-tauri/target
+**/src-tauri/gen
+.env
+*.log
+b-analysis/data/cache/*
+!b-analysis/data/cache/.gitkeep
+b-analysis/ui/preview-dist

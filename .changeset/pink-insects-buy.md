@@ -1,6 +1,6 @@
 ---
-'@comptes/core': minor
-'@comptes/web': minor
+'@toolbox/comptes-core': minor
+'@toolbox/comptes': minor
 ---
 
 Add monthly viewing filter

@@ -1,0 +1,574 @@
+{
+  "ticker": "ASML",
+  "year": 2023,
+  "events": [
+    {
+      "id": "ev_asml_20230125_earn",
+      "tickers": [
+        "ASML"
+      ],
+      "date": "2023-01-25",
+      "timestamp": "2023-01-25T07:00:00+01:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q4 2022: record €6.3B bookings",
+        "fr": "T4 2022 : commandes record de 6,3 Md€"
+      },
+      "summary": {
+        "en": "Net sales of €6.4B beat guidance and bookings hit a record, with 2023 sales guided up more than 25%.",
+        "fr": "Ventes nettes de 6,4 Md€ au-dessus des prévisions et commandes record, avec une croissance des ventes 2023 attendue à plus de 25 %."
+      },
+      "reasoning": {
+        "en": "A strong print, but the stock had already rallied 20% in January on the same hope.",
+        "fr": "Une bonne publication, mais l’action avait déjà gagné 20 % en janvier sur le même espoir."
+      },
+      "sources": [
+        {
+          "url": "https://www.asml.com/en/news/press-releases/2023/q4-2022-financial-results",
+          "publisher": "ASML",
+          "publishedAt": "2023-01-25T07:00:00+01:00",
+          "title": "ASML reports €21.2 billion net sales and €5.6 billion net income in 2022",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000937966&type=6-K&dateb=20230126",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-01-25T07:05:00+01:00",
+          "title": "ASML Holding N.V. 6-K",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.7,
+      "reaction": {
+        "sessionDate": "2023-01-25",
+        "ret": {
+          "d1": 0.0084,
+          "d5": 0.0098,
+          "d20": -0.0262
+        },
+        "abnormal": {
+          "d1": 0.0005,
+          "d5": -0.0191,
+          "d20": -0.0027
+        },
+        "car": -0.0259,
+        "zScore": 0.1,
+        "volumeRatio": 2.4,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 6100000000,
+          "actual": 6430000000,
+          "surprisePct": 0.054
+        },
+        {
+          "kind": "eps",
+          "expected": 4.71,
+          "actual": 4.6,
+          "surprisePct": -0.023
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-17T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_asml_20230308_dutch",
+      "tickers": [
+        "ASML"
+      ],
+      "date": "2023-03-08",
+      "timestamp": "2023-03-08T12:00:00+01:00",
+      "category": "legal_regulatory",
+      "title": {
+        "en": "Netherlands announces export rules for advanced DUV tools",
+        "fr": "Les Pays-Bas annoncent des règles d’exportation pour les outils DUV avancés"
+      },
+      "summary": {
+        "en": "The Dutch government said it would require licences for the most advanced immersion DUV systems. ASML said it did not expect a material effect on 2023.",
+        "fr": "Le gouvernement néerlandais a annoncé des licences obligatoires pour les systèmes DUV à immersion les plus avancés. ASML n’attendait pas d’effet notable sur 2023."
+      },
+      "reasoning": {
+        "en": "Expected since the January US–Dutch deal; the dip was modest.",
+        "fr": "Attendu depuis l’accord américano-néerlandais de janvier ; le repli est resté modeste."
+      },
+      "sources": [
+        {
+          "url": "https://nos.nl/artikel/2466330-kabinet-exportregels-chipmachines",
+          "publisher": "NOS",
+          "publishedAt": "2023-03-08T12:30:00+01:00",
+          "title": "Kabinet scherpt exportregels voor chipmachines aan",
+          "language": "nl",
+          "kind": "gdelt",
+          "bodySource": "publisher"
+        },
+        {
+          "url": "https://www.asml.com/en/news/press-releases/2023/statement-regarding-export-controls",
+          "publisher": "ASML",
+          "publishedAt": "2023-03-08T12:10:00+01:00",
+          "title": "Statement regarding additional export control regulations",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "down",
+      "confidence": 0.64,
+      "reaction": {
+        "sessionDate": "2023-03-08",
+        "ret": {
+          "d1": -0.018,
+          "d5": -0.0158,
+          "d20": 0.0294
+        },
+        "abnormal": {
+          "d1": -0.0154,
+          "d5": -0.011,
+          "d20": 0.0031
+        },
+        "car": -0.0069,
+        "zScore": -2.2,
+        "volumeRatio": 1.3,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-17T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_asml_20230419_earn",
+      "tickers": [
+        "ASML"
+      ],
+      "date": "2023-04-19",
+      "timestamp": "2023-04-19T07:00:00+02:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q1 2023: beat, but bookings drop 40%",
+        "fr": "T1 2023 : au-dessus, mais commandes en baisse de 40 %"
+      },
+      "summary": {
+        "en": "Sales and margins beat, but new orders fell to €3.75B as memory makers cut spending.",
+        "fr": "Ventes et marges au-dessus des attentes, mais les nouvelles commandes ont reculé à 3,75 Md€ avec la baisse des investissements des fabricants de mémoire."
+      },
+      "reasoning": {
+        "en": "Bookings are the forward signal for a toolmaker; the miss there outweighed the beat on the quarter.",
+        "fr": "Pour un fabricant d’équipements, les commandes sont l’indicateur avancé ; leur recul a pesé plus que le bon trimestre."
+      },
+      "sources": [
+        {
+          "url": "https://www.asml.com/en/news/press-releases/2023/q1-2023-financial-results",
+          "publisher": "ASML",
+          "publishedAt": "2023-04-19T07:00:00+02:00",
+          "title": "ASML reports €6.7 billion total net sales and €2.0 billion net income in Q1 2023",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.reuters.com/technology/asml-q1-orders-2023-04-19/",
+          "publisher": "Reuters",
+          "publishedAt": "2023-04-19T07:40:00+02:00",
+          "title": "ASML orders fall as chipmakers cut back",
+          "language": "en",
+          "kind": "fmp_news",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.68,
+      "reaction": {
+        "sessionDate": "2023-04-19",
+        "ret": {
+          "d1": -0.0241,
+          "d5": -0.0231,
+          "d20": 0.0016
+        },
+        "abnormal": {
+          "d1": -0.0231,
+          "d5": -0.033,
+          "d20": -0.0345
+        },
+        "car": -0.0321,
+        "zScore": -3.3,
+        "volumeRatio": 1.7,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 6270000000,
+          "actual": 6750000000,
+          "surprisePct": 0.077
+        },
+        {
+          "kind": "eps",
+          "expected": 4.81,
+          "actual": 5,
+          "surprisePct": 0.04
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-17T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_asml_20230719_earn",
+      "tickers": [
+        "ASML"
+      ],
+      "date": "2023-07-19",
+      "timestamp": "2023-07-19T07:00:00+02:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q2 2023: raises 2023 guide, flags a flat 2024",
+        "fr": "T2 2023 : prévision 2023 relevée, 2024 annoncée stable"
+      },
+      "summary": {
+        "en": "ASML lifted 2023 growth to about 30% and beat on sales, but said 2024 would be flat as customers delay fabs.",
+        "fr": "ASML a relevé sa croissance 2023 à environ 30 % et dépassé le consensus sur les ventes, mais prévu une année 2024 stable, les clients repoussant leurs usines."
+      },
+      "reasoning": {
+        "en": "Good news on the year, bad news on the next one; the market trades the next one. The drop continued for a week as analysts cut 2024 estimates.",
+        "fr": "Bonne nouvelle sur l’année, mauvaise sur la suivante ; le marché anticipe la suivante. La baisse a duré une semaine, le temps que les analystes réduisent leurs estimations 2024."
+      },
+      "sources": [
+        {
+          "url": "https://www.asml.com/en/news/press-releases/2023/q2-2023-financial-results",
+          "publisher": "ASML",
+          "publishedAt": "2023-07-19T07:00:00+02:00",
+          "title": "ASML reports €6.9 billion total net sales and €1.9 billion net income in Q2 2023",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://fd.nl/bedrijfsleven/asml-q2-2023",
+          "publisher": "Het Financieele Dagblad",
+          "publishedAt": "2023-07-19T08:10:00+02:00",
+          "title": "ASML verhoogt verwachting, maar 2024 wordt vlak",
+          "language": "nl",
+          "kind": "gdelt",
+          "bodySource": "publisher"
+        },
+        {
+          "url": "https://financialmodelingprep.com/market-news/asml-q2-2023-2024-outlook",
+          "publisher": "FMP",
+          "publishedAt": "2023-07-19T11:00:00-04:00",
+          "title": "ASML slips as 2024 outlook disappoints",
+          "language": "en",
+          "kind": "fmp_article",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.6,
+      "reaction": {
+        "sessionDate": "2023-07-19",
+        "ret": {
+          "d1": -0.0351,
+          "d5": -0.0648,
+          "d20": -0.0774
+        },
+        "abnormal": {
+          "d1": -0.0386,
+          "d5": -0.0739,
+          "d20": -0.038
+        },
+        "car": -0.0706,
+        "zScore": -5.5,
+        "volumeRatio": 2.2,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 6710000000,
+          "actual": 6900000000,
+          "surprisePct": 0.028
+        },
+        {
+          "kind": "eps",
+          "expected": 4.74,
+          "actual": 4.93,
+          "surprisePct": 0.04
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-17T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_2023_1017_export_curbs",
+      "tickers": [
+        "NVDA",
+        "ASML"
+      ],
+      "date": "2023-10-17",
+      "timestamp": "2023-10-17T09:00:00-04:00",
+      "category": "legal_regulatory",
+      "title": {
+        "en": "US tightens AI-chip export rules to China",
+        "fr": "Les États-Unis durcissent les exportations de puces IA vers la Chine"
+      },
+      "summary": {
+        "en": "The Commerce Department closed loopholes that had let Nvidia sell the A800 and H800 in China, and widened curbs on chipmaking tools such as ASML’s immersion DUV scanners.",
+        "fr": "Le département du Commerce a fermé les brèches qui permettaient à Nvidia de vendre les A800 et H800 en Chine, et élargi les restrictions sur les équipements comme les scanners DUV à immersion d’ASML."
+      },
+      "reasoning": {
+        "en": "China was 20–25% of Nvidia’s data-centre revenue and close to half of ASML’s 2023 system sales. Both fell the same morning, more than the market, which points to the rule itself rather than a sector day. The hit faded within a month as demand elsewhere absorbed the lost units.",
+        "fr": "La Chine représentait 20 à 25 % du CA centres de données de Nvidia et près de la moitié des ventes de systèmes d’ASML en 2023. Les deux titres ont baissé le même matin, plus que le marché : c’est la règle elle-même et non une journée sectorielle. L’effet s’est effacé en un mois, la demande ailleurs compensant les volumes perdus."
+      },
+      "sources": [
+        {
+          "url": "https://www.bis.doc.gov/index.php/documents/about-bis/newsroom/press-releases/3355",
+          "publisher": "U.S. Department of Commerce",
+          "publishedAt": "2023-10-17T09:00:00-04:00",
+          "title": "Commerce Strengthens Restrictions on Advanced Computing Semiconductors",
+          "language": "en",
+          "kind": "other",
+          "bodySource": "publisher"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000220/0001045810-23-000220-index.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-10-24T06:05:00-04:00",
+          "title": "NVIDIA Corp 8-K, Item 8.01 Other Events",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        },
+        {
+          "url": "https://www.nrc.nl/nieuws/2023/10/17/asml-exportregels",
+          "publisher": "NRC",
+          "publishedAt": "2023-10-17T19:00:00+02:00",
+          "title": "Nieuwe Amerikaanse exportregels raken ASML",
+          "language": "nl",
+          "kind": "gdelt",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "down",
+      "confidence": 0.88,
+      "reaction": {
+        "sessionDate": "2023-10-17",
+        "ret": {
+          "d1": -0.0386,
+          "d5": -0.0565,
+          "d20": -0.0175
+        },
+        "abnormal": {
+          "d1": -0.0392,
+          "d5": -0.0111,
+          "d20": -0.0047
+        },
+        "car": 0.003,
+        "zScore": -5.6,
+        "volumeRatio": 1.9,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-15T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_asml_20231018_earn",
+      "tickers": [
+        "ASML"
+      ],
+      "date": "2023-10-18",
+      "timestamp": "2023-10-18T07:00:00+02:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q3 2023: bookings slump to €2.6B",
+        "fr": "T3 2023 : commandes en chute à 2,6 Md€"
+      },
+      "summary": {
+        "en": "Orders were half of consensus; management repeated that 2024 would be flat.",
+        "fr": "Commandes moitié moindres que le consensus ; la direction a répété que 2024 serait stable."
+      },
+      "reasoning": {
+        "en": "The day after the US export rules, so the two effects overlap: flagged as confounded.",
+        "fr": "Le lendemain des nouvelles règles américaines : les deux effets se mêlent, d’où le marquage « brouillé »."
+      },
+      "sources": [
+        {
+          "url": "https://www.asml.com/en/news/press-releases/2023/q3-2023-financial-results",
+          "publisher": "ASML",
+          "publishedAt": "2023-10-18T07:00:00+02:00",
+          "title": "ASML reports €6.7 billion total net sales and €1.9 billion net income in Q3 2023",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "down",
+      "confidence": 0.55,
+      "reaction": {
+        "sessionDate": "2023-10-18",
+        "ret": {
+          "d1": -0.015,
+          "d5": -0.02,
+          "d20": 0.0338
+        },
+        "abnormal": {
+          "d1": -0.0106,
+          "d5": 0.0414,
+          "d20": 0.0368
+        },
+        "car": 0.0499,
+        "zScore": -1.5,
+        "volumeRatio": 1.9,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 6620000000,
+          "actual": 6670000000,
+          "surprisePct": 0.008
+        }
+      ],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_2023_1017_export_curbs"
+      ],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-17T09:00:00+00:00"
+      }
+    }
+  ],
+  "predictions": [
+    {
+      "id": "pr_asml_03",
+      "ticker": "ASML",
+      "source": {
+        "url": "https://valuationweekly.example.com/asml-export-risk",
+        "publisher": "Valuation Weekly",
+        "publishedAt": "2023-03-01T09:00:00-05:00",
+        "title": "Export risk is mispriced",
+        "language": "en",
+        "kind": "fmp_news",
+        "bodySource": "snippet"
+      },
+      "claim": {
+        "en": "ASML will drop 10% as export rules bite",
+        "fr": "ASML perdra 10 % sous l’effet des règles d’exportation"
+      },
+      "quote": "The market treats export controls as a footnote. They are not.",
+      "direction": "down",
+      "horizonDays": 40,
+      "target": {
+        "metric": "price",
+        "value": 560,
+        "currency": "USD"
+      },
+      "confidence": 0.45,
+      "outcome": {
+        "measuredAt": "2023-04-26",
+        "actual": 657.9,
+        "changePct": 0.0236,
+        "abnormalPct": -0.015,
+        "baselineHitRate": 0.41
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "pr_asml_01",
+      "eventId": "ev_asml_20230719_earn",
+      "ticker": "ASML",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/northbridge-asml-q2",
+        "publisher": "Northbridge Research",
+        "publishedAt": "2023-07-17T07:00:00-04:00",
+        "title": "ASML Q2: raise to come",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "ASML will rally on a guidance raise in July",
+        "fr": "ASML montera en juillet sur un relèvement des prévisions"
+      },
+      "quote": "A raise to 30% growth is our base case, and the stock should follow it up.",
+      "direction": "up",
+      "horizonDays": 10,
+      "confidence": 0.6,
+      "outcome": {
+        "measuredAt": "2023-07-28",
+        "actual": 690.49,
+        "changePct": -0.0613,
+        "abnormalPct": -0.079,
+        "baselineHitRate": 0.54
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "pr_asml_02",
+      "eventId": "ev_2023_1017_export_curbs",
+      "ticker": "ASML",
+      "source": {
+        "url": "https://chipstreet.example.com/asml-floor",
+        "publisher": "Chip Street Letter",
+        "publishedAt": "2023-10-19T08:00:00-04:00",
+        "title": "ASML: the floor is in",
+        "language": "en",
+        "kind": "gdelt",
+        "bodySource": "publisher"
+      },
+      "claim": {
+        "en": "ASML will be higher in a month",
+        "fr": "ASML sera plus haut dans un mois"
+      },
+      "quote": "Bookings bottomed this quarter. The stock bottoms with them.",
+      "direction": "up",
+      "horizonDays": 25,
+      "confidence": 0.55,
+      "outcome": {
+        "measuredAt": "2023-11-22",
+        "actual": 666.9,
+        "changePct": 0.1003,
+        "abnormalPct": 0.0462,
+        "baselineHitRate": 0.53
+      },
+      "verdict": "right"
+    }
+  ]
+}

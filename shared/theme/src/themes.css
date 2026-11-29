@@ -1,0 +1,86 @@
+/*
+ * Design tokens. Neutrals depend on the mode (light / .dark), accents on the palette ([data-theme]).
+ * New palette: add a block pair below and an entry in themes.ts.
+ */
+
+:root {
+  --tb-bg: #f1f5f9;
+  --tb-fg: #0f172a;
+  --tb-muted: #64748b;
+  --tb-surface: rgb(255 255 255 / 0.55);
+  --tb-surface-strong: rgb(255 255 255 / 0.85);
+  --tb-subtle: rgb(255 255 255 / 0.4);
+  --tb-line: rgb(255 255 255 / 0.6);
+  --tb-field: rgb(255 255 255 / 0.7);
+  --tb-field-line: rgb(148 163 184 / 0.6);
+  --tb-btn: rgb(255 255 255 / 0.6);
+  --tb-btn-hover: rgb(255 255 255 / 0.9);
+  --tb-shadow: rgb(15 23 42 / 0.18);
+
+  --tb-accent: #8b5cf6;
+  --tb-accent-2: #06b6d4;
+  --tb-accent-fg: #ffffff;
+}
+
+:root.dark {
+  --tb-bg: #020617;
+  --tb-fg: #f1f5f9;
+  --tb-muted: #94a3b8;
+  --tb-surface: rgb(15 23 42 / 0.45);
+  --tb-surface-strong: rgb(15 23 42 / 0.85);
+  --tb-subtle: rgb(255 255 255 / 0.05);
+  --tb-line: rgb(255 255 255 / 0.1);
+  --tb-field: rgb(15 23 42 / 0.6);
+  --tb-field-line: rgb(255 255 255 / 0.1);
+  --tb-btn: rgb(255 255 255 / 0.1);
+  --tb-btn-hover: rgb(255 255 255 / 0.15);
+  --tb-shadow: rgb(0 0 0 / 0.6);
+
+  --tb-accent: #a78bfa;
+  --tb-accent-2: #22d3ee;
+}
+
+:root[data-theme='ocean'] {
+  --tb-accent: #2563eb;
+  --tb-accent-2: #14b8a6;
+}
+:root.dark[data-theme='ocean'] {
+  --tb-accent: #60a5fa;
+  --tb-accent-2: #2dd4bf;
+}
+
+:root[data-theme='ember'] {
+  --tb-accent: #ea580c;
+  --tb-accent-2: #e11d48;
+}
+:root.dark[data-theme='ember'] {
+  --tb-accent: #fb923c;
+  --tb-accent-2: #fb7185;
+}
+
+:root[data-theme='forest'] {
+  --tb-accent: #16a34a;
+  --tb-accent-2: #ca8a04;
+}
+:root.dark[data-theme='forest'] {
+  --tb-accent: #4ade80;
+  --tb-accent-2: #facc15;
+  --tb-accent-fg: #052e16;
+}
+
+:root[data-theme='graphite'] {
+  --tb-bg: #f4f4f5;
+  --tb-muted: #71717a;
+  --tb-accent: #3f3f46;
+  --tb-accent-2: #71717a;
+}
+:root.dark[data-theme='graphite'] {
+  --tb-bg: #09090b;
+  --tb-muted: #a1a1aa;
+  --tb-surface: rgb(24 24 27 / 0.55);
+  --tb-surface-strong: rgb(24 24 27 / 0.9);
+  --tb-field: rgb(24 24 27 / 0.6);
+  --tb-accent: #e4e4e7;
+  --tb-accent-2: #a1a1aa;
+  --tb-accent-fg: #09090b;
+}

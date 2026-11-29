@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+@import '@toolbox/theme/theme.css';
+
+@theme {
+  --breakpoint-3xl: 125rem;
+}
+
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  @apply rounded-xl! border-white/40! bg-white/85! shadow-lg backdrop-blur-xl dark:border-white/10! dark:bg-slate-900/85!;
+}
+.recharts-text {
+  @apply fill-slate-500 dark:fill-slate-400;
+}

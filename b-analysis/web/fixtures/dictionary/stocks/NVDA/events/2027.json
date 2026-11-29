@@ -1,0 +1,52 @@
+{
+  "ticker": "NVDA",
+  "year": 2027,
+  "events": [
+    {
+      "id": "ev_nvda_20270224_earn",
+      "tickers": [
+        "NVDA"
+      ],
+      "date": "2027-02-24",
+      "category": "earnings",
+      "title": {
+        "en": "Q4 FY27 earnings (scheduled)",
+        "fr": "Résultats T4 2027 (prévus)"
+      },
+      "summary": {
+        "en": "Scheduled after the close. Consensus from the earnings calendar.",
+        "fr": "Prévus après la clôture. Consensus issu du calendrier des résultats."
+      },
+      "reasoning": {
+        "en": "Not happened yet.",
+        "fr": "Pas encore publié."
+      },
+      "sources": [
+        {
+          "url": "https://financialmodelingprep.com/financial-summary/NVDA",
+          "publisher": "FMP",
+          "publishedAt": "2026-11-10T12:00:00+00:00",
+          "title": "Earnings calendar: NVDA",
+          "language": "en",
+          "kind": "fmp_news",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.3,
+      "expectations": [
+        {
+          "kind": "eps",
+          "expected": 1.52
+        },
+        {
+          "kind": "revenue",
+          "expected": 74300000000
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": []
+    }
+  ],
+  "predictions": []
+}

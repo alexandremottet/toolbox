@@ -1,0 +1,1112 @@
+{
+  "ticker": "ASML",
+  "generatedAt": "2024-01-17T08:00:00Z",
+  "asOf": "2023-12-29",
+  "signals": [
+    {
+      "id": "sg_81c590ba67fdce",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-01-25",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 60,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 60/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 60/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20230125_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_fac5f74184dba7",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-01-25",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 60,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 60/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 60/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20230125_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_efe901e2994695",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-01-25",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 67,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 67 (C): gap +0.0%, 20-day trend +16.1%, volume ×1.14, +26.5% vs MA200.",
+        "fr": "Score 67 (C) : gap +0,0 %, tendance 20 j +16,1 %, volume ×1,14, +26,5 % vs MA200."
+      },
+      "eventId": "ev_asml_20230125_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_1123fae6c44f75",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-01-25",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 67,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 67 (C): gap +0.0%, 20-day trend +16.1%, volume ×1.14, +26.5% vs MA200.",
+        "fr": "Score 67 (C) : gap +0,0 %, tendance 20 j +16,1 %, volume ×1,14, +26,5 % vs MA200."
+      },
+      "eventId": "ev_asml_20230125_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_3f3266da2dd25d",
+      "methodId": "articles",
+      "ticker": "ASML",
+      "asOf": "2023-02-28",
+      "start": "before",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-07",
+        "ret": -0.00429398220175492,
+        "abnormal": -0.015349580610142806,
+        "threshold": 0.04188217561065397,
+        "mfe": 0.00429398220175492,
+        "mae": 0.0014157694940568621,
+        "baselineHitRate": 0.4491017964071856,
+        "regimeAtEnd": "severe",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_2eb735668869ea",
+      "methodId": "articles",
+      "ticker": "ASML",
+      "asOf": "2023-02-28",
+      "start": "before",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-28",
+        "ret": 0.0033449499035409502,
+        "abnormal": -0.04003383477115352,
+        "threshold": 0.08376435122130794,
+        "mfe": 0.022185574709067124,
+        "mae": -0.0033449499035409502,
+        "baselineHitRate": 0.3448275862068966,
+        "regimeAtEnd": "caution",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_997ce2140bab57",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-03-01",
+      "start": "after",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 74,
+      "label": "-6 pts",
+      "rationale": {
+        "en": "2023-02: 31 buy, 7 hold, 2 sell; balance +49 (-6 vs previous month).",
+        "fr": "2023-02 : 31 achat, 7 conserver, 2 vente ; solde +49 (-6 vs mois précédent)."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-08",
+        "ret": -0.019714882864896865,
+        "abnormal": -0.030471299292151525,
+        "threshold": 0.04176091546907991,
+        "mfe": 0.019714882864896865,
+        "mae": -0.001107402439404881,
+        "baselineHitRate": 0.44776119402985076,
+        "regimeAtEnd": "severe",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_31b289ed4d38a3",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-03-01",
+      "start": "after",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 74,
+      "label": "-6 pts",
+      "rationale": {
+        "en": "2023-02: 31 buy, 7 hold, 2 sell; balance +49 (-6 vs previous month).",
+        "fr": "2023-02 : 31 achat, 7 conserver, 2 vente ; solde +49 (-6 vs mois précédent)."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-29",
+        "ret": 0.009373927691299855,
+        "abnormal": -0.03202341332900804,
+        "threshold": 0.08352183093815982,
+        "mfe": 0.019714882864896865,
+        "mae": -0.009373927691299855,
+        "baselineHitRate": 0.346875,
+        "regimeAtEnd": "caution",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_832e24b8fc6e54",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-03-08",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 40,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 40/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 40/100 → REJECT."
+      },
+      "eventId": "ev_asml_20230308_dutch",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_98cfa1dde8f983",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-03-08",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 40,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 40/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 40/100 → REJECT."
+      },
+      "eventId": "ev_asml_20230308_dutch",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_3120fdf3e82e08",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-04-03",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 78,
+      "label": "+7 pts",
+      "rationale": {
+        "en": "2023-03: 35 buy, 6 hold, 1 sell; balance +56 (+7 vs previous month).",
+        "fr": "2023-03 : 35 achat, 6 conserver, 1 vente ; solde +56 (+7 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-04-11",
+        "ret": 0.015954943603600835,
+        "abnormal": 0.007487566212622859,
+        "threshold": 0.04060702009913491,
+        "mfe": 0.01682024501692636,
+        "mae": 0.00013662653894619403,
+        "baselineHitRate": 0.5614525139664804,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_9b6d537f0a13a4",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-04-03",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 78,
+      "label": "+7 pts",
+      "rationale": {
+        "en": "2023-03: 35 buy, 6 hold, 1 sell; balance +56 (+7 vs previous month).",
+        "fr": "2023-03 : 35 achat, 6 conserver, 1 vente ; solde +56 (+7 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-05-02",
+        "ret": 0.0007438556009291553,
+        "abnormal": -0.032432680408552815,
+        "threshold": 0.08121404019826982,
+        "mfe": 0.022695186191610928,
+        "mae": -0.0029298802240675936,
+        "baselineHitRate": 0.6355685131195336,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_8a3bb90bcef8fb",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-04-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 69,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 69/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 69/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20230419_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_97eb999a89cd3d",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-04-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 69,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 69/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 69/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20230419_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_bfabc97fbbc30e",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-04-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 52,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 52 (D): gap +0.0%, 20-day trend +5.3%, volume ×1.01, +14.7% vs MA200.",
+        "fr": "Score 52 (D) : gap +0,0 %, tendance 20 j +5,3 %, volume ×1,01, +14,7 % vs MA200."
+      },
+      "eventId": "ev_asml_20230419_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_c09ae8c5db141c",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-04-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 52,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 52 (D): gap +0.0%, 20-day trend +5.3%, volume ×1.01, +14.7% vs MA200.",
+        "fr": "Score 52 (D) : gap +0,0 %, tendance 20 j +5,3 %, volume ×1,01, +14,7 % vs MA200."
+      },
+      "eventId": "ev_asml_20230419_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_8df98f5ca4fa40",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-05-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-04: 39 buy, 8 hold, 2 sell; balance +54 (-2 vs previous month).",
+        "fr": "2023-04 : 39 achat, 8 conserver, 2 vente ; solde +54 (-2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_deed4bf24fc238",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-05-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-04: 39 buy, 8 hold, 2 sell; balance +54 (-2 vs previous month).",
+        "fr": "2023-04 : 39 achat, 8 conserver, 2 vente ; solde +54 (-2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_e354f783557ca1",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-06-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "-0 pts",
+      "rationale": {
+        "en": "2023-05: 32 buy, 7 hold, 1 sell; balance +54 (-0 vs previous month).",
+        "fr": "2023-05 : 32 achat, 7 conserver, 1 vente ; solde +54 (-0 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_039f98919018f1",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-06-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "-0 pts",
+      "rationale": {
+        "en": "2023-05: 32 buy, 7 hold, 1 sell; balance +54 (-0 vs previous month).",
+        "fr": "2023-05 : 32 achat, 7 conserver, 1 vente ; solde +54 (-0 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_67a6c24a44af4e",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-07-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 78,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-06: 36 buy, 6 hold, 2 sell; balance +56 (+2 vs previous month).",
+        "fr": "2023-06 : 36 achat, 6 conserver, 2 vente ; solde +56 (+2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_7aebb2bdeec585",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-07-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 78,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-06: 36 buy, 6 hold, 2 sell; balance +56 (+2 vs previous month).",
+        "fr": "2023-06 : 36 achat, 6 conserver, 2 vente ; solde +56 (+2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_a4a4e7c9434948",
+      "methodId": "articles",
+      "ticker": "ASML",
+      "asOf": "2023-07-14",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-07-21",
+        "ret": -0.0456634040239261,
+        "abnormal": -0.0528175231902821,
+        "threshold": 0.03399591914203242,
+        "mfe": 0.00002718868950513098,
+        "mae": -0.0456634040239261,
+        "baselineHitRate": 0.6214953271028038,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_66239e04faf4e9",
+      "methodId": "articles",
+      "ticker": "ASML",
+      "asOf": "2023-07-14",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-08-11",
+        "ret": -0.07161500815660693,
+        "abnormal": -0.09501642043693065,
+        "threshold": 0.06799183828406484,
+        "mfe": 0.00002718868950513098,
+        "mae": -0.07509516041326814,
+        "baselineHitRate": 0.6828087167070218,
+        "regimeAtEnd": "severe",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_06dfb8779d393f",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-07-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 69,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 69/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 69/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_ac7854114e4acb",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-07-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 69,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 69/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 69/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_2b1068a7753a1e",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-07-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 51,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 51 (D): gap -2.5%, 20-day trend +2.4%, volume ×1.03, +14.1% vs MA200.",
+        "fr": "Score 51 (D) : gap -2,5 %, tendance 20 j +2,4 %, volume ×1,03, +14,1 % vs MA200."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_11aa378a2309e5",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-07-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 51,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 51 (D): gap -2.5%, 20-day trend +2.4%, volume ×1.03, +14.1% vs MA200.",
+        "fr": "Score 51 (D) : gap -2,5 %, tendance 20 j +2,4 %, volume ×1,03, +14,1 % vs MA200."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_b89b12a708b013",
+      "methodId": "move_cohort",
+      "ticker": "ASML",
+      "asOf": "2023-07-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort down · earnings: 0 of 0 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · earnings : 0 mouvements antérieurs sur 0 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_735fe15a7a4d07",
+      "methodId": "move_cohort",
+      "ticker": "ASML",
+      "asOf": "2023-07-19",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort down · earnings: 0 of 0 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · earnings : 0 mouvements antérieurs sur 0 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_asml_20230719_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_b3a871e7f0a179",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-08-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-4 pts",
+      "rationale": {
+        "en": "2023-07: 33 buy, 8 hold, 1 sell; balance +51 (-4 vs previous month).",
+        "fr": "2023-07 : 33 achat, 8 conserver, 1 vente ; solde +51 (-4 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_43795d802a9bee",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-08-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-4 pts",
+      "rationale": {
+        "en": "2023-07: 33 buy, 8 hold, 1 sell; balance +51 (-4 vs previous month).",
+        "fr": "2023-07 : 33 achat, 8 conserver, 1 vente ; solde +51 (-4 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_a937e6b0c2bc5c",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-09-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-08: 37 buy, 7 hold, 2 sell; balance +53 (+2 vs previous month).",
+        "fr": "2023-08 : 37 achat, 7 conserver, 2 vente ; solde +53 (+2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_ed79d30bad1c0a",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-09-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-08: 37 buy, 7 hold, 2 sell; balance +53 (+2 vs previous month).",
+        "fr": "2023-08 : 37 achat, 7 conserver, 2 vente ; solde +53 (+2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_e19f752963446f",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-10-02",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-1 pts",
+      "rationale": {
+        "en": "2023-09: 30 buy, 6 hold, 1 sell; balance +53 (-1 vs previous month).",
+        "fr": "2023-09 : 30 achat, 6 conserver, 1 vente ; solde +53 (-1 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_45c21c04f2a2d7",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-10-02",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-1 pts",
+      "rationale": {
+        "en": "2023-09: 30 buy, 6 hold, 1 sell; balance +53 (-1 vs previous month).",
+        "fr": "2023-09 : 30 achat, 6 conserver, 1 vente ; solde +53 (-1 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_cbfea491b8d56a",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 52,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 52/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 52/100 → REJECT."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_a2d2350ee54541",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 52,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 52/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 52/100 → REJECT."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_ec5c6e76da4d9d",
+      "methodId": "move_cohort",
+      "ticker": "ASML",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1 too_few",
+      "rationale": {
+        "en": "Cohort down · legal_regulatory: 1 of 1 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · legal_regulatory : 1 mouvements antérieurs sur 1 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_0f29d56457648f",
+      "methodId": "move_cohort",
+      "ticker": "ASML",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1 too_few",
+      "rationale": {
+        "en": "Cohort down · legal_regulatory: 1 of 1 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · legal_regulatory : 1 mouvements antérieurs sur 1 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_dc0ac0fefa1eec",
+      "methodId": "articles",
+      "ticker": "ASML",
+      "asOf": "2023-10-18",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "outcome": {
+        "endDate": "2023-10-25",
+        "ret": -0.01011384260023096,
+        "abnormal": -0.014916009841624174,
+        "threshold": 0.026191450019307803,
+        "mfe": 0.001171423857449172,
+        "mae": -0.01011384260023096,
+        "baselineHitRate": 0.5575757575757576,
+        "regimeAtEnd": "severe",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_c6acb5566b359a",
+      "methodId": "articles",
+      "ticker": "ASML",
+      "asOf": "2023-10-18",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "outcome": {
+        "endDate": "2023-11-15",
+        "ret": 0.06121102128361655,
+        "abnormal": 0.05068663024332802,
+        "threshold": 0.05238290003861561,
+        "mfe": 0.06121102128361655,
+        "mae": -0.01237419567728093,
+        "baselineHitRate": 0.5916666666666667,
+        "regimeAtEnd": "caution",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_0e9b6a2c51290a",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-10-18",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 63,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 63/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 63/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20231018_earn",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_4ba2432e0c2e19",
+      "methodId": "catalyst_quality",
+      "ticker": "ASML",
+      "asOf": "2023-10-18",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 63,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 63/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 63/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_asml_20231018_earn",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_8e0fb9dc399047",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-10-18",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 20,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 20 (D): gap +0.0%, 20-day trend -6.5%, volume ×1.07, -8.9% vs MA200.",
+        "fr": "Score 20 (D) : gap +0,0 %, tendance 20 j -6,5 %, volume ×1,07, -8,9 % vs MA200."
+      },
+      "eventId": "ev_asml_20231018_earn",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_274df6250156b5",
+      "methodId": "earnings_score",
+      "ticker": "ASML",
+      "asOf": "2023-10-18",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 20,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 20 (D): gap +0.0%, 20-day trend -6.5%, volume ×1.07, -8.9% vs MA200.",
+        "fr": "Score 20 (D) : gap +0,0 %, tendance 20 j -6,5 %, volume ×1,07, -8,9 % vs MA200."
+      },
+      "eventId": "ev_asml_20231018_earn",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_dfddd74cfc39fb",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-11-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-10: 34 buy, 8 hold, 2 sell; balance +51 (-2 vs previous month).",
+        "fr": "2023-10 : 34 achat, 8 conserver, 2 vente ; solde +51 (-2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_d5a310454cd86d",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-11-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-10: 34 buy, 8 hold, 2 sell; balance +51 (-2 vs previous month).",
+        "fr": "2023-10 : 34 achat, 8 conserver, 2 vente ; solde +51 (-2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_1060de6e369afd",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-12-01",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 79,
+      "label": "+6 pts",
+      "rationale": {
+        "en": "2023-11: 38 buy, 7 hold, 1 sell; balance +58 (+6 vs previous month).",
+        "fr": "2023-11 : 38 achat, 7 conserver, 1 vente ; solde +58 (+6 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-12-08",
+        "ret": 0.027780223650611946,
+        "abnormal": 0.02077349411371816,
+        "threshold": 0.020930355933247345,
+        "mfe": 0.027780223650611946,
+        "mae": 0.0009245399313198011,
+        "baselineHitRate": 0.5627376425855514,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_5eb67c7896e6d3",
+      "methodId": "analyst_consensus",
+      "ticker": "ASML",
+      "asOf": "2023-12-01",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 79,
+      "label": "+6 pts",
+      "rationale": {
+        "en": "2023-11: 38 buy, 7 hold, 1 sell; balance +58 (+6 vs previous month).",
+        "fr": "2023-11 : 38 achat, 7 conserver, 1 vente ; solde +58 (+6 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "pending"
+    }
+  ],
+  "newsFailures": [
+    {
+      "ticker": "ASML",
+      "period": "2023-Q1",
+      "newsDirection": "down",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": 0.7359040143372225,
+      "respondedRatio": 1,
+      "clusters": [
+        {
+          "date": "2023-03-08",
+          "eventIds": [
+            "ev_asml_20230308_dutch"
+          ],
+          "z3": 0.7359040143372225
+        }
+      ]
+    },
+    {
+      "ticker": "ASML",
+      "period": "2023-Q1",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": 0.10919277140922183,
+      "respondedRatio": 0,
+      "clusters": [
+        {
+          "date": "2023-01-25",
+          "eventIds": [
+            "ev_asml_20230125_earn"
+          ],
+          "z3": 0.10919277140922183
+        }
+      ]
+    },
+    {
+      "ticker": "ASML",
+      "period": "2023-Q2",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": -0.9341907037479626,
+      "respondedRatio": 0,
+      "clusters": [
+        {
+          "date": "2023-04-19",
+          "eventIds": [
+            "ev_asml_20230419_earn"
+          ],
+          "z3": -0.9341907037479626
+        }
+      ]
+    },
+    {
+      "ticker": "ASML",
+      "period": "2023-Q3",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": -1.9201073249931115,
+      "respondedRatio": 0,
+      "clusters": [
+        {
+          "date": "2023-07-19",
+          "eventIds": [
+            "ev_asml_20230719_earn"
+          ],
+          "z3": -1.9201073249931115
+        }
+      ]
+    },
+    {
+      "ticker": "ASML",
+      "period": "2023-Q4",
+      "newsDirection": "down",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "SOLD_OFF",
+      "n": 1,
+      "driftStat": 2.6820684482081263,
+      "respondedRatio": 1,
+      "clusters": [
+        {
+          "date": "2023-10-17",
+          "eventIds": [
+            "ev_2023_1017_export_curbs",
+            "ev_asml_20231018_earn"
+          ],
+          "z3": 2.6820684482081263
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "earnings dates from dictionary events only (fixture)"
+  ]
+}

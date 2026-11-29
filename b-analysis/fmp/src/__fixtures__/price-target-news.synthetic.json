@@ -1,0 +1,15 @@
+[
+	{
+		"symbol": "NVDA",
+		"publishedDate": "2023-05-25T10:00:00.000Z",
+		"newsURL": "https://example.com/pt",
+		"newsTitle": "Analyst lifts Nvidia target",
+		"analystName": "Jane Doe",
+		"priceTarget": 500,
+		"adjPriceTarget": 50,
+		"priceWhenPosted": 379.8,
+		"newsPublisher": "Example",
+		"newsBaseURL": "example.com",
+		"analystCompany": "Example Securities"
+	}
+]

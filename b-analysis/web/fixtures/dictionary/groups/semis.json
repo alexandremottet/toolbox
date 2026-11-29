@@ -1,0 +1,60 @@
+{
+  "id": "semis",
+  "name": {
+    "en": "Semiconductors",
+    "fr": "Semi-conducteurs"
+  },
+  "members": [
+    "ASML",
+    "NVDA"
+  ],
+  "sharedTrends": [
+    {
+      "trendIds": [
+        "tr_asml_1",
+        "tr_nvda_1"
+      ],
+      "start": "2023-01-03",
+      "end": "2023-07-18",
+      "direction": "up",
+      "commonReason": {
+        "en": "The generative-AI capex cycle lifts the whole chip supply chain, from GPUs to lithography.",
+        "fr": "Le cycle d’investissement dans l’IA générative porte toute la chaîne des semi-conducteurs, des GPU à la lithographie."
+      },
+      "eventIds": [
+        "ev_asml_20230125_earn",
+        "ev_nvda_20230524_guid"
+      ]
+    },
+    {
+      "trendIds": [
+        "tr_asml_2",
+        "tr_nvda_2"
+      ],
+      "start": "2023-09-01",
+      "end": "2023-10-26",
+      "direction": "down",
+      "commonReason": {
+        "en": "Higher long-term rates and new US export curbs on China hit both names the same day.",
+        "fr": "La hausse des taux longs et les nouvelles restrictions américaines vers la Chine touchent les deux titres le même jour."
+      },
+      "eventIds": [
+        "ev_2023_1017_export_curbs"
+      ]
+    },
+    {
+      "trendIds": [
+        "tr_asml_3",
+        "tr_nvda_3"
+      ],
+      "start": "2023-11-01",
+      "end": "2023-12-29",
+      "direction": "up",
+      "commonReason": {
+        "en": "Year-end rally as rate-cut hopes return.",
+        "fr": "Rallye de fin d’année avec le retour des espoirs de baisse des taux."
+      },
+      "eventIds": []
+    }
+  ]
+}

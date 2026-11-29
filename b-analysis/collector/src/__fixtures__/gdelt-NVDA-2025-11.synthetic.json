@@ -1,0 +1,74 @@
+{
+	"articles": [
+		{
+			"url": "https://www.reuters.com/technology/nvidia-forecasts-revenue-above-estimates-ai-demand-booms-2025-11-19/",
+			"url_mobile": "",
+			"title": "Nvidia forecasts revenue above estimates as AI demand booms",
+			"seendate": "20251119T213000Z",
+			"socialimage": "https://www.reuters.com/resizer/nvda.jpg",
+			"domain": "reuters.com",
+			"language": "English",
+			"sourcecountry": "United States"
+		},
+		{
+			"url": "https://finance.yahoo.com/news/nvidia-forecasts-revenue-above-estimates-213512345.html",
+			"url_mobile": "",
+			"title": "Nvidia forecasts revenue above estimates as AI demand booms - Yahoo Finance",
+			"seendate": "20251119T221500Z",
+			"socialimage": "",
+			"domain": "finance.yahoo.com",
+			"language": "English",
+			"sourcecountry": "United States"
+		},
+		{
+			"url": "https://www.investing.com/news/stock-market-news/nvidia-forecasts-revenue-above-estimates-as-ai-demand-booms-4012345",
+			"url_mobile": "",
+			"title": "Nvidia forecasts revenue above estimates as AI demand booms By Reuters",
+			"seendate": "20251119T223000Z",
+			"socialimage": "",
+			"domain": "investing.com",
+			"language": "English",
+			"sourcecountry": "United States"
+		},
+		{
+			"url": "https://www.marketscreener.com/quote/stock/NVIDIA-CORPORATION-57355629/news/Nvidia-forecasts-revenue-above-estimates-as-AI-demand-booms-45123456/",
+			"url_mobile": "",
+			"title": "Nvidia forecasts revenue above estimates, as AI demand booms | MarketScreener",
+			"seendate": "20251120T011500Z",
+			"socialimage": "",
+			"domain": "marketscreener.com",
+			"language": "English",
+			"sourcecountry": "France"
+		},
+		{
+			"url": "https://www.theglobeandmail.com/investing/markets/nvidia-forecasts-revenue-above-estimates/article123/",
+			"url_mobile": "",
+			"title": "NVIDIA forecasts revenue above estimates as AI demand booms (Reuters)",
+			"seendate": "20251120T034500Z",
+			"socialimage": "",
+			"domain": "theglobeandmail.com",
+			"language": "English",
+			"sourcecountry": "Canada"
+		},
+		{
+			"url": "https://blocked.example.com/news/nvidia-shares-slip-after-results",
+			"url_mobile": "",
+			"title": "Nvidia shares slip after results as bubble worries linger",
+			"seendate": "20251120T150000Z",
+			"socialimage": "",
+			"domain": "blocked.example.com",
+			"language": "English",
+			"sourcecountry": "United States"
+		},
+		{
+			"url": "https://paywalled.example.com/markets/nvidia-blackwell-sold-out",
+			"url_mobile": "",
+			"title": "Huang says Blackwell sales are off the charts",
+			"seendate": "20251120T160000Z",
+			"socialimage": "",
+			"domain": "paywalled.example.com",
+			"language": "English",
+			"sourcecountry": "United States"
+		}
+	]
+}

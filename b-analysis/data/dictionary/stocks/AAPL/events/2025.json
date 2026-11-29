@@ -1,0 +1,1044 @@
+{
+  "ticker": "AAPL",
+  "year": 2025,
+  "events": [
+    {
+      "id": "ev_e960dc8b5419",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-01-06",
+      "timestamp": "2025-01-03T21:30:56.000Z",
+      "category": "scandal_governance",
+      "title": {
+        "en": "AAPL moves 0.7%",
+        "fr": "AAPL varie de 0,7 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-01-06",
+        "ret": {
+          "d1": 0.0067517189959407364,
+          "d5": -0.03682379256068258,
+          "d20": -0.04336840361196259
+        },
+        "abnormal": {
+          "d1": 0.001092055769653542,
+          "d5": -0.020949981999796814,
+          "d20": -0.05993725909272067
+        },
+        "car": -0.027207853698247835,
+        "zScore": 0.08993520321752736,
+        "volumeRatio": 0.955829146401578,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_64de82f0377a",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-01-16",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -4.0%",
+        "fr": "AAPL varie de -4,0 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-01-16",
+        "ret": {
+          "d1": -0.0404271548436308,
+          "d5": -0.05975082634121531,
+          "d20": 0.016484447834562266
+        },
+        "abnormal": {
+          "d1": -0.03901883050474972,
+          "d5": -0.08942114322347945,
+          "d20": -0.01533509343218207
+        },
+        "car": -0.09097929057195592,
+        "zScore": -3.26005845569423,
+        "volumeRatio": 1.4539712635266004,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_39850cc2665c",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-01-21",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -3.2%",
+        "fr": "AAPL varie de -3,2 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-01-21",
+        "ret": {
+          "d1": -0.03190883190883187,
+          "d5": -0.0005259697567390198,
+          "d20": 0.06416831032215642
+        },
+        "abnormal": {
+          "d1": -0.04104530087576855,
+          "d5": -0.004306353245401927,
+          "d20": 0.03614884684226701
+        },
+        "car": 0.02363550551273797,
+        "zScore": -3.4052408787351056,
+        "volumeRatio": 1.914926644478849,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_091007357441",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-01-27",
+      "category": "other_catalyst",
+      "title": {
+        "en": "Apple gains on January 27; cause unclear from available articles",
+        "fr": "Apple progresse le 27 janvier sans catalyseur identifiable dans les articles"
+      },
+      "summary": {
+        "en": "Apple rose 3.18% on January 27, 2025, an abnormal return of +4.48%, on 1.9x normal volume. The only article provided is Apple's 8-K for its fiscal first-quarter results, filed on January 30, 2025, three days after this session.",
+        "fr": "Apple a gagné 3,18 % lors de la séance du 27 janvier 2025, soit un rendement anormal de +4,48 %, avec un volume 1,9 fois supérieur à la normale. Le seul document fourni est le dépôt SEC (8-K) des résultats du premier trimestre fiscal, publié le 30 janvier 2025, soit trois jours après la séance."
+      },
+      "reasoning": {
+        "en": "The 8-K item 2.02 was filed after the close on January 30, so it cannot explain the January 27 move. Using it as the cause would introduce look-ahead bias. No article in the input covers news from that day, so the catalyst is unclear, even though the z-score of 3.7 shows a significant stock-specific move. Pre-earnings positioning is possible, but the articles do not support it.",
+        "fr": "Le dépôt 8-K (item 2.02) a été publié après clôture le 30 janvier : il ne peut donc pas expliquer la hausse du 27 janvier, et le retenir introduirait un biais d’anticipation. Aucun article fourni ne couvre l’actualité de cette séance, si bien que le catalyseur reste inconnu, alors que le score z de 3,7 signale un mouvement significatif propre au titre. Un positionnement en amont des résultats est envisageable, mais les articles ne permettent pas de l’affirmer."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000007/aapl-20250130.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2025-01-30T21:30:23.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-01-27",
+        "ret": {
+          "d1": 0.031763268630378816,
+          "d5": 0.05931858286955349,
+          "d20": 0.1103569974209313
+        },
+        "abnormal": {
+          "d1": 0.04475385961584678,
+          "d5": 0.06671227928067801,
+          "d20": 0.11792623474807412
+        },
+        "car": 0.03890529944378091,
+        "zScore": 3.7095918368841074,
+        "volumeRatio": 1.9060502654964442,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "2b24184b11b7355278e199308a999ac2e0d4c2f4",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:01.385Z"
+      }
+    },
+    {
+      "id": "ev_e3563af2f0df",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-01-31",
+      "timestamp": "2025-01-30T21:30:23.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple posts fiscal Q1 results; stock barely moves against the market",
+        "fr": "Apple publie ses résultats du premier trimestre fiscal, le titre ne réagit guère par rapport au marché"
+      },
+      "summary": {
+        "en": "After the close on January 30, 2025, Apple filed an 8-K (item 2.02) announcing its results for the first fiscal quarter ended December 28, 2024. The press release itself (Exhibit 99.1) is not among the articles provided.",
+        "fr": "Le 30 janvier 2025, après la clôture, Apple a déposé un 8-K (item 2.02) annonçant ses résultats du premier trimestre de son exercice fiscal, clos le 28 décembre 2024. Le communiqué lui-même (pièce 99.1) ne figure pas parmi les articles fournis."
+      },
+      "reasoning": {
+        "en": "The earnings release is the only catalyst in the input. The articles give no revenue, EPS, guidance or consensus figures, so we cannot say whether results beat or missed. The session's abnormal return of -0.19% (z-score -0.2) is not statistically meaningful, though volume of 1.8x shows heavy trading. The market reaction looks neutral, and the articles do not explain the -3.65% CAR over 6 sessions.",
+        "fr": "La publication des résultats est le seul catalyseur présent dans les sources. Les articles ne donnent ni chiffre d’affaires, ni BPA, ni prévisions de la société, ni consensus : impossible de dire si les résultats sont au-dessus ou en dessous des attentes. Le rendement anormal de la séance, à -0,19 % (score z de -0,2), n’est pas significatif, même si le volume, à 1,8 fois la normale, montre des échanges soutenus. La réaction du marché paraît neutre, et les articles n’expliquent pas le rendement anormal cumulé (CAR) de -3,65 % sur 6 séances."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000007/aapl-20250130.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2025-01-30T21:30:23.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.3,
+      "reaction": {
+        "sessionDate": "2025-01-31",
+        "ret": {
+          "d1": -0.006703436571913413,
+          "d5": -0.01841323716588872,
+          "d20": 0.019007212558336928
+        },
+        "abnormal": {
+          "d1": -0.001884078329640916,
+          "d5": -0.020996253841138433,
+          "d20": 0.03317009675591305
+        },
+        "car": -0.036493611738416046,
+        "zScore": -0.15574350103089613,
+        "volumeRatio": 1.7752762170635272,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "d8f34f9540c5e0dba00deedc81dcf601ed69593b",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:14.834Z"
+      }
+    },
+    {
+      "id": "ev_c8fa526b1d0d",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-04-03",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -9.2%",
+        "fr": "AAPL varie de -9,2 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-04-03",
+        "ret": {
+          "d1": -0.09246683157184621,
+          "d5": -0.11185068585563307,
+          "d20": -0.04722284686305378
+        },
+        "abnormal": {
+          "d1": -0.04532877400141193,
+          "d5": -0.08157720545174092,
+          "d20": -0.03435516996407678
+        },
+        "car": -0.08210537898733841,
+        "zScore": -3.4103392011688607,
+        "volumeRatio": 1.9899460080627878,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_de9d7885c8e5",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-04-07",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -3.7%",
+        "fr": "AAPL varie de -3,7 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-04-07",
+        "ret": {
+          "d1": -0.03677374525629373,
+          "d5": 0.051846704794483944,
+          "d20": 0.05574857020685231
+        },
+        "abnormal": {
+          "d1": -0.035775181633699304,
+          "d5": 0.0014404980569297544,
+          "d20": -0.05584417978533344
+        },
+        "car": 0.013357079028776355,
+        "zScore": -2.7443996083221442,
+        "volumeRatio": 2.726002728532243,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_71565efa45dd"
+      ]
+    },
+    {
+      "id": "ev_71565efa45dd",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-04-08",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -5.0%",
+        "fr": "AAPL varie de -5,0 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-04-08",
+        "ret": {
+          "d1": -0.049775262194106884,
+          "d5": 0.11608678763664604,
+          "d20": 0.09400144276122302
+        },
+        "abnormal": {
+          "d1": -0.03531852478762151,
+          "d5": 0.04979528064344245,
+          "d20": -0.012917696225130879
+        },
+        "car": 0.0499306734960906,
+        "zScore": -2.709220370884697,
+        "volumeRatio": 1.9097710869631153,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_de9d7885c8e5",
+        "ev_9035c038bcba"
+      ]
+    },
+    {
+      "id": "ev_9035c038bcba",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-04-09",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 15.3%",
+        "fr": "AAPL varie de 15,3 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-04-09",
+        "ret": {
+          "d1": 0.15323522541462253,
+          "d5": 0.1723312310207894,
+          "d20": 0.13816865218406904
+        },
+        "abnormal": {
+          "d1": 0.05104825662074239,
+          "d5": 0.08490996360889563,
+          "d20": 0.0049003566898079935
+        },
+        "car": 0.06674769594832718,
+        "zScore": 3.912403085727121,
+        "volumeRatio": 2.8143059658128124,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_71565efa45dd"
+      ]
+    },
+    {
+      "id": "ev_fb1b50ac9efc",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-05-02",
+      "timestamp": "2025-05-01T20:30:21.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple falls after fiscal Q2 results released after the close",
+        "fr": "Apple recule après la publication de ses résultats du deuxième trimestre fiscal"
+      },
+      "summary": {
+        "en": "After the close on May 1, 2025, Apple filed an 8-K under item 2.02 saying it had issued a press release on its results for the fiscal second quarter ended March 29, 2025. The filing does not include the figures, which are in Exhibit 99.1.",
+        "fr": "Le 1er mai 2025, après la clôture, Apple a déposé un 8-K au titre de l’item 2.02 annonçant la publication d’un communiqué sur ses résultats du deuxième trimestre fiscal clos le 29 mars 2025. Le dépôt ne reprend pas les chiffres, qui figurent dans l’annexe 99.1."
+      },
+      "reasoning": {
+        "en": "The release came after the close (AMC), and the stock opened 3.39% lower the next session with an abnormal return of -5.60% (z-score -4.1). This timing points to the earnings report as the catalyst. The filing gives no EPS, revenue, guidance or consensus figures, so the articles do not show why investors reacted negatively. That limits confidence.",
+        "fr": "Le communiqué a été publié après clôture et le titre a ouvert en repli de 3,39 % à la séance suivante, avec un rendement anormal de -5,60 % (score z de -4,1). Ce calendrier désigne la publication des résultats comme catalyseur. Le dépôt SEC (8-K) ne donne cependant ni BPA, ni chiffre d’affaires, ni prévisions de la société, ni consensus : les articles n’expliquent donc pas la réaction négative des investisseurs, ce qui limite le degré de confiance."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000055/aapl-20250501.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2025-05-01T20:30:21.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.45,
+      "reaction": {
+        "sessionDate": "2025-05-02",
+        "ret": {
+          "d1": -0.0373377389662497,
+          "d5": -0.0742034458343167,
+          "d20": -0.05721029029974045
+        },
+        "abnormal": {
+          "d1": -0.05604143194638354,
+          "d5": -0.09253987410402081,
+          "d20": -0.13045298323917184
+        },
+        "car": -0.08607259663529344,
+        "zScore": -4.12937315070124,
+        "volumeRatio": 1.2686861095546813,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "bf3a7c29e011274dc85b9c842135a2583829880c",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:15.855Z"
+      }
+    },
+    {
+      "id": "ev_c97ba38be6a2",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-07-09",
+      "timestamp": "2025-07-09T01:18:13.000Z",
+      "category": "scandal_governance",
+      "title": {
+        "en": "Apple names Sabih Khan COO in planned succession to Jeff Williams",
+        "fr": "Apple nomme Sabih Khan directeur des opérations, succession planifiée de Jeff Williams"
+      },
+      "summary": {
+        "en": "In an 8-K filed under item 5.02, Apple said Chief Operating Officer Jeff Williams will hand the role to Sabih Khan, Senior Vice President of Operations, later in July 2025 as part of a long-planned succession. Williams will keep overseeing design, Apple Watch and Health until he retires late in the year.",
+        "fr": "Dans un dépôt SEC 8-K (item 5.02), Apple a annoncé que son directeur des opérations, Jeff Williams, cédera son poste fin juillet 2025 à Sabih Khan, vice-président senior chargé des opérations, dans le cadre d’une succession préparée de longue date. Jeff Williams conservera la supervision du design, de l’Apple Watch et de la santé jusqu’à son départ en retraite en fin d’année."
+      },
+      "reasoning": {
+        "en": "The filing presents an orderly, long-planned handover to an internal operations executive, with no change in strategy or financial outlook, so the news gives investors little reason to reprice the stock. The market agreed: the abnormal return was -0.14% with a z-score of -0.1 and volume at 0.8x normal, which is ordinary noise. The announcement does not explain a meaningful move because there was none.",
+        "fr": "Le dépôt décrit une passation ordonnée et préparée de longue date au profit d’un dirigeant interne des opérations, sans changement de stratégie ni de perspectives financières : rien qui justifie une réévaluation du titre. Le marché l’a bien compris : le rendement anormal ressort à -0,14 %, avec un score z de -0,1 et un ratio de volume de 0,8, soit un simple bruit de marché. L’annonce n’explique aucun mouvement significatif, faute de mouvement à expliquer."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036125025275/ef20051741_8k.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2025-07-09T01:18:13.000Z",
+          "title": "Apple Inc. 8-K: Departure or Appointment of Directors or Officers",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.2,
+      "reaction": {
+        "sessionDate": "2025-07-09",
+        "ret": {
+          "d1": 0.005362957287875947,
+          "d5": -0.00426163570197291,
+          "d20": -0.033757900785290174
+        },
+        "abnormal": {
+          "d1": -0.0013886312575678893,
+          "d5": -0.005060470264069599,
+          "d20": -0.03836752706867872
+        },
+        "car": -0.0035859943245032206,
+        "zScore": -0.1074025155948223,
+        "volumeRatio": 0.8492695210980522,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "461dad7c5110b28b28938729333f54de87b61a64",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:29.303Z"
+      }
+    },
+    {
+      "id": "ev_96ae124515c4",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-07-28",
+      "timestamp": "2025-07-25T20:30:49.000Z",
+      "category": "other_catalyst",
+      "title": {
+        "en": "No identifiable catalyst; Apple flat on muted volume",
+        "fr": "Aucun catalyseur identifiable : Apple stable dans un volume réduit"
+      },
+      "summary": {
+        "en": "Apple shares were essentially flat in the 2025-07-28 session. The only article provided is the 8-K announcing fiscal third-quarter results, filed on July 31, 2025, after this session.",
+        "fr": "Le titre Apple a quasiment terminé à l’équilibre lors de la séance de bourse du 28 juillet 2025. Le seul document fourni est le dépôt SEC (8-K) annonçant les résultats du troisième trimestre fiscal, publié le 31 juillet 2025, soit après cette séance."
+      },
+      "reasoning": {
+        "en": "The move was not significant: the abnormal return was +0.19%, the z-score 0.1 and volume 0.7x normal. The 8-K item 2.02 is dated July 31, three sessions later, so it cannot explain this session, and using it would introduce look-ahead bias. Nothing in the articles explains the scandal_governance hint or the -3.44% CAR, so the cause is unclear.",
+        "fr": "La variation n’est pas significative : rendement anormal de +0,19 %, score z de 0,1 et volume à 0,7 fois la normale. Le 8-K (item 2.02) est daté du 31 juillet, trois séances plus tard : il ne peut expliquer cette séance et s’y référer introduirait un biais d’anticipation. Rien dans les articles ne justifie l’indication scandal_governance ni le rendement anormal cumulé (CAR) de -3,44 %, dont la cause reste donc indéterminée."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000071/aapl-20250731.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2025-07-31T20:30:25.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-07-28",
+        "ret": {
+          "d1": 0.0007992853448681725,
+          "d5": -0.05378720203112508,
+          "d20": 0.06610559969909269
+        },
+        "abnormal": {
+          "d1": 0.001891470922448351,
+          "d5": -0.021712462248331576,
+          "d20": 0.06736450720145554
+        },
+        "car": -0.03435067216915719,
+        "zScore": 0.1471869368790353,
+        "volumeRatio": 0.7354236325529443,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "a284ca05cbc48d93b65b56a5df25a762d426f4eb",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:28.107Z"
+      }
+    },
+    {
+      "id": "ev_a95f1420b143",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-08-01",
+      "timestamp": "2025-07-31T20:30:25.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple files Q3 results 8-K; stock tracks market, no specific reaction",
+        "fr": "Apple publie ses résultats du T3 : le titre suit le marché, sans réaction propre"
+      },
+      "summary": {
+        "en": "After the close on July 31, 2025, Apple filed an 8-K (item 2.02) announcing a press release on its results for the fiscal third quarter ended June 28, 2025. The filing excerpt gives no figures: no revenue, EPS or guidance.",
+        "fr": "Le 31 juillet 2025 après clôture, Apple a déposé un 8-K (item 2.02) annonçant la publication d’un communiqué sur ses résultats du troisième trimestre fiscal clos le 28 juin 2025. L’extrait du dépôt ne contient aucun chiffre : ni chiffre d’affaires, ni BPA, ni prévisions de la société."
+      },
+      "reasoning": {
+        "en": "The 8-K confirms the earnings release but has no numbers, so the articles cannot show a beat or miss against consensus. The raw drop of -2.50% is almost all explained by the benchmark: the abnormal return is only -0.46% with a z-score of -0.4, which is not statistically significant despite volume at 2.2x. The session shows no clear Apple-specific reaction to the results, and the cause of the raw decline is not documented in the articles provided.",
+        "fr": "Le 8-K confirme la publication des résultats mais ne donne aucun chiffre : les articles ne permettent donc pas de dire si les résultats sont au-dessus ou en dessous du consensus. La baisse brute de -2,50 % s’explique presque entièrement par l’indice de référence : le rendement anormal n’est que de -0,46 %, avec un score z de -0,4, non significatif malgré un ratio de volume de 2,2x. La séance ne montre pas de réaction claire et propre à Apple après les résultats, et les articles fournis n’expliquent pas la baisse brute."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000071/aapl-20250731.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2025-07-31T20:30:25.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.25,
+      "reaction": {
+        "sessionDate": "2025-08-01",
+        "ret": {
+          "d1": -0.024998788818371143,
+          "d5": 0.06007460878833393,
+          "d20": 0.121699530061528
+        },
+        "abnormal": {
+          "d1": -0.004559229771070598,
+          "d5": 0.0640383722736981,
+          "d20": 0.10352850105916978
+        },
+        "car": 0.09790807133701698,
+        "zScore": -0.3548553129216066,
+        "volumeRatio": 2.2381892368087923,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "e3180d4b6fca72344e9efba6e852198ae11e10c8",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:44.918Z"
+      }
+    },
+    {
+      "id": "ev_220fc3f2b572",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-08-06",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 5.1%",
+        "fr": "AAPL varie de 5,1 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-08-06",
+        "ret": {
+          "d1": 0.05089449427622772,
+          "d5": 0.1330095643986322,
+          "d20": 0.1765201447048912
+        },
+        "abnormal": {
+          "d1": 0.042432654546060364,
+          "d5": 0.10328063801226361,
+          "d20": 0.1507885862209426
+        },
+        "car": 0.1159086753632627,
+        "zScore": 3.3108730894013005,
+        "volumeRatio": 2.108780696686573,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_da91578458cc"
+      ]
+    },
+    {
+      "id": "ev_da91578458cc",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-08-07",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 3.2%",
+        "fr": "AAPL varie de 3,2 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-08-07",
+        "ret": {
+          "d1": 0.031830613977176236,
+          "d5": 0.09539752900122611,
+          "d20": 0.12571913609355834
+        },
+        "abnormal": {
+          "d1": 0.03361376304987976,
+          "d5": 0.07386016110254634,
+          "d20": 0.10603612659784742
+        },
+        "car": 0.07222886580045679,
+        "zScore": 2.6208764284513313,
+        "volumeRatio": 1.6576243452058315,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_220fc3f2b572",
+        "ev_066f82d870c9"
+      ]
+    },
+    {
+      "id": "ev_066f82d870c9",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-08-08",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 4.2%",
+        "fr": "AAPL varie de 4,2 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-08-08",
+        "ret": {
+          "d1": 0.042319820849138434,
+          "d5": 0.05913806498788898,
+          "d20": 0.09058086924729203
+        },
+        "abnormal": {
+          "d1": 0.03379810031978868,
+          "d5": 0.038634126026605056,
+          "d20": 0.07635298147524883
+        },
+        "car": 0.037068040966078,
+        "zScore": 2.6352082254163047,
+        "volumeRatio": 2.007325003164357,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_da91578458cc"
+      ]
+    },
+    {
+      "id": "ev_a9da5079355b",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-09-03",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 3.8%",
+        "fr": "AAPL varie de 3,8 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-09-03",
+        "ret": {
+          "d1": 0.038084827284652345,
+          "d5": 0.020157411456056096,
+          "d20": 0.10843900306077847
+        },
+        "abnormal": {
+          "d1": 0.0319855585885423,
+          "d5": 0.004436780353539123,
+          "d20": 0.06542398439327697
+        },
+        "car": -0.030831260857171146,
+        "zScore": 2.4305937310566375,
+        "volumeRatio": 1.2271257904892867,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_88496019aab8",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-09-10",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -3.2%",
+        "fr": "AAPL varie de -3,2 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-09-10",
+        "ret": {
+          "d1": -0.03227465603703228,
+          "d5": 0.016201620162016317,
+          "d20": 0.09442372808709454
+        },
+        "abnormal": {
+          "d1": -0.035269828429950294,
+          "d5": 0.0015696515325380935,
+          "d20": 0.0657549591975529
+        },
+        "car": 0.007242395456636222,
+        "zScore": -2.675980839848069,
+        "volumeRatio": 1.7598066193768431,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_14f470adfd59",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-09-22",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 4.3%",
+        "fr": "AAPL varie de 4,3 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-09-22",
+        "ret": {
+          "d1": 0.04308334356204746,
+          "d5": 0.040587537334806356,
+          "d20": 0.0276584427805735
+        },
+        "abnormal": {
+          "d1": 0.03765943271924718,
+          "d5": 0.04661498139382148,
+          "d20": 0.03637163837107184
+        },
+        "car": 0.03951789920395952,
+        "zScore": 2.8399339054569386,
+        "volumeRatio": 1.8924877732422583,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_342ba4791da6",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-10-31",
+      "timestamp": "2025-10-30T20:30:35.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple reports fiscal Q4 results; stock barely reacts",
+        "fr": "Apple publie ses résultats du quatrième trimestre fiscal, le titre réagit à peine"
+      },
+      "summary": {
+        "en": "After the close on October 30, 2025, Apple filed an 8-K (item 2.02) announcing its results for the fourth fiscal quarter ended September 27, 2025. The press release with the figures was attached as Exhibit 99.1, but the figures themselves are not in the input.",
+        "fr": "Après la clôture du 30 octobre 2025, Apple a publié un dépôt SEC 8-K (rubrique 2.02) annonçant ses résultats du quatrième trimestre fiscal clos le 27 septembre 2025. Le communiqué chiffré figure en annexe 99.1, mais les chiffres eux-mêmes ne sont pas fournis."
+      },
+      "reasoning": {
+        "en": "The earnings release is the only catalyst in the articles, but the input gives no revenue, EPS, guidance or consensus figures, so no beat or miss can be shown. The reaction was small: an abnormal return of -0.76% with a z-score of -0.6 is not statistically significant, even though volume was 1.9x normal. The articles do not explain why the stock moved, and the move looks like noise around an event that was mostly priced in.",
+        "fr": "La publication des résultats est le seul catalyseur présent dans les articles, mais aucun chiffre n’est fourni (chiffre d’affaires, BPA, prévisions de la société ou consensus) : impossible de conclure à une publication au-dessus ou en dessous des attentes. La réaction reste limitée, avec un rendement anormal de -0,76 % et un score z de -0,6, non significatif malgré un volume de 1,9 fois la normale. Les articles n’expliquent pas le sens du mouvement, qui ressemble à du bruit autour d’un événement largement déjà intégré dans le cours."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000077/aapl-20251030.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2025-10-30T20:30:35.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.3,
+      "reaction": {
+        "sessionDate": "2025-10-31",
+        "ret": {
+          "d1": -0.003811991117690483,
+          "d5": -0.006032568467801647,
+          "d20": 0.02842339008142125
+        },
+        "abnormal": {
+          "d1": -0.007602784860484674,
+          "d5": 0.012825371246403733,
+          "d20": 0.027265077671979793
+        },
+        "car": 0.00708057810980656,
+        "zScore": -0.5642832202159096,
+        "volumeRatio": 1.8739493153488855,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "87112ec3bdba55b8eb4c9dd8668507e99371162b",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:43.484Z"
+      }
+    },
+    {
+      "id": "ev_4c8d49ef3f1b",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2025-12-08",
+      "timestamp": "2025-12-05T21:31:42.000Z",
+      "category": "scandal_governance",
+      "title": {
+        "en": "AAPL moves -0.3%",
+        "fr": "AAPL varie de -0,3 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2025-12-08",
+        "ret": {
+          "d1": -0.0031676325546236006,
+          "d5": -0.001799791224218028,
+          "d20": -0.05888916885641271
+        },
+        "abnormal": {
+          "d1": 0.00041455143400311815,
+          "d5": 0.004429495589972944,
+          "d20": -0.07882113906935809
+        },
+        "car": -0.00882103676115604,
+        "zScore": 0.030647245037777462,
+        "volumeRatio": 0.8322545080845832,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    }
+  ],
+  "predictions": []
+}

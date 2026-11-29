@@ -1,0 +1,12 @@
+{
+  "id": "semis",
+  "name": {
+    "en": "Semiconductors",
+    "fr": "Semi-conducteurs"
+  },
+  "members": [
+    "ASML",
+    "NVDA"
+  ],
+  "sharedTrends": []
+}

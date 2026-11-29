@@ -1,0 +1,1536 @@
+{
+  "ticker": "AAPL",
+  "generatedAt": "2024-01-17T08:00:00Z",
+  "asOf": "2023-12-29",
+  "signals": [
+    {
+      "id": "sg_3513b117efa7c4",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-01-27",
+      "start": "before",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "eventId": "ev_aapl_20230202_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-02-03",
+        "ret": 0.03984385516220201,
+        "abnormal": 0.03091599390118379,
+        "threshold": 0.04315279575066705,
+        "mfe": -0.007066899986539088,
+        "mae": -0.03984385516220201,
+        "baselineHitRate": 0.4249201277955272,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_490523a505ddf6",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-01-27",
+      "start": "before",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "eventId": "ev_aapl_20230202_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-02-27",
+        "ret": 0.06407322654462222,
+        "abnormal": 0.026101106445430823,
+        "threshold": 0.0863055915013341,
+        "mfe": -0.007066899986539088,
+        "mae": -0.06407322654462222,
+        "baselineHitRate": 0.35906040268456374,
+        "regimeAtEnd": "severe",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_f5d153cbabd14a",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-02-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 69,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 69/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 69/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_aapl_20230202_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_149ea22466197c",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-02-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 69,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 69/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 69/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_aapl_20230202_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_27d207ace371c6",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-02-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 67,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 67 (C): gap +0.0%, 20-day trend +20.4%, volume ×1.13, +26.9% vs MA200.",
+        "fr": "Score 67 (C) : gap +0,0 %, tendance 20 j +20,4 %, volume ×1,13, +26,9 % vs MA200."
+      },
+      "eventId": "ev_aapl_20230202_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_b8338ddd168bba",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-02-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 67,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 67 (C): gap +0.0%, 20-day trend +20.4%, volume ×1.13, +26.9% vs MA200.",
+        "fr": "Score 67 (C) : gap +0,0 %, tendance 20 j +20,4 %, volume ×1,13, +26,9 % vs MA200."
+      },
+      "eventId": "ev_aapl_20230202_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_c16cbd1ddaa5b2",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-03-01",
+      "start": "after",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 74,
+      "label": "-6 pts",
+      "rationale": {
+        "en": "2023-02: 31 buy, 7 hold, 2 sell; balance +49 (-6 vs previous month).",
+        "fr": "2023-02 : 31 achat, 7 conserver, 2 vente ; solde +49 (-6 vs mois précédent)."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-08",
+        "ret": 0.006995210486513637,
+        "abnormal": -0.00489834469895008,
+        "threshold": 0.041550597871444384,
+        "mfe": -0.0003781194857574999,
+        "mae": -0.006995210486513637,
+        "baselineHitRate": 0.3970149253731343,
+        "regimeAtEnd": "severe",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_0c7ab0a2145b4b",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-03-01",
+      "start": "after",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 74,
+      "label": "-6 pts",
+      "rationale": {
+        "en": "2023-02: 31 buy, 7 hold, 2 sell; balance +49 (-6 vs previous month).",
+        "fr": "2023-02 : 31 achat, 7 conserver, 2 vente ; solde +49 (-6 vs mois précédent)."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-29",
+        "ret": 0.03856818754726499,
+        "abnormal": -0.007390125816418248,
+        "threshold": 0.08310119574288877,
+        "mfe": -0.0003781194857574999,
+        "mae": -0.03894630703302249,
+        "baselineHitRate": 0.334375,
+        "regimeAtEnd": "caution",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_92abbdae801ec5",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-04-03",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 78,
+      "label": "+7 pts",
+      "rationale": {
+        "en": "2023-03: 35 buy, 6 hold, 1 sell; balance +56 (+7 vs previous month).",
+        "fr": "2023-03 : 35 achat, 6 conserver, 1 vente ; solde +56 (+7 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-04-11",
+        "ret": -0.003819339193695037,
+        "abnormal": -0.014233268654950018,
+        "threshold": 0.0402611912323728,
+        "mfe": -0.0004849954531674916,
+        "mae": -0.003819339193695037,
+        "baselineHitRate": 0.6284916201117319,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_76b1526e25dace",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-04-03",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 78,
+      "label": "+7 pts",
+      "rationale": {
+        "en": "2023-03: 35 buy, 6 hold, 1 sell; balance +56 (+7 vs previous month).",
+        "fr": "2023-03 : 35 achat, 6 conserver, 1 vente ; solde +56 (+7 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-05-02",
+        "ret": 0.007093058502576577,
+        "abnormal": -0.03476005721684973,
+        "threshold": 0.0805223824647456,
+        "mfe": 0.008063049408911782,
+        "mae": -0.004304334646862529,
+        "baselineHitRate": 0.6880466472303207,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_32a577ecb5cf16",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-05-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-04: 39 buy, 8 hold, 2 sell; balance +54 (-2 vs previous month).",
+        "fr": "2023-04 : 39 achat, 8 conserver, 2 vente ; solde +54 (-2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_59c3b7e82a0a1b",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-05-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-04: 39 buy, 8 hold, 2 sell; balance +54 (-2 vs previous month).",
+        "fr": "2023-04 : 39 achat, 8 conserver, 2 vente ; solde +54 (-2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_563e0ba5c10b8d",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 78,
+      "label": "DAY1_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 78/100 → DAY1_WATCH.",
+        "fr": "Catalyseur résultats, score 78/100 → DAY1_WATCH."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-05-12",
+        "ret": 0.005703750648153427,
+        "abnormal": -0.006679710808101847,
+        "threshold": 0.03788820326302857,
+        "mfe": 0.006798409863455701,
+        "mae": 0.0001152272858213621,
+        "baselineHitRate": 0.6325459317585301,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_e775bf1f9cb1fd",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 78,
+      "label": "DAY1_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 78/100 → DAY1_WATCH.",
+        "fr": "Catalyseur résultats, score 78/100 → DAY1_WATCH."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-05",
+        "ret": 0.03462579938929555,
+        "abnormal": -0.016906819040047136,
+        "threshold": 0.07577640652605715,
+        "mfe": 0.042518868468053306,
+        "mae": 0.0001152272858213621,
+        "baselineHitRate": 0.7076502732240437,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_66c30ff126829e",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 60,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 60 (C): gap +3.3%, 20-day trend +0.6%, volume ×1.03, +27.0% vs MA200.",
+        "fr": "Score 60 (C) : gap +3,3 %, tendance 20 j +0,6 %, volume ×1,03, +27,0 % vs MA200."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_50b76d8f0b0cdd",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 60,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 60 (C): gap +3.3%, 20-day trend +0.6%, volume ×1.03, +27.0% vs MA200.",
+        "fr": "Score 60 (C) : gap +3,3 %, tendance 20 j +0,6 %, volume ×1,03, +27,0 % vs MA200."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_ad0e306bdfa821",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort up · earnings: 0 of 0 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte up · earnings : 0 mouvements antérieurs sur 0 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_5ca78577f9c59f",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort up · earnings: 0 of 0 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte up · earnings : 0 mouvements antérieurs sur 0 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_3e98bb2fa3a699",
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 33,
+      "label": "EXPIRED",
+      "rationale": {
+        "en": "Earnings gap +3.3%: drift expected in the same direction. Weekly pattern seen afterwards: EXPIRED.",
+        "fr": "Gap de résultats +3,3 % : dérive attendue dans le même sens. Motif hebdomadaire observé ensuite : EXPIRED."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-05-12",
+        "ret": 0.005703750648153427,
+        "abnormal": -0.006679710808101847,
+        "threshold": 0.03788820326302857,
+        "mfe": 0.006798409863455701,
+        "mae": 0.0001152272858213621,
+        "baselineHitRate": 0.6325459317585301,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_6c3ecd540d822a",
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 33,
+      "label": "EXPIRED",
+      "rationale": {
+        "en": "Earnings gap +3.3%: drift expected in the same direction. Weekly pattern seen afterwards: EXPIRED.",
+        "fr": "Gap de résultats +3,3 % : dérive attendue dans le même sens. Motif hebdomadaire observé ensuite : EXPIRED."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-05",
+        "ret": 0.03462579938929555,
+        "abnormal": -0.016906819040047136,
+        "threshold": 0.07577640652605715,
+        "mfe": 0.042518868468053306,
+        "mae": 0.0001152272858213621,
+        "baselineHitRate": 0.7076502732240437,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_933e9a90943834",
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "asOf": "2023-05-05",
+      "start": "after",
+      "direction": "up",
+      "horizon": 60,
+      "strength": 33,
+      "label": "EXPIRED",
+      "rationale": {
+        "en": "Earnings gap +3.3%: drift expected in the same direction. Weekly pattern seen afterwards: EXPIRED.",
+        "fr": "Gap de résultats +3,3 % : dérive attendue dans le même sens. Motif hebdomadaire observé ensuite : EXPIRED."
+      },
+      "eventId": "ev_aapl_20230504_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-08-02",
+        "ret": 0.11027251253096737,
+        "abnormal": -0.047733462134571886,
+        "threshold": 0.13124858611812482,
+        "mfe": 0.1318200149795472,
+        "mae": 0.0001152272858213621,
+        "baselineHitRate": 0.8190184049079755,
+        "regimeAtEnd": "high",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_3dc035dc00e066",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-05-31",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_aapl_20230605_visionpro",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-07",
+        "ret": -0.006308450002766919,
+        "abnormal": -0.015771831676892768,
+        "threshold": 0.036261767415759864,
+        "mfe": 0.0013280947374245677,
+        "mae": -0.006308450002766919,
+        "baselineHitRate": 0.6482412060301508,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_25c3d4c372ffe7",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-05-31",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_aapl_20230605_visionpro",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-29",
+        "ret": 0.032815007470532676,
+        "abnormal": -0.004547888702816028,
+        "threshold": 0.07252353483151973,
+        "mfe": 0.032815007470532676,
+        "mae": -0.006308450002766919,
+        "baselineHitRate": 0.720626631853786,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_60a29d72985424",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-06-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "-0 pts",
+      "rationale": {
+        "en": "2023-05: 32 buy, 7 hold, 1 sell; balance +54 (-0 vs previous month).",
+        "fr": "2023-05 : 32 achat, 7 conserver, 1 vente ; solde +54 (-0 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_80dec284101ccf",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-06-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "-0 pts",
+      "rationale": {
+        "en": "2023-05: 32 buy, 7 hold, 1 sell; balance +54 (-0 vs previous month).",
+        "fr": "2023-05 : 32 achat, 7 conserver, 1 vente ; solde +54 (-0 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_43573ea51c0f8d",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-06-05",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 54,
+      "label": "REJECT",
+      "rationale": {
+        "en": "product launch catalyst, score 54/100 → REJECT.",
+        "fr": "Catalyseur lancement de produit, score 54/100 → REJECT."
+      },
+      "eventId": "ev_aapl_20230605_visionpro",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_f0b387fa5ec32e",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-06-05",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 54,
+      "label": "REJECT",
+      "rationale": {
+        "en": "product launch catalyst, score 54/100 → REJECT.",
+        "fr": "Catalyseur lancement de produit, score 54/100 → REJECT."
+      },
+      "eventId": "ev_aapl_20230605_visionpro",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_fefd8a7014a994",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-07-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 78,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-06: 36 buy, 6 hold, 2 sell; balance +56 (+2 vs previous month).",
+        "fr": "2023-06 : 36 achat, 6 conserver, 2 vente ; solde +56 (+2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_9fc53f097a8f71",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-07-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 78,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-06: 36 buy, 6 hold, 2 sell; balance +56 (+2 vs previous month).",
+        "fr": "2023-06 : 36 achat, 6 conserver, 2 vente ; solde +56 (+2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_d145d4f43e71e6",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-07-28",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-08-04",
+        "ret": -0.07351219263859898,
+        "abnormal": -0.08244627214204152,
+        "threshold": 0.03267450801115204,
+        "mfe": 0.00010181744132764514,
+        "mae": -0.07351219263859898,
+        "baselineHitRate": 0.6689497716894978,
+        "regimeAtEnd": "high",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_8c77edda4904d3",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-07-28",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-08-25",
+        "ret": -0.049737820088581186,
+        "abnormal": -0.08354370177838233,
+        "threshold": 0.06534901602230409,
+        "mfe": 0.00010181744132764514,
+        "mae": -0.09631929949600371,
+        "baselineHitRate": 0.7470449172576832,
+        "regimeAtEnd": "severe",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_9d182d5889fb91",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-08-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-4 pts",
+      "rationale": {
+        "en": "2023-07: 33 buy, 8 hold, 1 sell; balance +51 (-4 vs previous month).",
+        "fr": "2023-07 : 33 achat, 8 conserver, 1 vente ; solde +51 (-4 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_537a28bbac62ab",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-08-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-4 pts",
+      "rationale": {
+        "en": "2023-07: 33 buy, 8 hold, 1 sell; balance +51 (-4 vs previous month).",
+        "fr": "2023-07 : 33 achat, 8 conserver, 1 vente ; solde +51 (-4 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_e9806dd9f52592",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 80,
+      "label": "DAY1_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 80/100 → DAY1_WATCH.",
+        "fr": "Catalyseur résultats, score 80/100 → DAY1_WATCH."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "outcome": {
+        "endDate": "2023-08-11",
+        "ret": -0.02307819110940168,
+        "abnormal": -0.03290673784907047,
+        "threshold": 0.031975548021664184,
+        "mfe": 0.02461673718336177,
+        "mae": 0.0031320402219903176,
+        "baselineHitRate": 0.3363431151241535,
+        "regimeAtEnd": "severe",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_6675ecedcd81f8",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 80,
+      "label": "DAY1_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 80/100 → DAY1_WATCH.",
+        "fr": "Catalyseur résultats, score 80/100 → DAY1_WATCH."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "outcome": {
+        "endDate": "2023-09-01",
+        "ret": 0.04176053629320298,
+        "abnormal": 0.0007866741279185783,
+        "threshold": 0.06395109604332837,
+        "mfe": 0.02461673718336177,
+        "mae": -0.04176053629320298,
+        "baselineHitRate": 0.2523364485981308,
+        "regimeAtEnd": "severe",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_6d34e2478604b0",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 53,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 53 (D): gap -3.4%, 20-day trend +0.4%, volume ×1.03, +17.2% vs MA200.",
+        "fr": "Score 53 (D) : gap -3,4 %, tendance 20 j +0,4 %, volume ×1,03, +17,2 % vs MA200."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_b1cc5447768d82",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 53,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 53 (D): gap -3.4%, 20-day trend +0.4%, volume ×1.03, +17.2% vs MA200.",
+        "fr": "Score 53 (D) : gap -3,4 %, tendance 20 j +0,4 %, volume ×1,03, +17,2 % vs MA200."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_6fab4f5b7ffdbd",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1 too_few",
+      "rationale": {
+        "en": "Cohort down · earnings: 1 of 1 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · earnings : 1 mouvements antérieurs sur 1 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_fc4d56d38f5a16",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort down · earnings: 0 of 0 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · earnings : 0 mouvements antérieurs sur 0 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_dbdadefbe806fd",
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 34,
+      "label": "BREAKOUT",
+      "rationale": {
+        "en": "Earnings gap -3.4%: drift expected in the same direction. Weekly pattern seen afterwards: BREAKOUT.",
+        "fr": "Gap de résultats -3,4 % : dérive attendue dans le même sens. Motif hebdomadaire observé ensuite : BREAKOUT."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "outcome": {
+        "endDate": "2023-08-11",
+        "ret": -0.02307819110940168,
+        "abnormal": -0.03290673784907047,
+        "threshold": 0.031975548021664184,
+        "mfe": 0.02461673718336177,
+        "mae": 0.0031320402219903176,
+        "baselineHitRate": 0.3363431151241535,
+        "regimeAtEnd": "severe",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_db2dad838ac096",
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 34,
+      "label": "BREAKOUT",
+      "rationale": {
+        "en": "Earnings gap -3.4%: drift expected in the same direction. Weekly pattern seen afterwards: BREAKOUT.",
+        "fr": "Gap de résultats -3,4 % : dérive attendue dans le même sens. Motif hebdomadaire observé ensuite : BREAKOUT."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "outcome": {
+        "endDate": "2023-09-01",
+        "ret": 0.04176053629320298,
+        "abnormal": 0.0007866741279185783,
+        "threshold": 0.06395109604332837,
+        "mfe": 0.02461673718336177,
+        "mae": -0.04176053629320298,
+        "baselineHitRate": 0.2523364485981308,
+        "regimeAtEnd": "severe",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_75c7072f0d4cf4",
+      "methodId": "pead",
+      "ticker": "AAPL",
+      "asOf": "2023-08-04",
+      "start": "after",
+      "direction": "down",
+      "horizon": 60,
+      "strength": 34,
+      "label": "BREAKOUT",
+      "rationale": {
+        "en": "Earnings gap -3.4%: drift expected in the same direction. Weekly pattern seen afterwards: BREAKOUT.",
+        "fr": "Gap de résultats -3,4 % : dérive attendue dans le même sens. Motif hebdomadaire observé ensuite : BREAKOUT."
+      },
+      "eventId": "ev_aapl_20230803_earn",
+      "regime": "high",
+      "outcome": {
+        "endDate": "2023-10-30",
+        "ret": -0.06989395021704492,
+        "abnormal": -0.18734629355691115,
+        "threshold": 0.11076654754676173,
+        "mfe": 0.08396065717896584,
+        "mae": -0.04236496510797294,
+        "baselineHitRate": 0.15206185567010308,
+        "regimeAtEnd": "severe",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_80a3f966a1a3c9",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-09-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-08: 37 buy, 7 hold, 2 sell; balance +53 (+2 vs previous month).",
+        "fr": "2023-08 : 37 achat, 7 conserver, 2 vente ; solde +53 (+2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_dee8b168139af3",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-09-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-08: 37 buy, 7 hold, 2 sell; balance +53 (+2 vs previous month).",
+        "fr": "2023-08 : 37 achat, 7 conserver, 2 vente ; solde +53 (+2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_1615834ad82bd9",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-09-06",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_aapl_20230906_china",
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-09-13",
+        "ret": -0.03652069323711116,
+        "abnormal": -0.044101513136104026,
+        "threshold": 0.03061245193910997,
+        "mfe": -0.01940845224427301,
+        "mae": -0.03652069323711116,
+        "baselineHitRate": 0.6602150537634408,
+        "regimeAtEnd": "caution",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_17d7bf2fa64650",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-09-06",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_aapl_20230906_china",
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-10-04",
+        "ret": -0.06221639057459949,
+        "abnormal": -0.09349862134571675,
+        "threshold": 0.06122490387821994,
+        "mfe": -0.01940845224427301,
+        "mae": -0.06221639057459949,
+        "baselineHitRate": 0.7177777777777777,
+        "regimeAtEnd": "severe",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_fe54c520843d62",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-09-06",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 53,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 53/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 53/100 → REJECT."
+      },
+      "eventId": "ev_aapl_20230906_china",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_2a978411662254",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-09-06",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 53,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 53/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 53/100 → REJECT."
+      },
+      "eventId": "ev_aapl_20230906_china",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_6fe7d92864bcd9",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-09-06",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort down · legal_regulatory: 0 of 0 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · legal_regulatory : 0 mouvements antérieurs sur 0 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_aapl_20230906_china",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_86097dfe02aed9",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-09-06",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort down · legal_regulatory: 0 of 0 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · legal_regulatory : 0 mouvements antérieurs sur 0 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_aapl_20230906_china",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_d39772089cd061",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-09-07",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort down · no_clear_news: 0 of 0 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · no_clear_news : 0 mouvements antérieurs sur 0 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_79bec346c5f7d6",
+      "methodId": "move_cohort",
+      "ticker": "AAPL",
+      "asOf": "2023-09-07",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort down · no_clear_news: 0 of 0 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · no_clear_news : 0 mouvements antérieurs sur 0 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_29e928c67d098f",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-09-12",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 54,
+      "label": "REJECT",
+      "rationale": {
+        "en": "product launch catalyst, score 54/100 → REJECT.",
+        "fr": "Catalyseur lancement de produit, score 54/100 → REJECT."
+      },
+      "eventId": "ev_aapl_20230912_iphone15",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_d8ffca60260b89",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-09-12",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 54,
+      "label": "REJECT",
+      "rationale": {
+        "en": "product launch catalyst, score 54/100 → REJECT.",
+        "fr": "Catalyseur lancement de produit, score 54/100 → REJECT."
+      },
+      "eventId": "ev_aapl_20230912_iphone15",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_1c592385c8632e",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-10-02",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-1 pts",
+      "rationale": {
+        "en": "2023-09: 30 buy, 6 hold, 1 sell; balance +53 (-1 vs previous month).",
+        "fr": "2023-09 : 30 achat, 6 conserver, 1 vente ; solde +53 (-1 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_7c9ec557fdfab1",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-10-02",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-1 pts",
+      "rationale": {
+        "en": "2023-09: 30 buy, 6 hold, 1 sell; balance +53 (-1 vs previous month).",
+        "fr": "2023-09 : 30 achat, 6 conserver, 1 vente ; solde +53 (-1 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_e49a299a6783e3",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-11-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-10: 34 buy, 8 hold, 2 sell; balance +51 (-2 vs previous month).",
+        "fr": "2023-10 : 34 achat, 8 conserver, 2 vente ; solde +51 (-2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_0c522db2fc0a61",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-11-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-10: 34 buy, 8 hold, 2 sell; balance +51 (-2 vs previous month).",
+        "fr": "2023-10 : 34 achat, 8 conserver, 2 vente ; solde +51 (-2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_00ae9674d96c86",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-11-03",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-11-10",
+        "ret": 0.01086894990093401,
+        "abnormal": -0.0013078404348161455,
+        "threshold": 0.02561207947926615,
+        "mfe": 0.01086894990093401,
+        "mae": -0.0006227002547410931,
+        "baselineHitRate": 0.6173570019723866,
+        "regimeAtEnd": "caution",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_2445c9b0408127",
+      "methodId": "articles",
+      "ticker": "AAPL",
+      "asOf": "2023-11-03",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-12-04",
+        "ret": 0.10133031418058303,
+        "abnormal": 0.05385977295163563,
+        "threshold": 0.0512241589585323,
+        "mfe": 0.10133031418058303,
+        "mae": -0.0006227002547410931,
+        "baselineHitRate": 0.6666666666666666,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_780cdeb44b7cf4",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-11-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 60,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 60/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 60/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_aapl_20231102_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_312418bebe617e",
+      "methodId": "catalyst_quality",
+      "ticker": "AAPL",
+      "asOf": "2023-11-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 60,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 60/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 60/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_aapl_20231102_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_2790444e62bdd6",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-11-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 37,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 37 (D): gap +0.0%, 20-day trend +3.5%, volume ×0.95, +2.2% vs MA200.",
+        "fr": "Score 37 (D) : gap +0,0 %, tendance 20 j +3,5 %, volume ×0,95, +2,2 % vs MA200."
+      },
+      "eventId": "ev_aapl_20231102_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_6a4f71452f4ee0",
+      "methodId": "earnings_score",
+      "ticker": "AAPL",
+      "asOf": "2023-11-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 37,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 37 (D): gap +0.0%, 20-day trend +3.5%, volume ×0.95, +2.2% vs MA200.",
+        "fr": "Score 37 (D) : gap +0,0 %, tendance 20 j +3,5 %, volume ×0,95, +2,2 % vs MA200."
+      },
+      "eventId": "ev_aapl_20231102_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_7f56c5d236c070",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-12-01",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 79,
+      "label": "+6 pts",
+      "rationale": {
+        "en": "2023-11: 38 buy, 7 hold, 1 sell; balance +58 (+6 vs previous month).",
+        "fr": "2023-11 : 38 achat, 7 conserver, 1 vente ; solde +58 (+6 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-12-08",
+        "ret": 0.01846774610728885,
+        "abnormal": 0.007502536434796054,
+        "threshold": 0.021834592600994455,
+        "mfe": 0.01846774610728885,
+        "mae": 0.006414567275360827,
+        "baselineHitRate": 0.6311787072243346,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_133f4e1ae7d59a",
+      "methodId": "analyst_consensus",
+      "ticker": "AAPL",
+      "asOf": "2023-12-01",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 79,
+      "label": "+6 pts",
+      "rationale": {
+        "en": "2023-11: 38 buy, 7 hold, 1 sell; balance +58 (+6 vs previous month).",
+        "fr": "2023-11 : 38 achat, 7 conserver, 1 vente ; solde +58 (+6 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "pending"
+    }
+  ],
+  "newsFailures": [
+    {
+      "ticker": "AAPL",
+      "period": "2023-Q1",
+      "newsDirection": "down",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": -0.572685129280796,
+      "respondedRatio": 0,
+      "clusters": [
+        {
+          "date": "2023-02-03",
+          "eventIds": [
+            "ev_aapl_20230202_earn"
+          ],
+          "z3": -0.572685129280796
+        }
+      ]
+    },
+    {
+      "ticker": "AAPL",
+      "period": "2023-Q2",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 2,
+      "driftStat": 0.627775715883205,
+      "respondedRatio": 0.5,
+      "clusters": [
+        {
+          "date": "2023-05-05",
+          "eventIds": [
+            "ev_aapl_20230504_earn"
+          ],
+          "z3": 1.3476598261678427
+        },
+        {
+          "date": "2023-06-05",
+          "eventIds": [
+            "ev_aapl_20230605_visionpro"
+          ],
+          "z3": -0.45985089463733547
+        }
+      ]
+    },
+    {
+      "ticker": "AAPL",
+      "period": "2023-Q3",
+      "newsDirection": "down",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "SOLD_OFF",
+      "n": 1,
+      "driftStat": 2.8978223884706225,
+      "respondedRatio": 1,
+      "clusters": [
+        {
+          "date": "2023-09-06",
+          "eventIds": [
+            "ev_aapl_20230906_china"
+          ],
+          "z3": 2.8978223884706225
+        }
+      ]
+    },
+    {
+      "ticker": "AAPL",
+      "period": "2023-Q3",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": -2.5257369077857055,
+      "respondedRatio": 0,
+      "clusters": [
+        {
+          "date": "2023-08-04",
+          "eventIds": [
+            "ev_aapl_20230803_earn"
+          ],
+          "z3": -2.5257369077857055
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

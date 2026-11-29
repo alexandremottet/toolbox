@@ -1,0 +1,290 @@
+{
+  "ticker": "AAPL",
+  "year": 2023,
+  "events": [
+    {
+      "id": "ev_9dbfe0f5c705",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-01-03",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -3.7%",
+        "fr": "AAPL varie de -3,7 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2023-01-03",
+        "ret": {
+          "d1": -0.03739709917679335,
+          "d5": 0.0017248137985104162,
+          "d20": 0.11054488435907484
+        },
+        "abnormal": {
+          "d1": -0.031931069245799165,
+          "d5": -0.01530928880618921,
+          "d20": 0.02800405808733015
+        },
+        "car": -0.01990575626274226,
+        "zScore": -3.019033545081654,
+        "volumeRatio": 1.3975546936879528,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_5edcfaed6ea9",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-02-03",
+      "timestamp": "2023-02-02T21:30:33.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple rises after releasing fiscal first-quarter results",
+        "fr": "Apple progresse après la publication de ses résultats du premier trimestre fiscal"
+      },
+      "summary": {
+        "en": "After the close on February 2, 2023, Apple filed an 8-K (item 2.02) announcing a press release on its results for the fiscal first quarter ended December 31, 2022. The stock gained 2.44% the next session, an abnormal return of +3.83%.",
+        "fr": "Après la clôture du 2 février 2023, Apple a publié un dépôt SEC 8-K (rubrique 2.02) annonçant ses résultats du premier trimestre de l’exercice, clos le 31 décembre 2022. Lors de la séance suivante, le titre a pris 2,44 %, soit un rendement anormal de +3,83 %."
+      },
+      "reasoning": {
+        "en": "The filing came after the close, just before the session, and is an official earnings release, so it is the most likely catalyst. The abnormal return of +3.83%, with a z-score of 3.6 and volume at 2.1x normal, points to a stock-specific reaction to the results. The input does not include the press release figures, consensus estimates or guidance, so the size of any beat or miss cannot be checked, and confidence is limited.",
+        "fr": "Le dépôt a été publié après la clôture, juste avant la séance, et constitue l’annonce officielle des résultats : c’est le catalyseur le plus probable. Le rendement anormal de +3,83 %, avec un score z de 3,6 et un volume 2,1 fois supérieur à la normale, traduit une réaction propre au titre. Les chiffres du communiqué, le consensus et les prévisions de la société ne figurent pas dans les articles fournis. L’ampleur d’une éventuelle surprise sur résultats ne peut donc pas être vérifiée, ce qui limite la confiance."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000005/aapl-20230202.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-02-02T21:30:33.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.55,
+      "reaction": {
+        "sessionDate": "2023-02-03",
+        "ret": {
+          "d1": 0.02444954748075112,
+          "d5": 0.000337700932054652,
+          "d20": 0.002971768202080227
+        },
+        "abnormal": {
+          "d1": 0.038293082884861676,
+          "d5": 0.03150173446831662,
+          "d20": 0.044501615215618226
+        },
+        "car": 0.03097234731512677,
+        "zScore": 3.58831300305348,
+        "volumeRatio": 2.1462002064845396,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "18027b215094fb3aeef2e2dcaa7cf4234ebf9819",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:05.850Z"
+      }
+    },
+    {
+      "id": "ev_f6b673dc4bd9",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-05-05",
+      "timestamp": "2023-05-04T20:30:43.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple jumps after releasing fiscal second-quarter results",
+        "fr": "Apple bondit après la publication de ses résultats du deuxième trimestre fiscal"
+      },
+      "summary": {
+        "en": "After the close on May 4, 2023, Apple filed an 8-K (item 2.02) announcing its press release on results for the fiscal second quarter ended April 1, 2023. The shares rose 4.69% in the next trading session.",
+        "fr": "Après la clôture du 4 mai 2023, Apple a déposé un 8-K (item 2.02) annonçant la publication de ses résultats du deuxième trimestre fiscal, clos le 1er avril 2023. Le titre a gagné 4,69 % lors de la séance de bourse suivante."
+      },
+      "reasoning": {
+        "en": "The 8-K came out after the close, right before the session, and its timing matches the abnormal return of +2.24% (z-score 2.1) and volume at 2.1 times normal, which points to the earnings release as the catalyst. The filing does not include the press-release figures, so the input does not show whether EPS, revenue or guidance beat or missed consensus. The positive direction suggests the market liked the results, but the size of the earnings surprise cannot be checked here.",
+        "fr": "Le 8-K a été publié après la clôture, juste avant la séance. Ce calendrier concorde avec un rendement anormal de +2,24 % (score z de 2,1) et un volume 2,1 fois supérieur à la normale, ce qui désigne la publication des résultats comme catalyseur. Le dépôt ne reprend pas les chiffres du communiqué : on ne peut donc pas dire si le BPA, le chiffre d’affaires ou les prévisions de la société sont ressortis au-dessus ou en dessous du consensus. La hausse laisse penser que le marché a bien accueilli les résultats, mais l’ampleur de la surprise sur résultats ne peut pas être vérifiée ici."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000063/aapl-20230504.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-05-04T20:30:43.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.6,
+      "reaction": {
+        "sessionDate": "2023-05-05",
+        "ret": {
+          "d1": 0.04692963621863688,
+          "d5": 0.0479725170234957,
+          "d20": 0.09293908349181046
+        },
+        "abnormal": {
+          "d1": 0.02243543432850059,
+          "d5": 0.023650229127542183,
+          "d20": 0.01111381245662082
+        },
+        "car": 0.01962251640481002,
+        "zScore": 2.123363652368364,
+        "volumeRatio": 2.136030996296256,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "b7e7b0f2a17b345c36f9e1ac740ca9aadc4dbbff",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:05.367Z"
+      }
+    },
+    {
+      "id": "ev_c99b16440eee",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-08-04",
+      "timestamp": "2023-08-03T20:30:21.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple falls after fiscal third-quarter results release",
+        "fr": "Apple recule après la publication de ses résultats du troisième trimestre fiscal"
+      },
+      "summary": {
+        "en": "After the close on August 3, 2023, Apple filed an 8-K (item 2.02) announcing the release of its results for the fiscal third quarter ended July 1, 2023. The press release itself (Exhibit 99.1) is not included in the input.",
+        "fr": "Après la clôture du 3 août 2023, Apple a publié un dépôt SEC 8-K (item 2.02) annonçant ses résultats du troisième trimestre fiscal clos le 1er juillet 2023. Le communiqué lui-même (pièce 99.1) ne figure pas parmi les documents fournis."
+      },
+      "reasoning": {
+        "en": "The results were released after the close, and the next session shows a -4.24% abnormal return, a z-score of -4.3 and volume at 2.3x normal, so the earnings release is the likely catalyst. The filing text has no revenue, EPS, guidance or consensus figures, so it does not show whether Apple beat or missed expectations. The direction of the surprise therefore cannot be confirmed from the sources.",
+        "fr": "Les résultats ont été publiés après la clôture, et la séance suivante affiche un rendement anormal de -4,24 %, un score z de -4,3 et un volume 2,3 fois supérieur à la normale : la publication des résultats est donc le catalyseur probable. Le dépôt ne contient toutefois aucun chiffre sur le chiffre d’affaires, le BPA, les prévisions de la société ou le consensus. Il ne dit donc pas si Apple est ressorti au-dessus ou en dessous des attentes, et le sens de la surprise sur résultats ne peut pas être confirmé à partir des sources."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000075/aapl-20230803.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-08-03T20:30:21.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.5,
+      "reaction": {
+        "sessionDate": "2023-08-04",
+        "ret": {
+          "d1": -0.048028902348315805,
+          "d5": -0.06901498246732551,
+          "d20": -0.015938795027095942
+        },
+        "abnormal": {
+          "d1": -0.0424252464128585,
+          "d5": -0.06292818459237393,
+          "d20": -0.02305278019120225
+        },
+        "car": -0.06212595762607685,
+        "zScore": -4.270023915542769,
+        "volumeRatio": 2.271996676383502,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "b32bac4f1c7795e8ec78e452ae439a321d793c04",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:17.721Z"
+      }
+    },
+    {
+      "id": "ev_fa1bbad90097",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-11-03",
+      "timestamp": "2023-11-02T20:30:32.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple slips after fiscal fourth-quarter results released after the close",
+        "fr": "Apple recule après la publication de ses résultats du quatrième trimestre fiscal"
+      },
+      "summary": {
+        "en": "Apple filed an 8-K (item 2.02) after the close on November 2, 2023, announcing a press release with its results for the fiscal fourth quarter ended September 30, 2023.",
+        "fr": "Apple a déposé un 8-K (rubrique 2.02) après la clôture du 2 novembre 2023, annonçant la publication de ses résultats du quatrième trimestre fiscal clos le 30 septembre 2023."
+      },
+      "reasoning": {
+        "en": "The earnings release came after the close, so the November 3 session was the first one to react to it, and the earnings release is the most likely catalyst. The filing contains only the cover page and gives no revenue, EPS, guidance or consensus figures, so it cannot show whether the results beat or missed expectations. The abnormal return of -1.75% (z-score -1.7, volume 1.4x) is moderate and below usual significance levels, which limits how sure we can be about the cause.",
+        "fr": "Les résultats ont été publiés après la clôture : la séance du 3 novembre est donc la première à y réagir, et cette publication est le catalyseur le plus probable. Le dépôt ne contient que la page de garde, sans chiffre d’affaires, BPA, prévisions de la société ni consensus, ce qui ne permet pas de dire si les résultats sont au-dessus ou en dessous des attentes. Le rendement anormal de -1,75 % (score z de -1,7, volume 1,4 fois la normale) reste modéré et sous les seuils de significativité habituels, ce qui limite la certitude sur la cause."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000104/aapl-20231102.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-11-02T20:30:32.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.45,
+      "reaction": {
+        "sessionDate": "2023-11-03",
+        "ret": {
+          "d1": -0.005197920831667369,
+          "d5": 0.027246244359399263,
+          "d20": 0.0783686525389844
+        },
+        "abnormal": {
+          "d1": -0.01747740170320743,
+          "d5": 0.017486818304947048,
+          "d20": -0.009926067594092348
+        },
+        "car": 0.01971334834353409,
+        "zScore": -1.7470083071031544,
+        "volumeRatio": 1.4464329528014586,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "8b2d3d9db05a6b700b86cdcd530335f7fd3d9aeb",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:17.480Z"
+      }
+    }
+  ],
+  "predictions": []
+}

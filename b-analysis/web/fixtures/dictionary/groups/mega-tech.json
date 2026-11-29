@@ -1,0 +1,30 @@
+{
+  "id": "mega-tech",
+  "name": {
+    "en": "US mega-cap tech",
+    "fr": "Géants de la tech US"
+  },
+  "members": [
+    "AAPL",
+    "NVDA"
+  ],
+  "sharedTrends": [
+    {
+      "trendIds": [
+        "tr_aapl_1",
+        "tr_nvda_1"
+      ],
+      "start": "2023-01-03",
+      "end": "2023-07-31",
+      "direction": "up",
+      "commonReason": {
+        "en": "Falling inflation and the AI narrative pulled money back into the largest tech names.",
+        "fr": "Le reflux de l’inflation et le récit de l’IA ont ramené les capitaux vers les plus grandes valeurs tech."
+      },
+      "eventIds": [
+        "ev_aapl_20230504_earn",
+        "ev_nvda_20230524_guid"
+      ]
+    }
+  ]
+}

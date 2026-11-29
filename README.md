@@ -1,36 +1,99 @@
-# Comptes
+# Toolbox
 
-Local-first bank extract analysis. pnpm monorepo:
+Personal local-first apps in one pnpm monorepo. Every app is a plain web app (React 19, Vite, Tailwind v4) that also runs as a desktop app through one shared Tauri 2 shell.
 
-- `packages/rules` (`@comptes/rules`) — tiny declarative rule engine (`Rule`, `firstMatch`, `pipeline`, `regexTable`).
-- `packages/ofx` (`@comptes/ofx`) — OFX parser (SGML 1.x / XML 2.x, bank + credit card, charset detection).
-- `packages/merchant-lookup` (`@comptes/merchant-lookup`) — app-agnostic online identification: name/activity/website/logo lookup strategies (SIRENE, Wikidata, Commons logo), logo-search strategies for the picker, text similarity.
-- `packages/core` — the accounts domain: categories, offline brand seed, classifier (NAF to category, recurring checks), app-data merge/export, analytics.
-- `apps/web` — React 19 + Tailwind v4 frosted-glass UI (light/dark/system), Recharts.
+## Layout
+
+The repository is organized by product, then by package:
+
+```
+comptes/
+  web/              @toolbox/comptes        bank extract analysis (OFX), see comptes/web/README.md
+  core/             @toolbox/comptes-core   accounts domain + analyze CLI
+patrons/
+  web/              @toolbox/patrons        2D templates printed at 1:1 scale
+b-analysis/         stock events dictionary + viewer, see b-analysis/README.md
+  web/              @toolbox/b-analysis     the viewer (keeps its own React 18 / Tailwind 3 UI)
+  cli/              @toolbox/b-analysis-cli `bana` CLI (tsx)
+  core/ fmp/ …      @toolbox/b-analysis-*   its libraries
+desktop/
+  shell/            @toolbox/desktop        launcher page + Tauri shell (src-tauri)
+shared/             generic packages, usable by any product
+  theme/            @toolbox/theme          design tokens, light/dark, palettes, React picker, Vite boot plugin
+  platform/         @toolbox/platform       web vs desktop differences (print, downloads)
+  boundaries/       @toolbox/boundaries     layer rule checker used by architecture tests
+  ofx/              @toolbox/ofx            OFX parser
+  rules/            @toolbox/rules          declarative rule engine
+  merchant-lookup/  @toolbox/merchant-lookup  online merchant identification and logos
+```
+
+A package belongs to a product until a second product needs it; then it moves to `shared/`.
+
+### Inside an app: by feature
+
+```
+src/
+  app/        composition root: App, main, shell components (may import everything)
+  features/   one folder per feature; never imports another feature
+  entities/   domain building blocks shared by features (e.g. category, merchant)
+  shared/     ui kit, i18n, store, helpers; imports nothing above it
+```
+
+Each app has `test/architecture.test.ts` calling `checkBoundaries()` from `@toolbox/boundaries` with its layer rules, so a forbidden import fails the tests. Patrons uses `app/`, `sheet/` (model and SVG renderer) and `templates/<id>/`.
+
+## Commands
 
 ```sh
 pnpm install
-pnpm dev                       # http://localhost:5180
-pnpm test                      # core unit tests
-pnpm analyze ~/Downloads/*.ofx # terminal summary, no UI
+pnpm dev                  # launcher http://localhost:5170 + every app on its own port
+pnpm dev:comptes          # one app only (5180)
+pnpm dev:patrons          # (5181)
+pnpm dev:b-analysis       # (5182)
+pnpm bana status          # B-Analysis CLI
+pnpm test && pnpm typecheck
+
+pnpm desktop              # Tauri dev: one window, launcher + Apps menu (⇧⌘H = home)
+pnpm desktop:build        # one installer containing every app
+pnpm desktop:app dev patrons      # one app as its own desktop app
+pnpm desktop:app build comptes    # its own installer (dev.toolbox.comptes)
 ```
 
-## Concepts
+Desktop builds need Rust (`rustup`). Add `--no-bundle` to a build to get only the binary.
 
-- **Operation extract**: `.ofx` export from a bank. Add as many as you want, from any bank/account. Operations are deduplicated per account by FITID; each operation remembers which extracts contain it.
-- **App data**: the app's save (`comptes-YYYY-MM-DD.comptes.json`; older `comptes-export-*.json` files still import): accounts, extracts, raw operations, hidden operations, manual overrides, settings, plus an `analysis` snapshot (ignored on import). Import can replace or merge.
+## Theme
 
-UI (FR/EN) state — tab, period, filters — lives in the URL query string and in app data (`ui`).
+Every app stylesheet starts with:
 
-### Extending
+```css
+@import 'tailwindcss';
+@import '@toolbox/theme/theme.css';
+```
 
-- **Merchant lookup** (`packages/merchant-lookup/src/lookup.ts`), run by the app itself in the background: `LookupProvider` strategies (`recherche-entreprises` SIRENE, `wikidata` website + logo, `commons-logo`); if a name is found without website/logo, missing providers retry with that name. Only cleaned card-merchant labels are sent, never transfer names or amounts. Results are cached in app data (`lookups`). Add a provider to `LOOKUP_PROVIDERS`.
-- **Logo search** (`packages/merchant-lookup/src/logos.ts`): `LogoSearchProvider` strategies (favicons, Wikimedia Commons, Brandfetch and Google Custom Search when keys are set in Settings — keys stay in localStorage, never exported). Picked logos are stored in app data, embedded as base64 PNG when the source allows CORS, otherwise as a URL. Paste, drop or upload an image too.
-- **Custom categories** (`customCategories`, ids `custom:<slug>`) and **sub-labels** (`subLabelRules`: regex per category, e.g. taxe foncière / impôt sur le revenu) are part of app data.
-- **Recurring checks**: checks with the same amount (2+ times) become one merchant `CHK:<cents>`, so they can be named and categorised once (Brands tab).
-- Rule tables (`Rule[]` + `firstMatch`) replace if-chains: kind detection, counterpart extraction, merchant identification, NAF mapping, import checks.
+and its `vite.config.ts` adds `toolboxTheme()` from `@toolbox/theme/vite`, which inlines a boot script that applies the saved mode and palette before first paint.
 
-Classification is recomputed from raw data on every load, so brand/rule improvements apply to old saves.
-Data stays in the browser (IndexedDB). Logos are favicons fetched by brand domain (Google or DuckDuckGo, or off).
+- **Tokens** live in `shared/theme/src/themes.css`: neutrals per mode (`:root`, `:root.dark`), accents per palette (`:root[data-theme='…']`). Tailwind colors map to them: `bg-bg`, `text-fg`, `text-muted`, `bg-surface`, `border-line`, `bg-accent`, `from-accent to-accent-2`, `text-accent-fg`…
+- **Utilities**: `glass`, `glass-subtle`, `btn`, `btn-primary`, `field`.
+- **New palette**: add a light and a dark block to `themes.css` and an entry to `THEMES` in `themes.ts` (a test checks both exist).
+- **Runtime**: `useTheme()` and `<ThemeSwitcher />` from `@toolbox/theme/react`, or `setPrefs({ mode, theme })` from `@toolbox/theme`. Prefs are stored under `toolbox-theme`; in the bundled desktop app all apps share one origin, so a change in one window applies to all of them.
 
-Extend brands in `packages/core/src/brands.ts`, keyword rules in `packages/core/src/classify.ts`.
+## Desktop shell
+
+Apps are discovered, not registered: every `<product>/web/package.json` with a `toolbox` field is an app, its id being the product folder name.
+
+```json
+"toolbox": { "name": "Patrons", "description": "…", "port": 5181 }
+```
+
+The same rule runs in the launcher (`import.meta.glob`), the Node scripts (`scripts/lib.mjs`: `dev-all.mjs` starts every dev server, `assemble.mjs` builds the launcher at `dist/` and each app with base `/<id>/` at `dist/<id>/`) and the Rust build script (`src-tauri/build.rs`, which feeds the native Apps menu). A test checks that the JS and Node discoveries agree.
+
+Per-app desktop builds reuse the same Rust shell: `scripts/app.mjs` passes a `--config` override (product name, identifier, dev URL, frontend dist, window title). The Apps menu only appears in the all-in-one shell.
+
+The shell exposes `print_page`, plus the B-Analysis dictionary commands (`src-tauri/src/dictionary.rs`). `print_page` exists because `window.print()` does nothing in the macOS webview; apps call `printPage()` from `@toolbox/platform`, which falls back to `window.print()` on the web.
+
+## Adding an app
+
+1. Create `<id>/web` with `package.json` named `@toolbox/<id>` and a `toolbox` field (name, description, unique port), a Vite config using `toolboxTheme()`, `server: { port: pkg.toolbox.port, strictPort: true }` and `base: process.env.TOOLBOX_BASE ?? '/'`, and `public/favicon.svg`.
+2. Import `@toolbox/theme/theme.css` in its stylesheet; use `import.meta.env.BASE_URL` for public assets referenced from code.
+3. Show a back link to `launcherUrl()` from `@toolbox/platform` when it is defined: the launcher passes its own URL when it opens an app (kept per tab in `sessionStorage`), and it stays undefined when the app runs on its own.
+4. Organize `src/` by feature and add `test/architecture.test.ts`.
+5. Add a `dev:<id>` script to the root `package.json` if useful. Nothing to change in `desktop/`.

@@ -1,0 +1,1507 @@
+{
+  "ticker": "NVDA",
+  "benchmark": "SPY",
+  "currency": "USD",
+  "points": [
+    {
+      "date": "2023-01-03",
+      "close": 143.15,
+      "volume": 55200000,
+      "benchmark": 380.82
+    },
+    {
+      "date": "2023-01-04",
+      "close": 143.71,
+      "volume": 38400000,
+      "benchmark": 380.88
+    },
+    {
+      "date": "2023-01-05",
+      "close": 145.01,
+      "volume": 48000000,
+      "benchmark": 381.3
+    },
+    {
+      "date": "2023-01-06",
+      "close": 146.61,
+      "volume": 57600000,
+      "benchmark": 382.49
+    },
+    {
+      "date": "2023-01-09",
+      "close": 149.8,
+      "volume": 40800000,
+      "benchmark": 383.31
+    },
+    {
+      "date": "2023-01-10",
+      "close": 152.35,
+      "volume": 50400000,
+      "benchmark": 385.75
+    },
+    {
+      "date": "2023-01-11",
+      "close": 155.99,
+      "volume": 60000000,
+      "benchmark": 388.51
+    },
+    {
+      "date": "2023-01-12",
+      "close": 161.09,
+      "volume": 43200000,
+      "benchmark": 389.48
+    },
+    {
+      "date": "2023-01-13",
+      "close": 164.91,
+      "volume": 52800000,
+      "benchmark": 391.23
+    },
+    {
+      "date": "2023-01-17",
+      "close": 171.36,
+      "volume": 62400000,
+      "benchmark": 394.77
+    },
+    {
+      "date": "2023-01-18",
+      "close": 177.65,
+      "volume": 45600000,
+      "benchmark": 397.33
+    },
+    {
+      "date": "2023-01-19",
+      "close": 181.07,
+      "volume": 55200000,
+      "benchmark": 400.2
+    },
+    {
+      "date": "2023-01-20",
+      "close": 185.38,
+      "volume": 38400000,
+      "benchmark": 402.8
+    },
+    {
+      "date": "2023-01-23",
+      "close": 191.32,
+      "volume": 48000000,
+      "benchmark": 406
+    },
+    {
+      "date": "2023-01-24",
+      "close": 195.66,
+      "volume": 57600000,
+      "benchmark": 407.58
+    },
+    {
+      "date": "2023-01-25",
+      "close": 199.77,
+      "volume": 40800000,
+      "benchmark": 409.87
+    },
+    {
+      "date": "2023-01-26",
+      "close": 203.1,
+      "volume": 50400000,
+      "benchmark": 412.04
+    },
+    {
+      "date": "2023-01-27",
+      "close": 206.17,
+      "volume": 60000000,
+      "benchmark": 414.02
+    },
+    {
+      "date": "2023-01-30",
+      "close": 207.72,
+      "volume": 43200000,
+      "benchmark": 414.73
+    },
+    {
+      "date": "2023-01-31",
+      "close": 208.99,
+      "volume": 52800000,
+      "benchmark": 415.98
+    },
+    {
+      "date": "2023-02-01",
+      "close": 209.43,
+      "volume": 62400000,
+      "benchmark": 416.64
+    },
+    {
+      "date": "2023-02-02",
+      "close": 209.54,
+      "volume": 45600000,
+      "benchmark": 416.78
+    },
+    {
+      "date": "2023-02-03",
+      "close": 209.99,
+      "volume": 55200000,
+      "benchmark": 412.35
+    },
+    {
+      "date": "2023-02-06",
+      "close": 210.09,
+      "volume": 38400000,
+      "benchmark": 412.32
+    },
+    {
+      "date": "2023-02-07",
+      "close": 211.02,
+      "volume": 48000000,
+      "benchmark": 411.87
+    },
+    {
+      "date": "2023-02-08",
+      "close": 212.16,
+      "volume": 57600000,
+      "benchmark": 411
+    },
+    {
+      "date": "2023-02-09",
+      "close": 213.37,
+      "volume": 40800000,
+      "benchmark": 410.76
+    },
+    {
+      "date": "2023-02-10",
+      "close": 214.05,
+      "volume": 50400000,
+      "benchmark": 409.35
+    },
+    {
+      "date": "2023-02-13",
+      "close": 214.7,
+      "volume": 60000000,
+      "benchmark": 407.91
+    },
+    {
+      "date": "2023-02-14",
+      "close": 217.39,
+      "volume": 43200000,
+      "benchmark": 407.16
+    },
+    {
+      "date": "2023-02-15",
+      "close": 218.23,
+      "volume": 52800000,
+      "benchmark": 406.28
+    },
+    {
+      "date": "2023-02-16",
+      "close": 219.57,
+      "volume": 62400000,
+      "benchmark": 405.74
+    },
+    {
+      "date": "2023-02-17",
+      "close": 222.41,
+      "volume": 45600000,
+      "benchmark": 402.88
+    },
+    {
+      "date": "2023-02-21",
+      "close": 225.31,
+      "volume": 55200000,
+      "benchmark": 401.96
+    },
+    {
+      "date": "2023-02-22",
+      "close": 228.96,
+      "volume": 38400000,
+      "benchmark": 400.75
+    },
+    {
+      "date": "2023-02-23",
+      "close": 229.4,
+      "volume": 48000000,
+      "benchmark": 398.03
+    },
+    {
+      "date": "2023-02-24",
+      "close": 232.88,
+      "volume": 57600000,
+      "benchmark": 395.17
+    },
+    {
+      "date": "2023-02-27",
+      "close": 236.09,
+      "volume": 40800000,
+      "benchmark": 392.92
+    },
+    {
+      "date": "2023-02-28",
+      "close": 237.12,
+      "volume": 50400000,
+      "benchmark": 392.96
+    },
+    {
+      "date": "2023-03-01",
+      "close": 237.9,
+      "volume": 60000000,
+      "benchmark": 392.02
+    },
+    {
+      "date": "2023-03-02",
+      "close": 239.46,
+      "volume": 43200000,
+      "benchmark": 390.38
+    },
+    {
+      "date": "2023-03-03",
+      "close": 244.66,
+      "volume": 52800000,
+      "benchmark": 389.04
+    },
+    {
+      "date": "2023-03-06",
+      "close": 248.23,
+      "volume": 62400000,
+      "benchmark": 387.59
+    },
+    {
+      "date": "2023-03-07",
+      "close": 250.36,
+      "volume": 45600000,
+      "benchmark": 386.61
+    },
+    {
+      "date": "2023-03-08",
+      "close": 252.71,
+      "volume": 55200000,
+      "benchmark": 385.91
+    },
+    {
+      "date": "2023-03-09",
+      "close": 254.3,
+      "volume": 38400000,
+      "benchmark": 385.47
+    },
+    {
+      "date": "2023-03-10",
+      "close": 256.37,
+      "volume": 48000000,
+      "benchmark": 385.25
+    },
+    {
+      "date": "2023-03-13",
+      "close": 258.48,
+      "volume": 57600000,
+      "benchmark": 385.36
+    },
+    {
+      "date": "2023-03-14",
+      "close": 260.56,
+      "volume": 40800000,
+      "benchmark": 385.3
+    },
+    {
+      "date": "2023-03-15",
+      "close": 262.23,
+      "volume": 50400000,
+      "benchmark": 385.39
+    },
+    {
+      "date": "2023-03-16",
+      "close": 265.01,
+      "volume": 60000000,
+      "benchmark": 385.66
+    },
+    {
+      "date": "2023-03-17",
+      "close": 267.46,
+      "volume": 43200000,
+      "benchmark": 386.09
+    },
+    {
+      "date": "2023-03-20",
+      "close": 269.9,
+      "volume": 52800000,
+      "benchmark": 386.24
+    },
+    {
+      "date": "2023-03-21",
+      "close": 272,
+      "volume": 62400000,
+      "benchmark": 387.06
+    },
+    {
+      "date": "2023-03-22",
+      "close": 272.98,
+      "volume": 45600000,
+      "benchmark": 387.78
+    },
+    {
+      "date": "2023-03-23",
+      "close": 274.89,
+      "volume": 55200000,
+      "benchmark": 387.6
+    },
+    {
+      "date": "2023-03-24",
+      "close": 276.08,
+      "volume": 38400000,
+      "benchmark": 388.23
+    },
+    {
+      "date": "2023-03-27",
+      "close": 276.21,
+      "volume": 48000000,
+      "benchmark": 388.38
+    },
+    {
+      "date": "2023-03-28",
+      "close": 276.94,
+      "volume": 57600000,
+      "benchmark": 388.75
+    },
+    {
+      "date": "2023-03-29",
+      "close": 277.26,
+      "volume": 40800000,
+      "benchmark": 389.65
+    },
+    {
+      "date": "2023-03-30",
+      "close": 277.57,
+      "volume": 50400000,
+      "benchmark": 391.15
+    },
+    {
+      "date": "2023-03-31",
+      "close": 277.77,
+      "volume": 60000000,
+      "benchmark": 392.26
+    },
+    {
+      "date": "2023-04-03",
+      "close": 277.73,
+      "volume": 43200000,
+      "benchmark": 392.02
+    },
+    {
+      "date": "2023-04-04",
+      "close": 278.12,
+      "volume": 52800000,
+      "benchmark": 393.88
+    },
+    {
+      "date": "2023-04-05",
+      "close": 278.63,
+      "volume": 62400000,
+      "benchmark": 394.53
+    },
+    {
+      "date": "2023-04-06",
+      "close": 278.31,
+      "volume": 45600000,
+      "benchmark": 394.54
+    },
+    {
+      "date": "2023-04-10",
+      "close": 279.65,
+      "volume": 55200000,
+      "benchmark": 394.98
+    },
+    {
+      "date": "2023-04-11",
+      "close": 280.1,
+      "volume": 38400000,
+      "benchmark": 396.18
+    },
+    {
+      "date": "2023-04-12",
+      "close": 279.79,
+      "volume": 48000000,
+      "benchmark": 396.42
+    },
+    {
+      "date": "2023-04-13",
+      "close": 279.91,
+      "volume": 57600000,
+      "benchmark": 396.67
+    },
+    {
+      "date": "2023-04-14",
+      "close": 281.13,
+      "volume": 40800000,
+      "benchmark": 397.44
+    },
+    {
+      "date": "2023-04-17",
+      "close": 280.95,
+      "volume": 50400000,
+      "benchmark": 399.42
+    },
+    {
+      "date": "2023-04-18",
+      "close": 280.7,
+      "volume": 60000000,
+      "benchmark": 401.01
+    },
+    {
+      "date": "2023-04-19",
+      "close": 281.37,
+      "volume": 43200000,
+      "benchmark": 400.73
+    },
+    {
+      "date": "2023-04-20",
+      "close": 284.76,
+      "volume": 52800000,
+      "benchmark": 400.9
+    },
+    {
+      "date": "2023-04-21",
+      "close": 287.79,
+      "volume": 62400000,
+      "benchmark": 401.56
+    },
+    {
+      "date": "2023-04-24",
+      "close": 286.53,
+      "volume": 45600000,
+      "benchmark": 402.7
+    },
+    {
+      "date": "2023-04-25",
+      "close": 286.19,
+      "volume": 55200000,
+      "benchmark": 403.83
+    },
+    {
+      "date": "2023-04-26",
+      "close": 287.26,
+      "volume": 38400000,
+      "benchmark": 403.79
+    },
+    {
+      "date": "2023-04-27",
+      "close": 290.17,
+      "volume": 48000000,
+      "benchmark": 404.13
+    },
+    {
+      "date": "2023-04-28",
+      "close": 293.68,
+      "volume": 57600000,
+      "benchmark": 404.75
+    },
+    {
+      "date": "2023-05-01",
+      "close": 292.96,
+      "volume": 40800000,
+      "benchmark": 405.18
+    },
+    {
+      "date": "2023-05-02",
+      "close": 293.85,
+      "volume": 50400000,
+      "benchmark": 405.21
+    },
+    {
+      "date": "2023-05-03",
+      "close": 296.79,
+      "volume": 60000000,
+      "benchmark": 405.25
+    },
+    {
+      "date": "2023-05-04",
+      "close": 299.64,
+      "volume": 43200000,
+      "benchmark": 405.13
+    },
+    {
+      "date": "2023-05-05",
+      "close": 300.34,
+      "volume": 52800000,
+      "benchmark": 412.63
+    },
+    {
+      "date": "2023-05-08",
+      "close": 302.26,
+      "volume": 62400000,
+      "benchmark": 413.12
+    },
+    {
+      "date": "2023-05-09",
+      "close": 303.24,
+      "volume": 45600000,
+      "benchmark": 412.95
+    },
+    {
+      "date": "2023-05-10",
+      "close": 302.03,
+      "volume": 55200000,
+      "benchmark": 412.26
+    },
+    {
+      "date": "2023-05-11",
+      "close": 301.17,
+      "volume": 38400000,
+      "benchmark": 412.13
+    },
+    {
+      "date": "2023-05-12",
+      "close": 302.05,
+      "volume": 48000000,
+      "benchmark": 412.29
+    },
+    {
+      "date": "2023-05-15",
+      "close": 303.2,
+      "volume": 57600000,
+      "benchmark": 412.98
+    },
+    {
+      "date": "2023-05-16",
+      "close": 304.64,
+      "volume": 40800000,
+      "benchmark": 411.34
+    },
+    {
+      "date": "2023-05-17",
+      "close": 303.8,
+      "volume": 50400000,
+      "benchmark": 410.61
+    },
+    {
+      "date": "2023-05-18",
+      "close": 303.89,
+      "volume": 60000000,
+      "benchmark": 411.79
+    },
+    {
+      "date": "2023-05-19",
+      "close": 305.16,
+      "volume": 43200000,
+      "benchmark": 411.2
+    },
+    {
+      "date": "2023-05-22",
+      "close": 305.14,
+      "volume": 52800000,
+      "benchmark": 410.87
+    },
+    {
+      "date": "2023-05-23",
+      "close": 305.22,
+      "volume": 62400000,
+      "benchmark": 410.88
+    },
+    {
+      "date": "2023-05-24",
+      "close": 305.38,
+      "volume": 45600000,
+      "benchmark": 411.09
+    },
+    {
+      "date": "2023-05-25",
+      "close": 379.8,
+      "volume": 163200000,
+      "benchmark": 414.09
+    },
+    {
+      "date": "2023-05-26",
+      "close": 389.46,
+      "volume": 38400000,
+      "benchmark": 415.15
+    },
+    {
+      "date": "2023-05-30",
+      "close": 401.11,
+      "volume": 100800000,
+      "benchmark": 418.13
+    },
+    {
+      "date": "2023-05-31",
+      "close": 400.82,
+      "volume": 57600000,
+      "benchmark": 421.51
+    },
+    {
+      "date": "2023-06-01",
+      "close": 401.86,
+      "volume": 40800000,
+      "benchmark": 424.48
+    },
+    {
+      "date": "2023-06-02",
+      "close": 403.2,
+      "volume": 50400000,
+      "benchmark": 426.84
+    },
+    {
+      "date": "2023-06-05",
+      "close": 404.28,
+      "volume": 60000000,
+      "benchmark": 427.1
+    },
+    {
+      "date": "2023-06-06",
+      "close": 405.18,
+      "volume": 43200000,
+      "benchmark": 427.15
+    },
+    {
+      "date": "2023-06-07",
+      "close": 407.59,
+      "volume": 52800000,
+      "benchmark": 427.27
+    },
+    {
+      "date": "2023-06-08",
+      "close": 406.03,
+      "volume": 62400000,
+      "benchmark": 427.58
+    },
+    {
+      "date": "2023-06-09",
+      "close": 406.96,
+      "volume": 45600000,
+      "benchmark": 427.93
+    },
+    {
+      "date": "2023-06-12",
+      "close": 409.13,
+      "volume": 55200000,
+      "benchmark": 427.92
+    },
+    {
+      "date": "2023-06-13",
+      "close": 410.5,
+      "volume": 38400000,
+      "benchmark": 428.23
+    },
+    {
+      "date": "2023-06-14",
+      "close": 408.77,
+      "volume": 48000000,
+      "benchmark": 429.53
+    },
+    {
+      "date": "2023-06-15",
+      "close": 409.39,
+      "volume": 57600000,
+      "benchmark": 430.06
+    },
+    {
+      "date": "2023-06-16",
+      "close": 414.79,
+      "volume": 40800000,
+      "benchmark": 431.17
+    },
+    {
+      "date": "2023-06-20",
+      "close": 415.45,
+      "volume": 50400000,
+      "benchmark": 431.16
+    },
+    {
+      "date": "2023-06-21",
+      "close": 418.03,
+      "volume": 60000000,
+      "benchmark": 432.4
+    },
+    {
+      "date": "2023-06-22",
+      "close": 416.65,
+      "volume": 43200000,
+      "benchmark": 434.64
+    },
+    {
+      "date": "2023-06-23",
+      "close": 418.89,
+      "volume": 52800000,
+      "benchmark": 434.64
+    },
+    {
+      "date": "2023-06-26",
+      "close": 422.35,
+      "volume": 62400000,
+      "benchmark": 435.15
+    },
+    {
+      "date": "2023-06-27",
+      "close": 421.36,
+      "volume": 45600000,
+      "benchmark": 435.87
+    },
+    {
+      "date": "2023-06-28",
+      "close": 421.6,
+      "volume": 55200000,
+      "benchmark": 438.85
+    },
+    {
+      "date": "2023-06-29",
+      "close": 422.23,
+      "volume": 38400000,
+      "benchmark": 439.09
+    },
+    {
+      "date": "2023-06-30",
+      "close": 423.02,
+      "volume": 48000000,
+      "benchmark": 440.92
+    },
+    {
+      "date": "2023-07-03",
+      "close": 423.38,
+      "volume": 57600000,
+      "benchmark": 443.34
+    },
+    {
+      "date": "2023-07-05",
+      "close": 423.33,
+      "volume": 40800000,
+      "benchmark": 443.74
+    },
+    {
+      "date": "2023-07-06",
+      "close": 425.08,
+      "volume": 50400000,
+      "benchmark": 444.67
+    },
+    {
+      "date": "2023-07-07",
+      "close": 428.8,
+      "volume": 60000000,
+      "benchmark": 445.46
+    },
+    {
+      "date": "2023-07-10",
+      "close": 429.55,
+      "volume": 43200000,
+      "benchmark": 448.05
+    },
+    {
+      "date": "2023-07-11",
+      "close": 431.42,
+      "volume": 52800000,
+      "benchmark": 450.07
+    },
+    {
+      "date": "2023-07-12",
+      "close": 433.04,
+      "volume": 62400000,
+      "benchmark": 451.34
+    },
+    {
+      "date": "2023-07-13",
+      "close": 440.18,
+      "volume": 45600000,
+      "benchmark": 452.09
+    },
+    {
+      "date": "2023-07-14",
+      "close": 446.36,
+      "volume": 55200000,
+      "benchmark": 452.07
+    },
+    {
+      "date": "2023-07-17",
+      "close": 450.55,
+      "volume": 38400000,
+      "benchmark": 453.3
+    },
+    {
+      "date": "2023-07-18",
+      "close": 453,
+      "volume": 48000000,
+      "benchmark": 454.28
+    },
+    {
+      "date": "2023-07-19",
+      "close": 452.7,
+      "volume": 57600000,
+      "benchmark": 455.41
+    },
+    {
+      "date": "2023-07-20",
+      "close": 456.87,
+      "volume": 40800000,
+      "benchmark": 455.72
+    },
+    {
+      "date": "2023-07-21",
+      "close": 460.11,
+      "volume": 50400000,
+      "benchmark": 456.53
+    },
+    {
+      "date": "2023-07-24",
+      "close": 463.74,
+      "volume": 60000000,
+      "benchmark": 456.69
+    },
+    {
+      "date": "2023-07-25",
+      "close": 464.42,
+      "volume": 43200000,
+      "benchmark": 457.23
+    },
+    {
+      "date": "2023-07-26",
+      "close": 466.55,
+      "volume": 52800000,
+      "benchmark": 457.16
+    },
+    {
+      "date": "2023-07-27",
+      "close": 466.65,
+      "volume": 62400000,
+      "benchmark": 457.54
+    },
+    {
+      "date": "2023-07-28",
+      "close": 467.41,
+      "volume": 45600000,
+      "benchmark": 457.78
+    },
+    {
+      "date": "2023-07-31",
+      "close": 467.29,
+      "volume": 55200000,
+      "benchmark": 457.79
+    },
+    {
+      "date": "2023-08-01",
+      "close": 466.93,
+      "volume": 38400000,
+      "benchmark": 456.34
+    },
+    {
+      "date": "2023-08-02",
+      "close": 467.1,
+      "volume": 48000000,
+      "benchmark": 452.96
+    },
+    {
+      "date": "2023-08-03",
+      "close": 468.56,
+      "volume": 57600000,
+      "benchmark": 448.58
+    },
+    {
+      "date": "2023-08-04",
+      "close": 468.27,
+      "volume": 40800000,
+      "benchmark": 446.81
+    },
+    {
+      "date": "2023-08-07",
+      "close": 469.68,
+      "volume": 50400000,
+      "benchmark": 446.82
+    },
+    {
+      "date": "2023-08-08",
+      "close": 469.01,
+      "volume": 60000000,
+      "benchmark": 446.49
+    },
+    {
+      "date": "2023-08-09",
+      "close": 470.45,
+      "volume": 43200000,
+      "benchmark": 445.43
+    },
+    {
+      "date": "2023-08-10",
+      "close": 470.25,
+      "volume": 52800000,
+      "benchmark": 444.72
+    },
+    {
+      "date": "2023-08-11",
+      "close": 467.91,
+      "volume": 62400000,
+      "benchmark": 443.13
+    },
+    {
+      "date": "2023-08-14",
+      "close": 468.88,
+      "volume": 45600000,
+      "benchmark": 441.1
+    },
+    {
+      "date": "2023-08-15",
+      "close": 467.38,
+      "volume": 55200000,
+      "benchmark": 441.5
+    },
+    {
+      "date": "2023-08-16",
+      "close": 465.63,
+      "volume": 38400000,
+      "benchmark": 441.54
+    },
+    {
+      "date": "2023-08-17",
+      "close": 469.92,
+      "volume": 48000000,
+      "benchmark": 439.3
+    },
+    {
+      "date": "2023-08-18",
+      "close": 472.21,
+      "volume": 57600000,
+      "benchmark": 438.58
+    },
+    {
+      "date": "2023-08-21",
+      "close": 470.53,
+      "volume": 40800000,
+      "benchmark": 437.45
+    },
+    {
+      "date": "2023-08-22",
+      "close": 471,
+      "volume": 50400000,
+      "benchmark": 436.81
+    },
+    {
+      "date": "2023-08-23",
+      "close": 471.16,
+      "volume": 60000000,
+      "benchmark": 436.69
+    },
+    {
+      "date": "2023-08-24",
+      "close": 471.63,
+      "volume": 105600000,
+      "benchmark": 436.89
+    },
+    {
+      "date": "2023-08-25",
+      "close": 472.18,
+      "volume": 52800000,
+      "benchmark": 437.29
+    },
+    {
+      "date": "2023-08-28",
+      "close": 475.26,
+      "volume": 62400000,
+      "benchmark": 438.16
+    },
+    {
+      "date": "2023-08-29",
+      "close": 481.61,
+      "volume": 45600000,
+      "benchmark": 440.39
+    },
+    {
+      "date": "2023-08-30",
+      "close": 491.95,
+      "volume": 55200000,
+      "benchmark": 441.1
+    },
+    {
+      "date": "2023-08-31",
+      "close": 493.55,
+      "volume": 38400000,
+      "benchmark": 443.66
+    },
+    {
+      "date": "2023-09-01",
+      "close": 493.27,
+      "volume": 48000000,
+      "benchmark": 445.04
+    },
+    {
+      "date": "2023-09-05",
+      "close": 493.3,
+      "volume": 57600000,
+      "benchmark": 444.98
+    },
+    {
+      "date": "2023-09-06",
+      "close": 490.71,
+      "volume": 40800000,
+      "benchmark": 444.85
+    },
+    {
+      "date": "2023-09-07",
+      "close": 490.7,
+      "volume": 50400000,
+      "benchmark": 444.85
+    },
+    {
+      "date": "2023-09-08",
+      "close": 489.56,
+      "volume": 60000000,
+      "benchmark": 444.7
+    },
+    {
+      "date": "2023-09-11",
+      "close": 484.62,
+      "volume": 43200000,
+      "benchmark": 443.7
+    },
+    {
+      "date": "2023-09-12",
+      "close": 477.79,
+      "volume": 52800000,
+      "benchmark": 442.95
+    },
+    {
+      "date": "2023-09-13",
+      "close": 469.25,
+      "volume": 62400000,
+      "benchmark": 442.74
+    },
+    {
+      "date": "2023-09-14",
+      "close": 466.27,
+      "volume": 45600000,
+      "benchmark": 441.5
+    },
+    {
+      "date": "2023-09-15",
+      "close": 466.33,
+      "volume": 55200000,
+      "benchmark": 440.8
+    },
+    {
+      "date": "2023-09-18",
+      "close": 461.71,
+      "volume": 38400000,
+      "benchmark": 438.38
+    },
+    {
+      "date": "2023-09-19",
+      "close": 459.73,
+      "volume": 48000000,
+      "benchmark": 436.9
+    },
+    {
+      "date": "2023-09-20",
+      "close": 452.56,
+      "volume": 57600000,
+      "benchmark": 434.96
+    },
+    {
+      "date": "2023-09-21",
+      "close": 449.03,
+      "volume": 40800000,
+      "benchmark": 434.1
+    },
+    {
+      "date": "2023-09-22",
+      "close": 444.74,
+      "volume": 50400000,
+      "benchmark": 432.58
+    },
+    {
+      "date": "2023-09-25",
+      "close": 443.24,
+      "volume": 60000000,
+      "benchmark": 430.13
+    },
+    {
+      "date": "2023-09-26",
+      "close": 440.44,
+      "volume": 43200000,
+      "benchmark": 428.96
+    },
+    {
+      "date": "2023-09-27",
+      "close": 436.58,
+      "volume": 52800000,
+      "benchmark": 428.13
+    },
+    {
+      "date": "2023-09-28",
+      "close": 435.36,
+      "volume": 62400000,
+      "benchmark": 427.48
+    },
+    {
+      "date": "2023-09-29",
+      "close": 434.99,
+      "volume": 45600000,
+      "benchmark": 427.48
+    },
+    {
+      "date": "2023-10-02",
+      "close": 435.5,
+      "volume": 55200000,
+      "benchmark": 427.7
+    },
+    {
+      "date": "2023-10-03",
+      "close": 435.71,
+      "volume": 38400000,
+      "benchmark": 428.58
+    },
+    {
+      "date": "2023-10-04",
+      "close": 440.15,
+      "volume": 48000000,
+      "benchmark": 428.66
+    },
+    {
+      "date": "2023-10-05",
+      "close": 445.52,
+      "volume": 57600000,
+      "benchmark": 430.14
+    },
+    {
+      "date": "2023-10-06",
+      "close": 445.81,
+      "volume": 40800000,
+      "benchmark": 430.48
+    },
+    {
+      "date": "2023-10-09",
+      "close": 451.65,
+      "volume": 50400000,
+      "benchmark": 432.33
+    },
+    {
+      "date": "2023-10-10",
+      "close": 452.87,
+      "volume": 60000000,
+      "benchmark": 432.4
+    },
+    {
+      "date": "2023-10-11",
+      "close": 457.78,
+      "volume": 43200000,
+      "benchmark": 434.75
+    },
+    {
+      "date": "2023-10-12",
+      "close": 458.1,
+      "volume": 52800000,
+      "benchmark": 434.45
+    },
+    {
+      "date": "2023-10-13",
+      "close": 461.26,
+      "volume": 62400000,
+      "benchmark": 435.47
+    },
+    {
+      "date": "2023-10-16",
+      "close": 460.95,
+      "volume": 45600000,
+      "benchmark": 435.85
+    },
+    {
+      "date": "2023-10-17",
+      "close": 439.38,
+      "volume": 86400000,
+      "benchmark": 436.04
+    },
+    {
+      "date": "2023-10-18",
+      "close": 436.95,
+      "volume": 38400000,
+      "benchmark": 434.67
+    },
+    {
+      "date": "2023-10-19",
+      "close": 432.61,
+      "volume": 48000000,
+      "benchmark": 431.97
+    },
+    {
+      "date": "2023-10-20",
+      "close": 424.85,
+      "volume": 57600000,
+      "benchmark": 427.45
+    },
+    {
+      "date": "2023-10-23",
+      "close": 414.21,
+      "volume": 40800000,
+      "benchmark": 421.71
+    },
+    {
+      "date": "2023-10-24",
+      "close": 408.86,
+      "volume": 50400000,
+      "benchmark": 416.9
+    },
+    {
+      "date": "2023-10-25",
+      "close": 403.96,
+      "volume": 60000000,
+      "benchmark": 412.75
+    },
+    {
+      "date": "2023-10-26",
+      "close": 403.26,
+      "volume": 43200000,
+      "benchmark": 410.64
+    },
+    {
+      "date": "2023-10-27",
+      "close": 403.28,
+      "volume": 52800000,
+      "benchmark": 410.68
+    },
+    {
+      "date": "2023-10-30",
+      "close": 404.92,
+      "volume": 62400000,
+      "benchmark": 410.56
+    },
+    {
+      "date": "2023-10-31",
+      "close": 407.42,
+      "volume": 45600000,
+      "benchmark": 410.92
+    },
+    {
+      "date": "2023-11-01",
+      "close": 411.5,
+      "volume": 55200000,
+      "benchmark": 411.64
+    },
+    {
+      "date": "2023-11-02",
+      "close": 417.47,
+      "volume": 38400000,
+      "benchmark": 412.9
+    },
+    {
+      "date": "2023-11-03",
+      "close": 425.23,
+      "volume": 48000000,
+      "benchmark": 414.26
+    },
+    {
+      "date": "2023-11-06",
+      "close": 433.21,
+      "volume": 57600000,
+      "benchmark": 417.01
+    },
+    {
+      "date": "2023-11-07",
+      "close": 442.74,
+      "volume": 40800000,
+      "benchmark": 420.64
+    },
+    {
+      "date": "2023-11-08",
+      "close": 451.12,
+      "volume": 50400000,
+      "benchmark": 423.6
+    },
+    {
+      "date": "2023-11-09",
+      "close": 463.86,
+      "volume": 60000000,
+      "benchmark": 426.64
+    },
+    {
+      "date": "2023-11-10",
+      "close": 477.05,
+      "volume": 43200000,
+      "benchmark": 428.6
+    },
+    {
+      "date": "2023-11-13",
+      "close": 485.58,
+      "volume": 52800000,
+      "benchmark": 431.86
+    },
+    {
+      "date": "2023-11-14",
+      "close": 492.52,
+      "volume": 62400000,
+      "benchmark": 435.1
+    },
+    {
+      "date": "2023-11-15",
+      "close": 496.08,
+      "volume": 45600000,
+      "benchmark": 437.69
+    },
+    {
+      "date": "2023-11-16",
+      "close": 500.55,
+      "volume": 55200000,
+      "benchmark": 442.06
+    },
+    {
+      "date": "2023-11-17",
+      "close": 503.23,
+      "volume": 38400000,
+      "benchmark": 444.45
+    },
+    {
+      "date": "2023-11-20",
+      "close": 504.09,
+      "volume": 48000000,
+      "benchmark": 447.11
+    },
+    {
+      "date": "2023-11-21",
+      "close": 499.44,
+      "volume": 57600000,
+      "benchmark": 448.78
+    },
+    {
+      "date": "2023-11-22",
+      "close": 487.16,
+      "volume": 91200000,
+      "benchmark": 451.48
+    },
+    {
+      "date": "2023-11-24",
+      "close": 484.23,
+      "volume": 50400000,
+      "benchmark": 453.63
+    },
+    {
+      "date": "2023-11-27",
+      "close": 483.52,
+      "volume": 60000000,
+      "benchmark": 455.24
+    },
+    {
+      "date": "2023-11-28",
+      "close": 475.91,
+      "volume": 43200000,
+      "benchmark": 455.78
+    },
+    {
+      "date": "2023-11-29",
+      "close": 470.55,
+      "volume": 52800000,
+      "benchmark": 456.26
+    },
+    {
+      "date": "2023-11-30",
+      "close": 467.7,
+      "volume": 62400000,
+      "benchmark": 456.4
+    },
+    {
+      "date": "2023-12-01",
+      "close": 467.6,
+      "volume": 45600000,
+      "benchmark": 456.59
+    },
+    {
+      "date": "2023-12-04",
+      "close": 468.72,
+      "volume": 55200000,
+      "benchmark": 457.19
+    },
+    {
+      "date": "2023-12-05",
+      "close": 470.85,
+      "volume": 38400000,
+      "benchmark": 457.16
+    },
+    {
+      "date": "2023-12-06",
+      "close": 474.02,
+      "volume": 48000000,
+      "benchmark": 458.1
+    },
+    {
+      "date": "2023-12-07",
+      "close": 473.73,
+      "volume": 57600000,
+      "benchmark": 459.26
+    },
+    {
+      "date": "2023-12-08",
+      "close": 474.8,
+      "volume": 40800000,
+      "benchmark": 459.76
+    },
+    {
+      "date": "2023-12-11",
+      "close": 476.42,
+      "volume": 50400000,
+      "benchmark": 461.51
+    },
+    {
+      "date": "2023-12-12",
+      "close": 480.3,
+      "volume": 60000000,
+      "benchmark": 462.53
+    },
+    {
+      "date": "2023-12-13",
+      "close": 477.5,
+      "volume": 43200000,
+      "benchmark": 463.2
+    },
+    {
+      "date": "2023-12-14",
+      "close": 480.89,
+      "volume": 52800000,
+      "benchmark": 464.41
+    },
+    {
+      "date": "2023-12-15",
+      "close": 483.99,
+      "volume": 62400000,
+      "benchmark": 466.19
+    },
+    {
+      "date": "2023-12-18",
+      "close": 483.77,
+      "volume": 45600000,
+      "benchmark": 467.25
+    },
+    {
+      "date": "2023-12-19",
+      "close": 487.54,
+      "volume": 55200000,
+      "benchmark": 470.18
+    },
+    {
+      "date": "2023-12-20",
+      "close": 488.49,
+      "volume": 38400000,
+      "benchmark": 471.83
+    },
+    {
+      "date": "2023-12-21",
+      "close": 488.6,
+      "volume": 48000000,
+      "benchmark": 472.61
+    },
+    {
+      "date": "2023-12-22",
+      "close": 489.98,
+      "volume": 57600000,
+      "benchmark": 473.12
+    },
+    {
+      "date": "2023-12-26",
+      "close": 492.1,
+      "volume": 40800000,
+      "benchmark": 474.61
+    },
+    {
+      "date": "2023-12-27",
+      "close": 493.02,
+      "volume": 50400000,
+      "benchmark": 474.94
+    },
+    {
+      "date": "2023-12-28",
+      "close": 495.07,
+      "volume": 60000000,
+      "benchmark": 475.27
+    },
+    {
+      "date": "2023-12-29",
+      "close": 495.22,
+      "volume": 43200000,
+      "benchmark": 475.31
+    }
+  ]
+}

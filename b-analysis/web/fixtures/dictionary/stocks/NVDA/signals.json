@@ -1,0 +1,1222 @@
+{
+  "ticker": "NVDA",
+  "generatedAt": "2024-01-17T08:00:00Z",
+  "asOf": "2023-12-29",
+  "signals": [
+    {
+      "id": "sg_1fdf826ed0a14d",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-03-01",
+      "start": "after",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 74,
+      "label": "-6 pts",
+      "rationale": {
+        "en": "2023-02: 31 buy, 7 hold, 2 sell; balance +49 (-6 vs previous month).",
+        "fr": "2023-02 : 31 achat, 7 conserver, 2 vente ; solde +49 (-6 vs mois précédent)."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-08",
+        "ret": 0.06225304749894911,
+        "abnormal": 0.0459203241739216,
+        "threshold": 0.04299187416589181,
+        "mfe": -0.006557377049180246,
+        "mae": -0.06225304749894911,
+        "baselineHitRate": 0.3970149253731343,
+        "regimeAtEnd": "severe",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_2d0c7267ac0f1f",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-03-01",
+      "start": "after",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 74,
+      "label": "-6 pts",
+      "rationale": {
+        "en": "2023-02: 31 buy, 7 hold, 2 sell; balance +49 (-6 vs previous month).",
+        "fr": "2023-02 : 31 achat, 7 conserver, 2 vente ; solde +49 (-6 vs mois précédent)."
+      },
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-03-29",
+        "ret": 0.1654476670870113,
+        "abnormal": 0.0935002141200109,
+        "threshold": 0.08598374833178361,
+        "mfe": -0.006557377049180246,
+        "mae": -0.1654476670870113,
+        "baselineHitRate": 0.315625,
+        "regimeAtEnd": "caution",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_6cce4f66a16296",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-04-03",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 78,
+      "label": "+7 pts",
+      "rationale": {
+        "en": "2023-03: 35 buy, 6 hold, 1 sell; balance +56 (+7 vs previous month).",
+        "fr": "2023-03 : 35 achat, 6 conserver, 1 vente ; solde +56 (+7 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-04-11",
+        "ret": 0.008533467756454138,
+        "abnormal": -0.009481089131768147,
+        "threshold": 0.04205046874114982,
+        "mfe": 0.008533467756454138,
+        "mae": 0.0014042415295429933,
+        "baselineHitRate": 0.6284916201117319,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_f36b249f55a760",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-04-03",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 78,
+      "label": "+7 pts",
+      "rationale": {
+        "en": "2023-03: 35 buy, 6 hold, 1 sell; balance +56 (+7 vs previous month).",
+        "fr": "2023-03 : 35 achat, 6 conserver, 1 vente ; solde +56 (+7 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-05-02",
+        "ret": 0.05804198322111409,
+        "abnormal": -0.015245318360092163,
+        "threshold": 0.08410093748229965,
+        "mfe": 0.05804198322111409,
+        "mae": 0.0014042415295429933,
+        "baselineHitRate": 0.7055393586005831,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_a5552fee344799",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-05-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-04: 39 buy, 8 hold, 2 sell; balance +54 (-2 vs previous month).",
+        "fr": "2023-04 : 39 achat, 8 conserver, 2 vente ; solde +54 (-2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_7ac879e6a15ef3",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-05-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-04: 39 buy, 8 hold, 2 sell; balance +54 (-2 vs previous month).",
+        "fr": "2023-04 : 39 achat, 8 conserver, 2 vente ; solde +54 (-2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_86e4409a34deba",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-05-24",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_nvda_20230524_guid",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-01",
+        "ret": 0.31593424585762,
+        "abnormal": 0.2822521966791541,
+        "threshold": 0.038542113948995586,
+        "mfe": 0.31593424585762,
+        "mae": 0.24369637828279522,
+        "baselineHitRate": 0.6624365482233503,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_f6a21eee6bd83b",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-05-24",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_nvda_20230524_guid",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-23",
+        "ret": 0.37170083175060586,
+        "abnormal": 0.26781673796939753,
+        "threshold": 0.07708422789799117,
+        "mfe": 0.37170083175060586,
+        "mae": 0.24369637828279522,
+        "baselineHitRate": 0.7335092348284961,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_3d65dde474d49e",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-05-25",
+      "start": "before",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-02",
+        "ret": 0.0616113744075828,
+        "abnormal": 0.04209257982313486,
+        "threshold": 0.038373171939028394,
+        "mfe": -0.025434439178514845,
+        "mae": -0.0616113744075828,
+        "baselineHitRate": 0.3367088607594937,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_bec06afb7d07a3",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-05-25",
+      "start": "before",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-26",
+        "ret": 0.11203264876250651,
+        "abnormal": 0.034514910996691496,
+        "threshold": 0.07674634387805679,
+        "mfe": -0.025434439178514845,
+        "mae": -0.11203264876250651,
+        "baselineHitRate": 0.2657894736842105,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_99451d9c0e453c",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-05-25",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 89,
+      "label": "ACTIONABLE_DAY1",
+      "rationale": {
+        "en": "guidance change catalyst, score 89/100 → ACTIONABLE_DAY1.",
+        "fr": "Catalyseur changement de prévisions, score 89/100 → ACTIONABLE_DAY1."
+      },
+      "eventId": "ev_nvda_20230524_guid",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-02",
+        "ret": 0.0616113744075828,
+        "abnormal": 0.04209257982313486,
+        "threshold": 0.038373171939028394,
+        "mfe": 0.0616113744075828,
+        "mae": 0.025434439178514845,
+        "baselineHitRate": 0.6632911392405063,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_872f904edd8c6b",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-05-25",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 89,
+      "label": "ACTIONABLE_DAY1",
+      "rationale": {
+        "en": "guidance change catalyst, score 89/100 → ACTIONABLE_DAY1.",
+        "fr": "Catalyseur changement de prévisions, score 89/100 → ACTIONABLE_DAY1."
+      },
+      "eventId": "ev_nvda_20230524_guid",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-26",
+        "ret": 0.11203264876250651,
+        "abnormal": 0.034514910996691496,
+        "threshold": 0.07674634387805679,
+        "mfe": 0.11203264876250651,
+        "mae": 0.025434439178514845,
+        "baselineHitRate": 0.7342105263157894,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_d95d18849c2432",
+      "methodId": "move_cohort",
+      "ticker": "NVDA",
+      "asOf": "2023-05-25",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort up · guidance: 0 of 0 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte up · guidance : 0 mouvements antérieurs sur 0 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_nvda_20230524_guid",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_90a86b038173db",
+      "methodId": "move_cohort",
+      "ticker": "NVDA",
+      "asOf": "2023-05-25",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 0,
+      "label": "0/0 too_few",
+      "rationale": {
+        "en": "Cohort up · guidance: 0 of 0 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte up · guidance : 0 mouvements antérieurs sur 0 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_nvda_20230524_guid",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_05d56be3e5806e",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-05-30",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 57,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "product launch catalyst, score 57/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur lancement de produit, score 57/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_nvda_20230529_computex",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_8193509758665c",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-05-30",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 57,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "product launch catalyst, score 57/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur lancement de produit, score 57/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_nvda_20230529_computex",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_3ee745abb5ba22",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-06-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "-0 pts",
+      "rationale": {
+        "en": "2023-05: 32 buy, 7 hold, 1 sell; balance +54 (-0 vs previous month).",
+        "fr": "2023-05 : 32 achat, 7 conserver, 1 vente ; solde +54 (-0 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_e590c2b8711cae",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-06-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "-0 pts",
+      "rationale": {
+        "en": "2023-05: 32 buy, 7 hold, 1 sell; balance +54 (-0 vs previous month).",
+        "fr": "2023-05 : 32 achat, 7 conserver, 1 vente ; solde +54 (-0 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_c5ad2a646941dc",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-06-09",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-06-16",
+        "ret": 0.019240220169058464,
+        "abnormal": -0.0034006019311653875,
+        "threshold": 0.05053696270209034,
+        "mfe": 0.019240220169058464,
+        "mae": 0.00444761155887563,
+        "baselineHitRate": 0.671604938271605,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_1577646a1dc741",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-06-09",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-07-11",
+        "ret": 0.060104187143699805,
+        "abnormal": -0.035461317250820926,
+        "threshold": 0.10107392540418068,
+        "mfe": 0.060104187143699805,
+        "mae": 0.00444761155887563,
+        "baselineHitRate": 0.7410256410256411,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_d21896e326723d",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-07-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 78,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-06: 36 buy, 6 hold, 2 sell; balance +56 (+2 vs previous month).",
+        "fr": "2023-06 : 36 achat, 6 conserver, 2 vente ; solde +56 (+2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_2f40e7368ad7c1",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-07-03",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 78,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-06: 36 buy, 6 hold, 2 sell; balance +56 (+2 vs previous month).",
+        "fr": "2023-06 : 36 achat, 6 conserver, 2 vente ; solde +56 (+2 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_b53dff5c3d0476",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-08-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-4 pts",
+      "rationale": {
+        "en": "2023-07: 33 buy, 8 hold, 1 sell; balance +51 (-4 vs previous month).",
+        "fr": "2023-07 : 33 achat, 8 conserver, 1 vente ; solde +51 (-4 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_ab53d3aab20565",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-08-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-4 pts",
+      "rationale": {
+        "en": "2023-07: 33 buy, 8 hold, 1 sell; balance +51 (-4 vs previous month).",
+        "fr": "2023-07 : 33 achat, 8 conserver, 1 vente ; solde +51 (-4 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_00c5b5e42d93c4",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-08-18",
+      "start": "before",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "eventId": "ev_nvda_20230823_earn",
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-08-25",
+        "ret": -0.00006353105609790966,
+        "abnormal": -0.022863412180488905,
+        "threshold": 0.047587350401424186,
+        "mfe": 0.003557739141483718,
+        "mae": 0.00006353105609790966,
+        "baselineHitRate": 0.304635761589404,
+        "regimeAtEnd": "severe",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_53f86cef78b71b",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-08-18",
+      "start": "before",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "eventId": "ev_nvda_20230823_earn",
+      "regime": "severe",
+      "outcome": {
+        "endDate": "2023-09-18",
+        "ret": -0.02223586963427293,
+        "abnormal": -0.1146105198304308,
+        "threshold": 0.09517470080284837,
+        "mfe": 0.02223586963427293,
+        "mae": -0.045191757904322394,
+        "baselineHitRate": 0.23059360730593606,
+        "regimeAtEnd": "high",
+        "postmortem": "true_positive"
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "sg_4e232900201b68",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-08-24",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 64,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 64/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 64/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_nvda_20230823_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_1c00b3bc55329a",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-08-24",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 64,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 64/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 64/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_nvda_20230823_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_982b3494331baa",
+      "methodId": "earnings_score",
+      "ticker": "NVDA",
+      "asOf": "2023-08-24",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 50,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 50 (D): gap +0.0%, 20-day trend +1.0%, volume ×1.03, +64.3% vs MA200.",
+        "fr": "Score 50 (D) : gap +0,0 %, tendance 20 j +1,0 %, volume ×1,03, +64,3 % vs MA200."
+      },
+      "eventId": "ev_nvda_20230823_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_d6ca1559b8a54d",
+      "methodId": "earnings_score",
+      "ticker": "NVDA",
+      "asOf": "2023-08-24",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 50,
+      "grade": "D",
+      "rationale": {
+        "en": "Score 50 (D): gap +0.0%, 20-day trend +1.0%, volume ×1.03, +64.3% vs MA200.",
+        "fr": "Score 50 (D) : gap +0,0 %, tendance 20 j +1,0 %, volume ×1,03, +64,3 % vs MA200."
+      },
+      "eventId": "ev_nvda_20230823_earn",
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_a9db8119b25637",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-09-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 77,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-08: 37 buy, 7 hold, 2 sell; balance +53 (+2 vs previous month).",
+        "fr": "2023-08 : 37 achat, 7 conserver, 2 vente ; solde +53 (+2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_16ea51c6e8578b",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-09-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 77,
+      "label": "+2 pts",
+      "rationale": {
+        "en": "2023-08: 37 buy, 7 hold, 2 sell; balance +53 (+2 vs previous month).",
+        "fr": "2023-08 : 37 achat, 7 conserver, 2 vente ; solde +53 (+2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_d92f9945e2cfd3",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-10-02",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-1 pts",
+      "rationale": {
+        "en": "2023-09: 30 buy, 6 hold, 1 sell; balance +53 (-1 vs previous month).",
+        "fr": "2023-09 : 30 achat, 6 conserver, 1 vente ; solde +53 (-1 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_730d265ae8fe96",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-10-02",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-1 pts",
+      "rationale": {
+        "en": "2023-09: 30 buy, 6 hold, 1 sell; balance +53 (-1 vs previous month).",
+        "fr": "2023-09 : 30 achat, 6 conserver, 1 vente ; solde +53 (-1 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_f00d99d73c185f",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-10-17",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "outcome": {
+        "endDate": "2023-10-24",
+        "ret": -0.06946151395147704,
+        "abnormal": -0.08357282899601708,
+        "threshold": 0.04467306120547094,
+        "mfe": -0.005530520278574369,
+        "mae": -0.06946151395147704,
+        "baselineHitRate": 0.6781376518218624,
+        "regimeAtEnd": "severe",
+        "postmortem": "regime_mismatch"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_3b916b9c2c99eb",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-10-17",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "outcome": {
+        "endDate": "2023-11-14",
+        "ret": 0.12094314716191001,
+        "abnormal": 0.0317101190070138,
+        "threshold": 0.08934612241094188,
+        "mfe": 0.12094314716191001,
+        "mae": -0.08220674586917931,
+        "baselineHitRate": 0.7411273486430062,
+        "regimeAtEnd": "caution",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_dca0b9d40a7b48",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 59,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 59/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 59/100 → REJECT."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_b5d573c048fe4f",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 59,
+      "label": "REJECT",
+      "rationale": {
+        "en": "unknown catalyst, score 59/100 → REJECT.",
+        "fr": "Catalyseur non classé, score 59/100 → REJECT."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_f058dcc23f83c3",
+      "methodId": "move_cohort",
+      "ticker": "NVDA",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1 too_few",
+      "rationale": {
+        "en": "Cohort down · legal_regulatory: 1 of 1 earlier moves continued over 5 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · legal_regulatory : 1 mouvements antérieurs sur 1 ont continué à 5 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_e76b92f18e807d",
+      "methodId": "move_cohort",
+      "ticker": "NVDA",
+      "asOf": "2023-10-17",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1 too_few",
+      "rationale": {
+        "en": "Cohort down · legal_regulatory: 1 of 1 earlier moves continued over 20 sessions (fewer than 10: no call).",
+        "fr": "Cohorte down · legal_regulatory : 1 mouvements antérieurs sur 1 ont continué à 20 séances (moins de 10 : pas d’avis)."
+      },
+      "eventId": "ev_2023_1017_export_curbs",
+      "regime": "caution",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_42220fd3756e8c",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-11-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 76,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-10: 34 buy, 8 hold, 2 sell; balance +51 (-2 vs previous month).",
+        "fr": "2023-10 : 34 achat, 8 conserver, 2 vente ; solde +51 (-2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_5a4b4f6cf365c8",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-11-01",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 76,
+      "label": "-2 pts",
+      "rationale": {
+        "en": "2023-10: 34 buy, 8 hold, 2 sell; balance +51 (-2 vs previous month).",
+        "fr": "2023-10 : 34 achat, 8 conserver, 2 vente ; solde +51 (-2 vs mois précédent)."
+      },
+      "regime": "severe",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_bc0911ad79e9a5",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-11-17",
+      "start": "before",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_nvda_20231121_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-11-27",
+        "ret": -0.03916698130079688,
+        "abnormal": -0.08134988589137583,
+        "threshold": 0.042569749960108,
+        "mfe": 0.0017089601176398794,
+        "mae": -0.03916698130079688,
+        "baselineHitRate": 0.6731141199226306,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_31a67fa4bd82b9",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-11-17",
+      "start": "before",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said up.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient hausse."
+      },
+      "eventId": "ev_nvda_20231121_earn",
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-12-18",
+        "ret": -0.038670190568924845,
+        "abnormal": -0.17027869973429935,
+        "threshold": 0.085139499920216,
+        "mfe": 0.0017089601176398794,
+        "mae": -0.07080261510641261,
+        "baselineHitRate": 0.7211155378486056,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_08315ed7a3284f",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-11-22",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 72,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 72/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 72/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_nvda_20231121_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_99ccb8750b23d4",
+      "methodId": "catalyst_quality",
+      "ticker": "NVDA",
+      "asOf": "2023-11-22",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 72,
+      "label": "CATALYST_WATCH",
+      "rationale": {
+        "en": "earnings catalyst, score 72/100 → CATALYST_WATCH.",
+        "fr": "Catalyseur résultats, score 72/100 → CATALYST_WATCH."
+      },
+      "eventId": "ev_nvda_20231121_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_91cf99bcfdd55d",
+      "methodId": "earnings_score",
+      "ticker": "NVDA",
+      "asOf": "2023-11-22",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 5,
+      "strength": 65,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 65 (C): gap +0.0%, 20-day trend +22.2%, volume ×1.02, +27.7% vs MA200.",
+        "fr": "Score 65 (C) : gap +0,0 %, tendance 20 j +22,2 %, volume ×1,02, +27,7 % vs MA200."
+      },
+      "eventId": "ev_nvda_20231121_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_46570dc7f51cda",
+      "methodId": "earnings_score",
+      "ticker": "NVDA",
+      "asOf": "2023-11-22",
+      "start": "after",
+      "direction": "neutral",
+      "horizon": 20,
+      "strength": 65,
+      "grade": "C",
+      "rationale": {
+        "en": "Score 65 (C): gap +0.0%, 20-day trend +22.2%, volume ×1.02, +27.7% vs MA200.",
+        "fr": "Score 65 (C) : gap +0,0 %, tendance 20 j +22,2 %, volume ×1,02, +27,7 % vs MA200."
+      },
+      "eventId": "ev_nvda_20231121_earn",
+      "regime": "normal",
+      "verdict": "unscorable"
+    },
+    {
+      "id": "sg_65421a55e3dc93",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-12-01",
+      "start": "after",
+      "direction": "up",
+      "horizon": 5,
+      "strength": 79,
+      "label": "+6 pts",
+      "rationale": {
+        "en": "2023-11: 38 buy, 7 hold, 1 sell; balance +58 (+6 vs previous month).",
+        "fr": "2023-11 : 38 achat, 7 conserver, 1 vente ; solde +58 (+6 vs mois précédent)."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-12-08",
+        "ret": 0.015397775876817787,
+        "abnormal": -0.01560787505816525,
+        "threshold": 0.041467482324837775,
+        "mfe": 0.015397775876817787,
+        "mae": 0.0023952095808383866,
+        "baselineHitRate": 0.6653992395437263,
+        "regimeAtEnd": "normal",
+        "postmortem": "true_positive"
+      },
+      "verdict": "partly"
+    },
+    {
+      "id": "sg_d8786e8dcd4c5f",
+      "methodId": "analyst_consensus",
+      "ticker": "NVDA",
+      "asOf": "2023-12-01",
+      "start": "after",
+      "direction": "up",
+      "horizon": 20,
+      "strength": 79,
+      "label": "+6 pts",
+      "rationale": {
+        "en": "2023-11: 38 buy, 7 hold, 1 sell; balance +58 (+6 vs previous month).",
+        "fr": "2023-11 : 38 achat, 7 conserver, 1 vente ; solde +58 (+6 vs mois précédent)."
+      },
+      "regime": "normal",
+      "verdict": "pending"
+    },
+    {
+      "id": "sg_9601b28f0d3ce6",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-12-19",
+      "start": "before",
+      "direction": "down",
+      "horizon": 5,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "regime": "normal",
+      "outcome": {
+        "endDate": "2023-12-27",
+        "ret": 0.011240103376133126,
+        "abnormal": -0.02115147430296528,
+        "threshold": 0.04041289452798992,
+        "mfe": -0.0019485580670304259,
+        "mae": -0.011240103376133126,
+        "baselineHitRate": 0.3308550185873606,
+        "regimeAtEnd": "normal",
+        "postmortem": "false_positive"
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "sg_03fa9ce16bdb97",
+      "methodId": "articles",
+      "ticker": "NVDA",
+      "asOf": "2023-12-19",
+      "start": "before",
+      "direction": "down",
+      "horizon": 20,
+      "strength": 100,
+      "label": "1/1",
+      "rationale": {
+        "en": "1 of 1 predictions (1 publishers) said down.",
+        "fr": "1 prévisions sur 1 (1 éditeurs) disaient baisse."
+      },
+      "regime": "normal",
+      "verdict": "pending"
+    }
+  ],
+  "newsFailures": [
+    {
+      "ticker": "NVDA",
+      "period": "2023-Q2",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "RALLIED",
+      "n": 1,
+      "driftStat": 9.64144469141818,
+      "respondedRatio": 1,
+      "clusters": [
+        {
+          "date": "2023-05-25",
+          "eventIds": [
+            "ev_nvda_20230524_guid",
+            "ev_nvda_20230525_pt",
+            "ev_nvda_20230529_computex"
+          ],
+          "z3": 9.64144469141818
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "period": "2023-Q3",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": -0.1676018084524216,
+      "respondedRatio": 0,
+      "clusters": [
+        {
+          "date": "2023-08-24",
+          "eventIds": [
+            "ev_nvda_20230823_earn"
+          ],
+          "z3": -0.1676018084524216
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "period": "2023-Q4",
+      "newsDirection": "down",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "SOLD_OFF",
+      "n": 1,
+      "driftStat": 2.1249880658105496,
+      "respondedRatio": 1,
+      "clusters": [
+        {
+          "date": "2023-10-17",
+          "eventIds": [
+            "ev_2023_1017_export_curbs"
+          ],
+          "z3": 2.1249880658105496
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "period": "2023-Q4",
+      "newsDirection": "up",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "reason": "insufficient_relevant_events",
+      "actualReaction": "MIXED_REACTION",
+      "n": 1,
+      "driftStat": -1.783097904497279,
+      "respondedRatio": 0,
+      "clusters": [
+        {
+          "date": "2023-11-22",
+          "eventIds": [
+            "ev_nvda_20231121_earn"
+          ],
+          "z3": -1.783097904497279
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

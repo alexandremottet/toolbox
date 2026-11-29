@@ -1,0 +1,56 @@
+[
+	{
+		"symbol": "NVDA",
+		"date": "2023-05-30",
+		"adjOpen": 40.48,
+		"adjHigh": 41.81,
+		"adjLow": 39.83,
+		"adjClose": 39.99,
+		"volume": 923401100
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2023-05-26",
+		"adjOpen": 37.77,
+		"adjHigh": 39.05,
+		"adjLow": 37.43,
+		"adjClose": 38.83,
+		"volume": 714397000
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2023-05-25",
+		"adjOpen": 38.4,
+		"adjHigh": 39.36,
+		"adjLow": 36.52,
+		"adjClose": 37.86,
+		"volume": 1543911000
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2023-05-24",
+		"adjOpen": 30.12,
+		"adjHigh": 30.52,
+		"adjLow": 29.72,
+		"adjClose": 30.45,
+		"volume": 721419000
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2023-05-23",
+		"adjOpen": 30.9,
+		"adjHigh": 31.19,
+		"adjLow": 30.53,
+		"adjClose": 30.59,
+		"volume": 356253260
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2023-05-22",
+		"adjOpen": 30.8,
+		"adjHigh": 31.42,
+		"adjLow": 30.58,
+		"adjClose": 31.08,
+		"volume": 372000000
+	}
+]

@@ -1,0 +1,1015 @@
+{
+  "ticker": "AAPL",
+  "year": 2026,
+  "events": [
+    {
+      "id": "ev_3ca998f5957c",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-01-05",
+      "timestamp": "2026-01-02T21:30:52.000Z",
+      "category": "scandal_governance",
+      "title": {
+        "en": "AAPL moves -1.4%",
+        "fr": "AAPL varie de -1,4 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-01-05",
+        "ret": {
+          "d1": -0.013848261561817288,
+          "d5": -0.04295182730403213,
+          "d20": -0.003702743733106195
+        },
+        "abnormal": {
+          "d1": -0.02197813081574289,
+          "d5": -0.06254724743682213,
+          "d20": -0.020489465201152725
+        },
+        "car": -0.06094286643718442,
+        "zScore": -1.6270661391528805,
+        "volumeRatio": 1.1152894844901684,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_d3887148c6fb",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-01-30",
+      "timestamp": "2026-01-29T21:30:33.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple beats first-quarter EPS and revenue estimates; stock edges up",
+        "fr": "Apple dépasse les attentes au premier trimestre, le titre progresse légèrement"
+      },
+      "summary": {
+        "en": "After the close on January 29, 2026, Apple filed an 8-K (item 2.02) with its results for the fiscal first quarter ended December 27, 2025. EPS was $2.85 against $2.67 expected, and revenue was $143.76 billion against a $138.39 billion consensus.",
+        "fr": "Apple a publié le 29 janvier 2026 après clôture, via un dépôt SEC 8-K (item 2.02), ses résultats du premier trimestre fiscal clos le 27 décembre 2025. Le BPA ressort à 2,85 $ contre 2,67 $ attendus, pour un chiffre d’affaires de 143,76 milliards de dollars face à un consensus de 138,39 milliards."
+      },
+      "reasoning": {
+        "en": "EPS came in about 6.7% above consensus and revenue about 3.9% above, a clear beat that points to a positive reaction. The next session's move was small, though: an abnormal return of +0.87%, a z-score of only 0.6 and volume 1.9 times normal, so the move is not statistically significant. The 8.30% CAR over six sessions suggests much of the good news was priced in before the release. The filing does not include the press-release figures or any guidance, so the muted reaction cannot be explained further.",
+        "fr": "Le BPA dépasse le consensus d’environ 6,7 % et le chiffre d’affaires d’environ 3,9 %, une surprise sur résultats nettement positive. La réaction à la séance de bourse suivante reste pourtant modeste : rendement anormal de +0,87 %, score z de 0,6 seulement et volume 1,9 fois la normale, ce qui n’est pas statistiquement significatif. Le rendement anormal cumulé (CAR) de 8,30 % sur six séances laisse penser que l’essentiel de la bonne nouvelle était déjà intégré dans le cours. Le dépôt ne détaille ni les chiffres du communiqué ni les prévisions de la société, ce qui empêche d’expliquer davantage cette réaction mesurée."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000005/aapl-20260129.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2026-01-29T21:30:33.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.5,
+      "reaction": {
+        "sessionDate": "2026-01-30",
+        "ret": {
+          "d1": 0.004662366928277262,
+          "d5": 0.0682648224415261,
+          "d20": 0.023816924391949712
+        },
+        "abnormal": {
+          "d1": 0.008719814448488912,
+          "d5": 0.09861617637223778,
+          "d20": 0.04838272504880584
+        },
+        "car": 0.08296115497389597,
+        "zScore": 0.6433096648528565,
+        "volumeRatio": 1.8965322387367503,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "eps",
+          "expected": 2.67,
+          "actual": 2.85,
+          "surprisePct": 0.06741573033707872
+        },
+        {
+          "kind": "revenue",
+          "expected": 138391000000,
+          "actual": 143756000000,
+          "surprisePct": 0.03876697184065438
+        }
+      ],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_931c4ad060b6"
+      ],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "72b1b76062fdcbff2f3041756581ed9b892a6486",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:56.923Z"
+      }
+    },
+    {
+      "id": "ev_931c4ad060b6",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-02-02",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 4.1%",
+        "fr": "AAPL varie de 4,1 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-02-02",
+        "ret": {
+          "d1": 0.040567715987315456,
+          "d5": 0.07181529894036665,
+          "d20": 0.02115399489519687
+        },
+        "abnormal": {
+          "d1": 0.03459472963600971,
+          "d5": 0.07366679473347702,
+          "d20": 0.03904783721290857
+        },
+        "car": 0.056227559941855416,
+        "zScore": 2.5902389829916608,
+        "volumeRatio": 1.4213880442412767,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_d3887148c6fb"
+      ]
+    },
+    {
+      "id": "ev_2b0719c8a033",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-02-04",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 2.6%",
+        "fr": "AAPL varie de 2,6 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-02-04",
+        "ret": {
+          "d1": 0.026029641766589506,
+          "d5": 0.01657108810605501,
+          "d20": -0.024912489759439937
+        },
+        "abnormal": {
+          "d1": 0.03225538821329316,
+          "d5": 0.012333834562986735,
+          "d20": -0.012143479877600522
+        },
+        "car": 0.019370261046372145,
+        "zScore": 2.463802648055328,
+        "volumeRatio": 1.6540440548078548,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_d89dc368c294",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-04-21",
+      "timestamp": "2026-04-20T21:29:51.000Z",
+      "category": "scandal_governance",
+      "title": {
+        "en": "Apple names John Ternus CEO as Tim Cook becomes Executive Chair",
+        "fr": "Apple nomme John Ternus directeur général, Tim Cook devient président exécutif"
+      },
+      "summary": {
+        "en": "In an 8-K filed after the close on April 20, 2026, Apple said Tim Cook will step down as CEO and become Executive Chair on September 1, 2026. The board appointed John Ternus, Senior Vice President of Hardware Engineering, as CEO and director from that date, and Art Levinson will become Lead Independent Director.",
+        "fr": "Dans un dépôt SEC (8-K) publié après la clôture le 20 avril 2026, Apple a annoncé que Tim Cook quittera la direction générale pour devenir président exécutif du conseil le 1er septembre 2026. Le conseil a nommé à cette date John Ternus, vice-président senior chargé de l’ingénierie matérielle, directeur général et administrateur, tandis qu’Art Levinson deviendra administrateur référent indépendant."
+      },
+      "reasoning": {
+        "en": "Changing CEO after Tim Cook's long tenure adds uncertainty about execution and strategy, which can explain a modest de-rating on the next trading session. The handover is orderly: Ternus, 50, is an internal candidate who joined Apple in 2001, and Cook stays on as Executive Chair, which limits the shock. The abnormal return of -1.72% with a z-score of -1.4 and volume of only 1.2x is not statistically strong, so the move is only loosely tied to the announcement.",
+        "fr": "Le départ de Tim Cook de la direction générale après un long mandat crée une incertitude sur l’exécution et la stratégie, ce qui peut expliquer un léger repli lors de la séance de bourse suivante. La transition est toutefois ordonnée : John Ternus, 50 ans, est un candidat interne entré chez Apple en 2001, et Tim Cook reste président exécutif, ce qui amortit le choc. Avec un rendement anormal de -1,72 %, un score z de -1,4 et un ratio de volume de seulement 1,2x, la réaction n’est pas statistiquement marquée et ne se rattache que faiblement à l’annonce."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126015711/ef20071035_8k.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2026-04-20T21:29:51.000Z",
+          "title": "Apple Inc. 8-K: Departure or Appointment of Directors or Officers",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.45,
+      "reaction": {
+        "sessionDate": "2026-04-21",
+        "ret": {
+          "d1": -0.02522396827728013,
+          "d5": -0.019936848289029196,
+          "d20": 0.09179027757379932
+        },
+        "abnormal": {
+          "d1": -0.017226164092492998,
+          "d5": -0.030721912521464254,
+          "d20": 0.038298623439165146
+        },
+        "car": -0.013216967159074559,
+        "zScore": -1.352195265361698,
+        "volumeRatio": 1.2068833250560782,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "9e44b27df14a1fedaddae152349304dc59a687b2",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:59.727Z"
+      }
+    },
+    {
+      "id": "ev_f032efe7f612",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-05-01",
+      "timestamp": "2026-04-30T20:30:41.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple beats fiscal second-quarter EPS and revenue estimates",
+        "fr": "Apple publie un BPA et un chiffre d’affaires trimestriels au-dessus des attentes"
+      },
+      "summary": {
+        "en": "After the close on April 30, 2026, Apple filed an 8-K (item 2.02) with its results for the fiscal second quarter ended March 28, 2026. EPS of $2.01 beat the $1.95 consensus, and revenue of $111.2 billion topped the expected $109.5 billion.",
+        "fr": "Après la clôture du 30 avril 2026, Apple a publié dans un dépôt SEC (8-K, item 2.02) ses résultats du deuxième trimestre de son exercice, clos le 28 mars 2026. Le BPA de 2,01 $ dépasse le consensus de 1,95 $, et le chiffre d’affaires de 111,2 milliards de dollars ressort au-dessus des 109,5 milliards attendus."
+      },
+      "reasoning": {
+        "en": "EPS beat the consensus by about 3% and revenue beat it by about 1.6%, a clean surprise on both lines. That explains the next session's abnormal return of +2.95%, with a z-score of 2.4 and volume 1.8x normal. The filing gives no guidance or segment detail, so the full set of drivers cannot be confirmed, and part of the 5.22% six-session CAR may reflect positioning before the release.",
+        "fr": "Le BPA dépasse le consensus d’environ 3 % et le chiffre d’affaires d’environ 1,6 % : la surprise sur résultats est nette sur les deux lignes. Elle explique le rendement anormal de +2,95 % lors de la séance suivante, avec un score z de 2,4 et un volume de 1,8 fois la normale. Le dépôt ne donne ni prévisions de la société ni détail par segment, ce qui empêche de confirmer tous les moteurs de la hausse. Une partie du CAR de 5,22 % sur six séances peut aussi refléter un positionnement des investisseurs avant la publication."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000011/aapl-20260430.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2026-04-30T20:30:41.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.7,
+      "reaction": {
+        "sessionDate": "2026-05-01",
+        "ret": {
+          "d1": 0.032402275918125945,
+          "d5": 0.05929949013522484,
+          "d20": 0.1510751496342273
+        },
+        "abnormal": {
+          "d1": 0.02952105089297257,
+          "d5": 0.04006914931855067,
+          "d20": 0.08836664812439349
+        },
+        "car": 0.05216303075399134,
+        "zScore": 2.3963233478017196,
+        "volumeRatio": 1.8424748997642366,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "eps",
+          "expected": 1.95,
+          "actual": 2.01,
+          "surprisePct": 0.030769230769230684
+        },
+        {
+          "kind": "revenue",
+          "expected": 109457600000,
+          "actual": 111184000000,
+          "surprisePct": 0.01577231731739048
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "bde66299f49636aca1dc27eabfa11ad77df523f2",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:46:10.509Z"
+      }
+    },
+    {
+      "id": "ev_df65028bd601",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-06-09",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -3.6%",
+        "fr": "AAPL varie de -3,6 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-06-09",
+        "ret": {
+          "d1": -0.03643912971267238,
+          "d5": -0.016973924597243006,
+          "d20": 0.039295798040192675
+        },
+        "abnormal": {
+          "d1": -0.03453423712350687,
+          "d5": -0.04103448035765299,
+          "d20": 0.014529176540071548
+        },
+        "car": -0.026699930160808405,
+        "zScore": -2.883829968558177,
+        "volumeRatio": 1.428623637928822,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_86772aab6d53",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-06-25",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -6.1%",
+        "fr": "AAPL varie de -6,1 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-06-25",
+        "ret": {
+          "d1": -0.06120775093127384,
+          "d5": 0.004408598475786674,
+          "d20": 0.09750179419705396
+        },
+        "abnormal": {
+          "d1": -0.06330153998632268,
+          "d5": -0.012331550622280751,
+          "d20": 0.07711039511670459
+        },
+        "car": 0.036577778309788214,
+        "zScore": -5.087571514163651,
+        "volumeRatio": 2.0055384575184596,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_352eaf8ba365"
+      ]
+    },
+    {
+      "id": "ev_352eaf8ba365",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-06-26",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 3.1%",
+        "fr": "AAPL varie de 3,1 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-06-26",
+        "ret": {
+          "d1": 0.03137968693119775,
+          "d5": 0.1216963960684383,
+          "d20": 0.21033855114670552
+        },
+        "abnormal": {
+          "d1": 0.037068845654415504,
+          "d5": 0.09942883874792761,
+          "d20": 0.17101453659475496
+        },
+        "car": 0.1036232860194229,
+        "zScore": 2.9793818586069163,
+        "volumeRatio": 4.648013078346566,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_86772aab6d53"
+      ]
+    },
+    {
+      "id": "ev_c4403519d23d",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-07-02",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 4.8%",
+        "fr": "AAPL varie de 4,8 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-07-02",
+        "ret": {
+          "d1": 0.04841782919360327,
+          "d5": 0.07420891459680168,
+          "d20": 0.13266417148690035
+        },
+        "abnormal": {
+          "d1": 0.04864672407639201,
+          "d5": 0.06104897635324896,
+          "d20": 0.11357372594264278
+        },
+        "car": 0.05342942260235591,
+        "zScore": 3.88159782850056,
+        "volumeRatio": 1.1102756707817238,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_dd93253639bf",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-07-15",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 4.0%",
+        "fr": "AAPL varie de 4,0 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-07-15",
+        "ret": {
+          "d1": 0.04014633370446963,
+          "d5": 0.040909813901701675,
+          "d20": -0.030761889613488247
+        },
+        "abnormal": {
+          "d1": 0.036024949894035034,
+          "d5": 0.041763585382853796,
+          "d20": -0.06167690617525085
+        },
+        "car": 0.036401854624420416,
+        "zScore": 2.7177669815334426,
+        "volumeRatio": 0.9453265459210509,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_29101ede5f8e",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-07-24",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 3.5%",
+        "fr": "AAPL varie de 3,5 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-07-24",
+        "ret": {
+          "d1": 0.035311702061406436,
+          "d5": 0.03658840381142192,
+          "d20": -0.031388179610138844
+        },
+        "abnormal": {
+          "d1": 0.0334084126639676,
+          "d5": 0.027330812011012416,
+          "d20": -0.07613526110001842
+        },
+        "car": -0.053405015265813295,
+        "zScore": 2.4482380362656166,
+        "volumeRatio": 0.7379202012214617,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_84612e028e83",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-07-31",
+      "timestamp": "2026-07-30T20:30:28.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple falls sharply despite fiscal Q3 beat; driver of selloff unclear",
+        "fr": "Apple chute malgré des résultats trimestriels au-dessus des attentes, sans explication claire"
+      },
+      "summary": {
+        "en": "After the close on July 30, 2026, Apple filed an 8-K (item 2.02) announcing results for its fiscal third quarter ended June 27, 2026: EPS of $2.02 against $1.89 expected and revenue of $109.42 billion against $109.04 billion expected. The stock opened 8.6% lower the next session and closed down 7.35%.",
+        "fr": "Après la clôture du 30 juillet 2026, Apple a publié un dépôt SEC 8-K (item 2.02) annonçant ses résultats du troisième trimestre de son exercice, clos le 27 juin 2026 : un BPA de 2,02 $ pour 2,02 $ contre 1,89 $ attendu et un chiffre d’affaires de 109,42 milliards de dollars contre 109,04 milliards attendus. Le titre a ouvert en repli de 8,6 % à la séance suivante et a clôturé en baisse de 7,35 %."
+      },
+      "reasoning": {
+        "en": "The timing ties the move to the earnings release: the filing came after the close, the stock gapped down 8.6% at the open, and the abnormal return of -8.1% (z-score -5.8, volume 2.6x) shows the drop was specific to Apple. The reported figures were a beat, though: EPS came in about 7% above consensus and revenue about 0.3% above, which on its own points up. The only article is the 8-K cover page, with no press-release detail, guidance or commentary, so it does not explain why investors sold. The cause of the decline is unclear from the sources.",
+        "fr": "Le calendrier relie le mouvement à la publication des résultats : le dépôt est intervenu après la clôture, le titre a ouvert en repli de 8,6 % et le rendement anormal de -8,1 % (score z de -5,8, volume multiplié par 2,6) montre que la baisse est propre à Apple. Les chiffres publiés sont pourtant au-dessus du consensus, d’environ 7 % pour le BPA et de 0,3 % pour le chiffre d’affaires, ce qui plaiderait plutôt pour une hausse. Le seul article disponible est la page de garde du 8-K, sans le détail du communiqué, sans prévisions de la société ni commentaire : il n’explique pas pourquoi les investisseurs ont vendu. La cause du repli reste donc indéterminée au vu des sources."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000018/aapl-20260730.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2026-07-30T20:30:28.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.3,
+      "reaction": {
+        "sessionDate": "2026-07-31",
+        "ret": {
+          "d1": -0.0735378052810236,
+          "d5": -0.06305386163597593,
+          "d20": -0.05572411307038361
+        },
+        "abnormal": {
+          "d1": -0.08096279806991238,
+          "d5": -0.09891090410399134,
+          "d20": -0.11288846682115107
+        },
+        "car": -0.1024642925491647,
+        "zScore": -5.824560958224352,
+        "volumeRatio": 2.6073969114518207,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "eps",
+          "expected": 1.89,
+          "actual": 2.02,
+          "surprisePct": 0.06878306878306885
+        },
+        {
+          "kind": "revenue",
+          "expected": 109038900000,
+          "actual": 109417000000,
+          "surprisePct": 0.0034675698305833974
+        }
+      ],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_193c3c34a56c"
+      ],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "5e0bd627edd85e2f0c28f611e7ed7659913d086f",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:46:17.794Z"
+      }
+    },
+    {
+      "id": "ev_193c3c34a56c",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-08-03",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -1.8%",
+        "fr": "AAPL varie de -1,8 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-08-03",
+        "ret": {
+          "d1": -0.017768554845822182,
+          "d5": 0.01429914723906478,
+          "d20": 0.03582892902305357
+        },
+        "abnormal": {
+          "d1": -0.031105119778567454,
+          "d5": -0.021412060417080252,
+          "d20": -0.015239101951023619
+        },
+        "car": -0.03780454001170322,
+        "zScore": -2.2365952982601907,
+        "volumeRatio": 1.39846991623626,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_84612e028e83"
+      ]
+    },
+    {
+      "id": "ev_fbd3d32e27ee",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-09-01",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 2.6%",
+        "fr": "AAPL varie de 2,6 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-09-01",
+        "ret": {
+          "d1": 0.026120463661918336,
+          "d5": -0.0019898297590095204,
+          "d20": 0.039607087584093925
+        },
+        "abnormal": {
+          "d1": 0.030396721698727376,
+          "d5": -0.0036547519992707334,
+          "d20": 0.02811704337809323
+        },
+        "car": -0.003769006760457393,
+        "zScore": 2.0719374790091947,
+        "volumeRatio": 1.285234152915848,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_d9313b8fc878",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-09-10",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 3.6%",
+        "fr": "AAPL varie de 3,6 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-09-10",
+        "ret": {
+          "d1": 0.03560774357346874,
+          "d5": 0.05414154236750246,
+          "d20": 0.06762932402411925
+        },
+        "abnormal": {
+          "d1": 0.03906482701735938,
+          "d5": 0.057269207663729484,
+          "d20": 0.03531513180594863
+        },
+        "car": 0.062197975386628024,
+        "zScore": 2.647166787250238,
+        "volumeRatio": 1.7245483818533707,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_c2aeeeff32de",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-11-03",
+      "timestamp": "2026-11-02T21:30:23.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple slips despite fiscal Q4 beat on EPS and revenue",
+        "fr": "Apple recule malgré des résultats du quatrième trimestre au-dessus des attentes"
+      },
+      "summary": {
+        "en": "After the close on November 2, 2026, Apple filed an 8-K (item 2.02) with its results for the fiscal fourth quarter ended September 26, 2026. EPS came in at $2.05 against $1.99 expected, and revenue was $114.48 billion against a $113.40 billion consensus.",
+        "fr": "Après la clôture du 2 novembre 2026, Apple a publié via un dépôt SEC (8-K, item 2.02) ses résultats du quatrième trimestre fiscal clos le 26 septembre 2026. Le BPA ressort à 2,05 $ contre 1,99 $ attendu, et le chiffre d’affaires à 114,48 milliards de dollars contre un consensus de 113,40 milliards."
+      },
+      "reasoning": {
+        "en": "The earnings release is the only catalyst in the input, and both lines beat: EPS by about 3% and revenue by about 0.9%. That should have pushed the stock up, yet it fell, with an abnormal return of -2.16% on 1.5x normal volume. The filing covers only the 8-K cover page and contains no guidance or segment detail, so the articles do not explain why the stock fell. A z-score of -1.5 means the move is not statistically strong, and a sell-the-news reaction after the stock had already priced in the results is possible but not confirmed by the sources.",
+        "fr": "La publication des résultats est le seul catalyseur présent dans les sources, et elle ressort au-dessus du consensus sur les deux lignes : environ 3 % sur le BPA et 0,9 % sur le chiffre d’affaires. Ces chiffres plaidaient pour une hausse, mais le titre a reculé, avec un rendement anormal de -2,16 % et un ratio de volume de 1,5x. Le dépôt ne reprend que la page de garde du 8-K, sans prévisions de la société ni détail par activité : les sources n’expliquent donc pas la baisse. Avec un score z de -1,5, le mouvement reste peu significatif, et un scénario de « vendre la nouvelle » sur des résultats déjà intégrés dans le cours est plausible, mais les articles ne le confirment pas."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/aapl-20261102.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2026-11-02T21:30:23.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.35,
+      "reaction": {
+        "sessionDate": "2026-11-03",
+        "ret": {
+          "d1": -0.01896113116014919,
+          "d5": 0.036561557120037946,
+          "d20": 0.04256640832988223
+        },
+        "abnormal": {
+          "d1": -0.021589131150211476,
+          "d5": 0.032342989916022885,
+          "d20": 0.050406938231537864
+        },
+        "car": 0.027504560053692517,
+        "zScore": -1.4955087220569325,
+        "volumeRatio": 1.506370829803921,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "eps",
+          "expected": 1.99,
+          "actual": 2.05,
+          "surprisePct": 0.030150753768844137
+        },
+        {
+          "kind": "revenue",
+          "expected": 113404200000,
+          "actual": 114477000000,
+          "surprisePct": 0.009459967091165936
+        }
+      ],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_ef4af04ea679"
+      ],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "81adde7873170fc0c5666da11cf70be6cdaa306c",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:46:26.757Z"
+      }
+    },
+    {
+      "id": "ev_ef4af04ea679",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2026-11-04",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 5.3%",
+        "fr": "AAPL varie de 5,3 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2026-11-04",
+        "ret": {
+          "d1": 0.053037841097542726,
+          "d5": 0.05005276647067691,
+          "d20": 0.06271671943313728
+        },
+        "abnormal": {
+          "d1": 0.04242718542674491,
+          "d5": 0.04935817803179219,
+          "d20": 0.07253271409837748
+        },
+        "car": 0.061143939095278314,
+        "zScore": 2.9343445336670806,
+        "volumeRatio": 2.0576032955791255,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "ev_c2aeeeff32de"
+      ]
+    }
+  ],
+  "predictions": [
+    {
+      "id": "pr_285881ec713b",
+      "eventId": "ev_fbd3d32e27ee",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/aapl-downgraded-iphone-profit-concerns",
+        "publisher": "Financial Modeling Prep",
+        "publishedAt": "2026-08-12T21:11:26-04:00",
+        "title": "AAPL Downgraded: iPhone & Profit Concerns Hit Apple Stock",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "A Seeking Alpha contributor expects Apple's underlying gross margin, excluding tariff refunds, to fall by nearly 3 percentage points within six months.",
+        "fr": "Un contributeur de Seeking Alpha anticipe un recul de près de 3 points de la marge brute sous-jacente d’Apple, hors remboursements de droits de douane, d’ici six mois."
+      },
+      "quote": "The contributor projected that Apple ’ s gross margin, excluding temporary tariff-related benefits, could fall by nearly 3 percentage points over six months.",
+      "direction": "down",
+      "horizonDays": 182,
+      "confidence": 0.5,
+      "verdict": "pending"
+    },
+    {
+      "id": "pr_a29722253b0c",
+      "eventId": "ev_fbd3d32e27ee",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/aapl-downgraded-iphone-profit-concerns",
+        "publisher": "Financial Modeling Prep",
+        "publishedAt": "2026-08-12T21:11:26-04:00",
+        "title": "AAPL Downgraded: iPhone & Profit Concerns Hit Apple Stock",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "Jefferies downgraded Apple to Underperform and expects the shares to fall to $263.66 within 12 months.",
+        "fr": "Jefferies abaisse sa recommandation d’analyste sur Apple à « sous-performance » et voit l’action reculer jusqu’à 263,66 $ d’ici douze mois."
+      },
+      "quote": "Jefferies downgraded Apple from Hold to Underperform and lowered its price target to $263.66 .",
+      "direction": "down",
+      "horizonDays": 365,
+      "target": {
+        "metric": "price",
+        "value": 263.66,
+        "currency": "USD"
+      },
+      "confidence": 0.85,
+      "verdict": "pending"
+    },
+    {
+      "id": "pr_d0677ede4d71",
+      "eventId": "ev_fbd3d32e27ee",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/apple-aapl-performance-price-target-investor-confidence",
+        "publisher": "Financial Modeling Prep",
+        "publishedAt": "2026-08-17T10:04:56-04:00",
+        "title": "Apple Inc. (NASDAQ: AAPL): Market Performance and Investor Confidence",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "Redburn Partners expects Apple to rise to $400 within 12 months, about 30.75% above $305.93.",
+        "fr": "Redburn Partners fixe un objectif de cours de 400 $ sur Apple à douze mois, soit un potentiel de hausse d’environ 30,75 % par rapport à 305,93 $."
+      },
+      "quote": "Analyst Timm Schulze-Melander of Redburn Partners recently set a new price target for Apple at $400.00 .",
+      "direction": "up",
+      "horizonDays": 365,
+      "target": {
+        "metric": "price",
+        "value": 400,
+        "currency": "USD"
+      },
+      "confidence": 0.8,
+      "verdict": "pending"
+    }
+  ]
+}

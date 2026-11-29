@@ -1,0 +1,440 @@
+{
+  "ticker": "AAPL",
+  "year": 2024,
+  "events": [
+    {
+      "id": "ev_3b76939ae72f",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-02-02",
+      "timestamp": "2024-02-01T21:30:30.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple slips after fiscal Q1 results; filing gives no figures",
+        "fr": "Apple recule après ses résultats du premier trimestre, sans chiffres dans le dépôt"
+      },
+      "summary": {
+        "en": "After the close on February 1, 2024, Apple filed an 8-K (items 2.02 and 9.01) saying it had issued a press release on its results for the first fiscal quarter ended December 30, 2023. The press release (Exhibit 99.1) is not in the input.",
+        "fr": "Le 1er février 2024 après la clôture, Apple a déposé un 8-K (items 2.02 et 9.01) annonçant la publication d’un communiqué sur ses résultats du premier trimestre fiscal, clos le 30 décembre 2023. Ce communiqué (pièce 99.1) ne figure pas dans les documents fournis."
+      },
+      "reasoning": {
+        "en": "The results came out after the close and the next session shows an abnormal return of -1.78% (z-score -2.0) on 1.8x normal volume, so the earnings release is the likely catalyst. The filing gives no revenue, EPS, guidance or consensus figures, so it is not possible to say whether the results beat or missed, or why the stock fell. The cause is plausible from the timing but the articles do not confirm it.",
+        "fr": "La publication a eu lieu après la clôture, et la séance de bourse suivante affiche un rendement anormal de -1,78 % (score z de -2,0) avec un volume 1,8 fois supérieur à la normale : les résultats sont donc le catalyseur probable. Le dépôt ne donne ni chiffre d’affaires, ni BPA, ni prévisions de la société, ni consensus : impossible de dire si les résultats sont ressortis au-dessus ou en dessous des attentes, ni d’expliquer le repli. Le calendrier rend ce lien plausible, mais les documents ne le confirment pas."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000005/aapl-20240201.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2024-02-01T21:30:30.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.4,
+      "reaction": {
+        "sessionDate": "2024-02-02",
+        "ret": {
+          "d1": -0.005420935653493775,
+          "d5": 0.007806147341031133,
+          "d20": -0.037296037296037254
+        },
+        "abnormal": {
+          "d1": -0.017785955805841604,
+          "d5": -0.015244945300412878,
+          "d20": -0.09989945570090417
+        },
+        "car": -0.01813810034565136,
+        "zScore": -1.9917410284339438,
+        "volumeRatio": 1.8453292690097602,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "33591143088e15031af503b0bedba5b5221a9e68",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:32.229Z"
+      }
+    },
+    {
+      "id": "ev_78682a16d7e2",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-03-21",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves -4.1%",
+        "fr": "AAPL varie de -4,1 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2024-03-21",
+        "ret": {
+          "d1": -0.040881037313855506,
+          "d5": -0.03000962572900745,
+          "d20": -0.06511522563841232
+        },
+        "abnormal": {
+          "d1": -0.043743541322957546,
+          "d5": -0.03166107120883198,
+          "d20": -0.008730882651216767
+        },
+        "car": -0.041381942254187586,
+        "zScore": -4.915705365579525,
+        "volumeRatio": 1.520761727590811,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "FOMC 2024-03-20"
+      ]
+    },
+    {
+      "id": "ev_da2a4fec3c36",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-04-11",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 4.3%",
+        "fr": "AAPL varie de 4,3 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2024-04-11",
+        "ret": {
+          "d1": 0.043294741919922775,
+          "d5": 0.0013265798359864966,
+          "d20": 0.08918234442836459
+        },
+        "abnormal": {
+          "d1": 0.036110073969828016,
+          "d5": 0.035383511882254165,
+          "d20": 0.09958333835250947
+        },
+        "car": 0.032718274826602646,
+        "zScore": 3.8394529461623406,
+        "volumeRatio": 1.4990765569859348,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": []
+    },
+    {
+      "id": "ev_c15252299ac1",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-05-03",
+      "timestamp": "2024-05-02T20:30:34.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple jumps after releasing fiscal second-quarter results after the close",
+        "fr": "Apple bondit après la publication de ses résultats du deuxième trimestre fiscal"
+      },
+      "summary": {
+        "en": "After the close on May 2, 2024, Apple filed an 8-K (item 2.02) saying it had issued a press release on its results for the fiscal second quarter ended March 30, 2024. The stock opened 7.87% higher the next session and closed up 5.98%.",
+        "fr": "Le 2 mai 2024 après clôture, Apple a déposé un 8-K (item 2.02) annonçant la publication de ses résultats du deuxième trimestre fiscal clos le 30 mars 2024. Le titre a ouvert en hausse de 7,87 % à la séance suivante et a clôturé sur un gain de 5,98 %."
+      },
+      "reasoning": {
+        "en": "The earnings release came out after the close, right before the session, and matches the 7.87% opening gap, the +4.77% abnormal return (z-score 4.9) and volume at 2.7x normal. This points to a reaction specific to Apple's results. The filing does not include the press release itself, so the articles give no figures on the beat or miss against consensus, on guidance or on other announcements, and the exact driver inside the report cannot be confirmed. The May 3 Regulation FD filing on a derivative-suit settlement came out after that session's close and did not cause the move.",
+        "fr": "Les résultats, publiés après clôture juste avant la séance, coïncident avec un écart d’ouverture de 7,87 %, un rendement anormal de +4,77 % (score z de 4,9) et un volume 2,7 fois supérieur à la normale. La réaction est donc propre aux résultats d’Apple. Le dépôt ne contient pas le communiqué lui-même : les articles ne disent rien de la surprise sur résultats par rapport au consensus, des prévisions de la société ni d’éventuelles autres annonces, et le moteur précis de la hausse ne peut pas être confirmé. Le dépôt SEC (8-K) du 3 mai au titre de la Regulation FD, sur un accord dans des actions dérivées, a été publié après la clôture de cette séance et n’explique pas le mouvement."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000067/aapl-20240502.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2024-05-02T20:30:34.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.6,
+      "reaction": {
+        "sessionDate": "2024-05-03",
+        "ret": {
+          "d1": 0.059814067707419705,
+          "d5": 0.06671344208618368,
+          "d20": 0.11261182248728296
+        },
+        "abnormal": {
+          "d1": 0.047697519486908375,
+          "d5": 0.03943962717088283,
+          "d20": 0.07949475847271648
+        },
+        "car": 0.03197833685586688,
+        "zScore": 4.885315512756158,
+        "volumeRatio": 2.734407176785444,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "1974d50dd3b250b42ab4df0d8a150995c669c7e0",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:30.977Z"
+      }
+    },
+    {
+      "id": "ev_ba3e77678a8f",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-06-11",
+      "category": "other_catalyst",
+      "title": {
+        "en": "AAPL moves 7.3%",
+        "fr": "AAPL varie de 7,3 %"
+      },
+      "summary": {
+        "en": "No article was found for this session.",
+        "fr": "Aucun article n’a été trouvé pour cette séance."
+      },
+      "reasoning": {
+        "en": "The cause is unclear: there is no source to explain this move.",
+        "fr": "La cause reste incertaine : aucune source n’explique ce mouvement."
+      },
+      "sources": [],
+      "expectedImpact": "neutral",
+      "confidence": 0.1,
+      "reaction": {
+        "sessionDate": "2024-06-11",
+        "ret": {
+          "d1": 0.0726654459848286,
+          "d5": 0.12194611561600843,
+          "d20": 0.2063824221815327
+        },
+        "abnormal": {
+          "d1": 0.07077025270298398,
+          "d5": 0.09903188876238662,
+          "d20": 0.15229965700400636
+        },
+        "car": 0.0860330223988935,
+        "zScore": 6.821951801005587,
+        "volumeRatio": 3.2179319291428015,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": true,
+      "confoundedBy": [
+        "FOMC 2024-06-12"
+      ]
+    },
+    {
+      "id": "ev_f5c56b918b7d",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-08-02",
+      "timestamp": "2024-08-01T20:30:26.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple outperforms after fiscal Q3 results release; filing gives no figures",
+        "fr": "Apple surperforme après ses résultats du troisième trimestre, sans chiffres dans le dépôt"
+      },
+      "summary": {
+        "en": "After the close on August 1, 2024, Apple filed an 8-K (item 2.02) saying it had published a press release on results for its fiscal third quarter ended June 29, 2024. The press release itself (Exhibit 99.1) is not among the articles provided.",
+        "fr": "Le 1er août 2024 après clôture, Apple a déposé un formulaire 8-K (item 2.02) indiquant la publication d’un communiqué sur ses résultats du troisième trimestre fiscal clos le 29 juin 2024. Le communiqué lui-même (pièce 99.1) ne figure pas parmi les articles fournis."
+      },
+      "reasoning": {
+        "en": "The 8-K item 2.02 shows the quarterly results came out after the close, just before the session, so they are the likely catalyst for an abnormal return of +2.83% (z-score 2.4) on 2.0x normal volume. The raw return was only +0.69%, so the benchmark fell and Apple held up better than the market. The input has no EPS, revenue, guidance or consensus figures, so the size and direction of any earnings surprise cannot be checked. That limits confidence in the cause.",
+        "fr": "L’item 2.02 du 8-K montre que les résultats trimestriels sont sortis après clôture, juste avant la séance : c’est le catalyseur probable d’un rendement anormal de +2,83 % (score z de 2,4), avec un volume deux fois supérieur à la normale. Le rendement brut n’étant que de +0,69 %, l’indice de référence a reculé et Apple a mieux résisté que le marché. Aucun chiffre de BPA, de chiffre d’affaires, de prévisions de la société ou de consensus ne figure dans les éléments fournis : impossible donc de mesurer l’ampleur ou le sens de la surprise sur résultats, ce qui limite la confiance dans ce lien."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000080/aapl-20240801.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2024-08-01T20:30:26.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.5,
+      "reaction": {
+        "sessionDate": "2024-08-02",
+        "ret": {
+          "d1": 0.006893998982094196,
+          "d5": -0.023087956322583647,
+          "d20": 0.05357886457224814
+        },
+        "abnormal": {
+          "d1": 0.02825155696219612,
+          "d5": 0.004528116570864139,
+          "d20": 0.026833721667001452
+        },
+        "car": 0.013556936732470467,
+        "zScore": 2.3934164662924164,
+        "volumeRatio": 1.9920938018893937,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "b84b029a8764763dd8de815f5d7879e4f5f377f3",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:46.071Z"
+      }
+    },
+    {
+      "id": "ev_3e6afa17c1cd",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-08-27",
+      "timestamp": "2024-08-26T21:20:33.000Z",
+      "category": "scandal_governance",
+      "title": {
+        "en": "Apple announces planned CFO succession: Kevan Parekh to replace Luca Maestri",
+        "fr": "Apple organise la succession de son directeur financier : Kevan Parekh remplacera Luca Maestri"
+      },
+      "summary": {
+        "en": "In an 8-K filed after the close on August 26, 2024, Apple said CFO Luca Maestri will leave the role on January 1, 2025. As part of a planned succession, Kevan Parekh, Vice President of Financial Planning and Analysis, will take over, and Maestri will keep leading Corporate Services under Tim Cook.",
+        "fr": "Dans un dépôt SEC (8-K) publié après clôture le 26 août 2024, Apple a annoncé que son directeur financier Luca Maestri quittera ses fonctions le 1er janvier 2025. Dans le cadre d’une succession planifiée, Kevan Parekh, vice-président chargé de la planification et de l’analyse financières, prendra le relais, tandis que Luca Maestri restera à la tête des Corporate Services, sous l’autorité de Tim Cook."
+      },
+      "reasoning": {
+        "en": "The filing describes an orderly, internal succession with no word of disagreement, and Maestri stays at the company, so the news gives the market little reason to reprice the stock. The reaction matches: the abnormal return of +0.23% (z-score 0.2) on volume of 0.7x normal is not statistically significant, and the 6-session CAR of -0.94% is small. The announcement did not cause a measurable move.",
+        "fr": "Le dépôt décrit une succession interne et ordonnée, sans désaccord signalé, et Luca Maestri reste dans le groupe : la nouvelle ne justifie guère une réévaluation du titre. La réaction le confirme : le rendement anormal de +0,23 % (score z de 0,2), avec un volume à 0,7 fois la normale, n’est pas statistiquement significatif, et le rendement anormal cumulé (CAR) sur six séances de -0,94 % reste modeste. L’annonce n’a pas provoqué de mouvement mesurable."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036124038601/ny20033611x3_8k.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2024-08-26T21:20:33.000Z",
+          "title": "Apple Inc. 8-K: Departure or Appointment of Directors or Officers",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.3,
+      "reaction": {
+        "sessionDate": "2024-08-27",
+        "ret": {
+          "d1": 0.003775764036958007,
+          "d5": -0.019411869225302136,
+          "d20": 0.0008439943141436146
+        },
+        "abnormal": {
+          "d1": 0.0022519849197120156,
+          "d5": -0.0029356298878299956,
+          "d20": -0.022278614706476376
+        },
+        "car": -0.009415001319996423,
+        "zScore": 0.1916380344519908,
+        "volumeRatio": 0.6940775723771497,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "623529023ddd0e8a36269e9d107b6c25ca127732",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:44:45.463Z"
+      }
+    },
+    {
+      "id": "ev_7e056e7a0494",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2024-11-01",
+      "timestamp": "2024-10-31T20:30:25.000Z",
+      "category": "earnings",
+      "title": {
+        "en": "Apple slips after fiscal Q4 results; filing gives no figures",
+        "fr": "Apple recule après ses résultats du 4e trimestre fiscal, sans chiffres disponibles"
+      },
+      "summary": {
+        "en": "After the close on October 31, 2024, Apple filed an 8-K (item 2.02) announcing its results for the fourth fiscal quarter ended September 28, 2024. The filing only refers to the press release in Exhibit 99.1 and does not include the figures themselves.",
+        "fr": "Le 31 octobre 2024 après clôture, Apple a publié un dépôt SEC 8-K (item 2.02) annonçant ses résultats du quatrième trimestre fiscal clos le 28 septembre 2024. Le document se contente de renvoyer au communiqué de presse en pièce 99.1, sans en reprendre les chiffres."
+      },
+      "reasoning": {
+        "en": "The earnings release came after the close, just before the session, so it is the most likely catalyst for the abnormal return of -1.75% on 1.6x normal volume. The articles give no EPS, revenue, consensus or guidance figures, so they cannot show whether the results beat or missed expectations, or why the stock fell. The z-score of -1.5 is modest, and the 6-session CAR of -4.62% suggests other factors may also be at play.",
+        "fr": "La publication des résultats après clôture, juste avant la séance, en fait le catalyseur le plus probable du rendement anormal de -1,75 %, sur un volume 1,6 fois supérieur à la normale. Faute de chiffres sur le BPA, le chiffre d’affaires, le consensus ou les prévisions de la société, les articles ne permettent pas de dire si les résultats sont ressortis au-dessus ou en dessous des attentes, ni d’expliquer la baisse. Le score z de -1,5 reste modéré, et le CAR de -4,62 % sur six séances laisse penser que d’autres facteurs ont pu jouer."
+      },
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000120/aapl-20241031.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2024-10-31T20:30:25.000Z",
+          "title": "Apple Inc. 8-K: Results of Operations and Financial Condition",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.35,
+      "reaction": {
+        "sessionDate": "2024-11-01",
+        "ret": {
+          "d1": -0.013311296734712208,
+          "d5": 0.006923661053289676,
+          "d20": 0.05168177960423459
+        },
+        "abnormal": {
+          "d1": -0.017548974647663074,
+          "d5": -0.040680682348120153,
+          "d20": -0.00673299439898643
+        },
+        "car": -0.046239474581927745,
+        "zScore": -1.482343765622109,
+        "volumeRatio": 1.630641759000631,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "analyzer-v1",
+        "inputHash": "569841d39465c70e186e94efc73ca4cbde9c33cc",
+        "model": "claude-cli",
+        "at": "2026-11-19T14:45:00.979Z"
+      }
+    }
+  ],
+  "predictions": []
+}

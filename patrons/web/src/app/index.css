@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+@import '@toolbox/theme/theme.css';
+
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    margin: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  .sheet {
+    display: block;
+    width: 210mm;
+    height: 297mm;
+    break-after: page;
+  }
+  .sheet:last-child {
+    break-after: auto;
+  }
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "ticker": "NVDA",
+    "at": "2024-01-15T09:00:00+00:00",
+    "from": "2023-01-01",
+    "to": "2023-12-31",
+    "moves": 9,
+    "events": {
+      "added": 7,
+      "updated": 0
+    },
+    "predictions": {
+      "added": 7,
+      "updated": 0,
+      "scored": 5
+    },
+    "llmCalls": 18,
+    "llmCacheHits": 0,
+    "fmpCalls": 41,
+    "warnings": [
+      "2 articles behind a paywall: used the FMP snippet only"
+    ]
+  },
+  {
+    "ticker": "AAPL",
+    "at": "2024-01-16T09:00:00+00:00",
+    "from": "2023-01-01",
+    "to": "2023-12-31",
+    "moves": 11,
+    "events": {
+      "added": 8,
+      "updated": 0
+    },
+    "predictions": {
+      "added": 5,
+      "updated": 0,
+      "scored": 5
+    },
+    "llmCalls": 21,
+    "llmCacheHits": 2,
+    "fmpCalls": 38,
+    "warnings": []
+  },
+  {
+    "ticker": "ASML",
+    "at": "2024-01-17T09:00:00+00:00",
+    "from": "2023-01-01",
+    "to": "2023-12-31",
+    "moves": 8,
+    "events": {
+      "added": 7,
+      "updated": 0
+    },
+    "predictions": {
+      "added": 3,
+      "updated": 0,
+      "scored": 3
+    },
+    "llmCalls": 15,
+    "llmCacheHits": 0,
+    "fmpCalls": 33,
+    "warnings": [
+      "ev_asml_20231018_earn overlaps ev_2023_1017_export_curbs: marked as confounded",
+      "3 Dutch-language articles read from GDELT snippets only"
+    ]
+  }
+]

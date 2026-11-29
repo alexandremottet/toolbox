@@ -1,0 +1,51 @@
+[
+  {
+    "id": "tr_nvda_1",
+    "ticker": "NVDA",
+    "start": "2023-01-03",
+    "end": "2023-08-31",
+    "direction": "up",
+    "changePct": 2.4478,
+    "maxDrawdownPct": -0.0102,
+    "drivers": [
+      "ev_nvda_20230524_guid",
+      "ev_nvda_20230529_computex"
+    ],
+    "reason": {
+      "en": "Generative-AI demand for data-centre GPUs: the May guidance reset every estimate.",
+      "fr": "La demande de GPU pour l’IA générative : la prévision de mai a remis à zéro toutes les estimations."
+    }
+  },
+  {
+    "id": "tr_nvda_2",
+    "ticker": "NVDA",
+    "start": "2023-09-01",
+    "end": "2023-10-26",
+    "direction": "down",
+    "changePct": -0.1825,
+    "maxDrawdownPct": -0.1825,
+    "drivers": [
+      "ev_2023_1017_export_curbs"
+    ],
+    "reason": {
+      "en": "Higher long-term rates and new US export curbs on China.",
+      "fr": "Hausse des taux longs et nouvelles restrictions américaines vers la Chine."
+    }
+  },
+  {
+    "id": "tr_nvda_3",
+    "ticker": "NVDA",
+    "start": "2023-10-27",
+    "end": "2023-12-29",
+    "direction": "up",
+    "changePct": 0.228,
+    "maxDrawdownPct": -0.0724,
+    "drivers": [
+      "ev_nvda_20231121_earn"
+    ],
+    "reason": {
+      "en": "Year-end rally as rate-cut hopes return.",
+      "fr": "Rallye de fin d’année avec le retour des espoirs de baisse des taux."
+    }
+  }
+]

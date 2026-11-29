@@ -1,0 +1,29 @@
+[
+	{
+		"symbol": "NVDA",
+		"date": "2027-02-24",
+		"epsActual": null,
+		"epsEstimated": 2.72,
+		"revenueActual": null,
+		"revenueEstimated": 130893300000,
+		"lastUpdated": "2026-11-19"
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2026-11-17",
+		"epsActual": 2.68,
+		"epsEstimated": 2.49,
+		"revenueActual": 115844000000,
+		"revenueEstimated": 109280400000,
+		"lastUpdated": "2026-11-19"
+	},
+	{
+		"symbol": "NVDA",
+		"date": "2026-08-26",
+		"epsActual": 2.22,
+		"epsEstimated": 2.09,
+		"revenueActual": 96221000000,
+		"revenueEstimated": 92212870000,
+		"lastUpdated": "2026-11-19"
+	}
+]

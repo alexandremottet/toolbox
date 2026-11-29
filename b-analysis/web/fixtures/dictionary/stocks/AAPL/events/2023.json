@@ -1,0 +1,716 @@
+{
+  "ticker": "AAPL",
+  "year": 2023,
+  "events": [
+    {
+      "id": "ev_aapl_20230202_earn",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-02-02",
+      "timestamp": "2023-02-02T16:30:00-05:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q1 FY23: first revenue miss since 2016, stock rises",
+        "fr": "T1 2023 : premier CA sous le consensus depuis 2016, l’action monte"
+      },
+      "summary": {
+        "en": "Revenue of $117.2B missed the $121.1B consensus and EPS of $1.88 missed too, hurt by iPhone 14 Pro supply problems in China. Tim Cook said supply was back to normal.",
+        "fr": "Un CA de 117,2 Md$ sous le consensus de 121,1 Md$ et un BPA de 1,88 $ également décevant, pénalisés par les problèmes de production des iPhone 14 Pro en Chine. Tim Cook a indiqué que l’offre était revenue à la normale."
+      },
+      "reasoning": {
+        "en": "The miss was known: Foxconn’s Zhengzhou shutdowns had been reported for weeks and estimates had been cut. Buyers focused on the supply recovery and record services revenue, and the stock rose with a strong market.",
+        "fr": "La déception était connue : les fermetures de Foxconn à Zhengzhou étaient rapportées depuis des semaines et les estimations avaient baissé. Les acheteurs ont retenu la reprise de l’offre et les services record, et l’action a monté avec un marché porteur."
+      },
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/02/apple-reports-first-quarter-results/",
+          "publisher": "Apple Newsroom",
+          "publishedAt": "2023-02-02T16:30:00-05:00",
+          "title": "Apple reports first quarter results",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000003/0000320193-23-000003-index.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-02-02T16:31:00-05:00",
+          "title": "Apple Inc. 8-K, Item 2.02 Results of Operations",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        },
+        {
+          "url": "https://www.bloomberg.com/news/articles/2023-02-02/apple-aapl-q1-earnings",
+          "publisher": "Bloomberg",
+          "publishedAt": "2023-02-02T17:05:00-05:00",
+          "title": "Apple misses on sales for first time since 2016 as iPhone stumbles",
+          "language": "en",
+          "kind": "fmp_news",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "down",
+      "confidence": 0.72,
+      "reaction": {
+        "sessionDate": "2023-02-03",
+        "ret": {
+          "d1": 0.0244,
+          "d5": 0.0248,
+          "d20": 0.0542
+        },
+        "abnormal": {
+          "d1": 0.0361,
+          "d5": 0.0407,
+          "d20": 0.1275
+        },
+        "car": 0.0462,
+        "zScore": 5,
+        "volumeRatio": 2.3,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 121100000000,
+          "actual": 117150000000,
+          "surprisePct": -0.033
+        },
+        {
+          "kind": "eps",
+          "expected": 1.94,
+          "actual": 1.88,
+          "surprisePct": -0.031
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-16T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_aapl_20230504_earn",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-05-04",
+      "timestamp": "2023-05-04T16:30:00-04:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q2 FY23 beat and a $90B buyback",
+        "fr": "T2 2023 au-dessus du consensus et rachat de 90 Md$"
+      },
+      "summary": {
+        "en": "Revenue of $94.8B beat a $92.9B consensus, iPhone sales grew despite a weak smartphone market, and the board approved a $90B buyback.",
+        "fr": "CA de 94,8 Md$ contre 92,9 Md$ attendus, ventes d’iPhone en hausse malgré un marché des smartphones faible, et un programme de rachat de 90 Md$."
+      },
+      "reasoning": {
+        "en": "A clean beat on the line that mattered (iPhone) after two soft quarters, plus a buyback in line with the prior year.",
+        "fr": "Une surprise nette sur la ligne qui comptait (iPhone) après deux trimestres mous, plus un rachat comparable à l’an passé."
+      },
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/05/apple-reports-second-quarter-results/",
+          "publisher": "Apple Newsroom",
+          "publishedAt": "2023-05-04T16:30:00-04:00",
+          "title": "Apple reports second quarter results",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.theverge.com/2023/5/4/apple-q2-2023-earnings-iphone",
+          "publisher": "The Verge",
+          "publishedAt": "2023-05-04T17:20:00-04:00",
+          "title": "Apple’s iPhone sales held up better than expected",
+          "language": "en",
+          "kind": "gdelt",
+          "bodySource": "publisher"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.84,
+      "reaction": {
+        "sessionDate": "2023-05-05",
+        "ret": {
+          "d1": 0.0469,
+          "d5": 0.054,
+          "d20": 0.0914
+        },
+        "abnormal": {
+          "d1": 0.0266,
+          "d5": 0.035,
+          "d20": 0.0325
+        },
+        "car": 0.0335,
+        "zScore": 3.7,
+        "volumeRatio": 1.8,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 92960000000,
+          "actual": 94840000000,
+          "surprisePct": 0.02
+        },
+        {
+          "kind": "eps",
+          "expected": 1.43,
+          "actual": 1.52,
+          "surprisePct": 0.063
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-16T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_aapl_20230605_visionpro",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-06-05",
+      "timestamp": "2023-06-05T13:00:00-04:00",
+      "category": "product_launch",
+      "title": {
+        "en": "WWDC: Vision Pro headset unveiled at $3,499",
+        "fr": "WWDC : présentation du casque Vision Pro à 3 499 $"
+      },
+      "summary": {
+        "en": "Apple’s first new product category since the Watch. The stock hit a record intraday before the keynote, then closed lower.",
+        "fr": "Première nouvelle catégorie de produits depuis la Watch. L’action a touché un record en séance avant la keynote, puis a clôturé en baisse."
+      },
+      "reasoning": {
+        "en": "Sell the news: the headset had leaked for months, and its price and 2024 ship date pushed any revenue impact out.",
+        "fr": "Vendre la nouvelle : le casque fuitait depuis des mois, et son prix comme sa sortie en 2024 repoussaient tout effet sur le CA."
+      },
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/06/introducing-apple-vision-pro/",
+          "publisher": "Apple Newsroom",
+          "publishedAt": "2023-06-05T13:00:00-04:00",
+          "title": "Introducing Apple Vision Pro",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://financialmodelingprep.com/market-news/apple-vision-pro-reaction",
+          "publisher": "FMP",
+          "publishedAt": "2023-06-05T16:30:00-04:00",
+          "title": "Apple slips after Vision Pro reveal despite record open",
+          "language": "en",
+          "kind": "fmp_article",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.58,
+      "reaction": {
+        "sessionDate": "2023-06-05",
+        "ret": {
+          "d1": -0.0076,
+          "d5": -0.0052,
+          "d20": 0.0363
+        },
+        "abnormal": {
+          "d1": -0.0082,
+          "d5": -0.008,
+          "d20": -0.0062
+        },
+        "car": -0.0071,
+        "zScore": -1.1,
+        "volumeRatio": 1.5,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-16T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_aapl_20230803_earn",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-08-03",
+      "timestamp": "2023-08-03T16:30:00-04:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q3 FY23: EPS beat, third quarter of falling sales",
+        "fr": "T3 2023 : BPA au-dessus, troisième trimestre de baisse des ventes"
+      },
+      "summary": {
+        "en": "EPS of $1.26 beat $1.19 and services hit a record, but revenue fell for a third quarter and the September-quarter outlook was soft.",
+        "fr": "BPA de 1,26 $ contre 1,19 $ attendu et services record, mais le CA a baissé pour le troisième trimestre et la prévision pour septembre était terne."
+      },
+      "reasoning": {
+        "en": "On paper a beat; in practice the guide implied a fourth quarter of decline while the stock traded near 30 times earnings. Good news, price down: the reaction measures what was priced in, not the headline.",
+        "fr": "Sur le papier une bonne surprise ; en pratique la prévision annonçait un quatrième trimestre de baisse alors que l’action cotait près de 30 fois les bénéfices. Bonne nouvelle, cours en baisse : la réaction mesure ce qui était intégré, pas le titre."
+      },
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/08/apple-reports-third-quarter-results/",
+          "publisher": "Apple Newsroom",
+          "publishedAt": "2023-08-03T16:30:00-04:00",
+          "title": "Apple reports third quarter results",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000077/0000320193-23-000077-index.htm",
+          "publisher": "SEC EDGAR",
+          "publishedAt": "2023-08-04T18:04:00-04:00",
+          "title": "Apple Inc. 10-Q for the quarter ended July 1, 2023",
+          "language": "en",
+          "kind": "sec_filing",
+          "bodySource": "filing"
+        },
+        {
+          "url": "https://www.lemonde.fr/economie/article/2023/08/04/apple-ventes",
+          "publisher": "Le Monde",
+          "publishedAt": "2023-08-04T08:12:00+02:00",
+          "title": "Apple voit ses ventes reculer pour le troisième trimestre consécutif",
+          "language": "fr",
+          "kind": "gdelt",
+          "bodySource": "snippet"
+        }
+      ],
+      "expectedImpact": "up",
+      "confidence": 0.66,
+      "reaction": {
+        "sessionDate": "2023-08-04",
+        "ret": {
+          "d1": -0.048,
+          "d5": -0.0715,
+          "d20": -0.0087
+        },
+        "abnormal": {
+          "d1": -0.0437,
+          "d5": -0.062,
+          "d20": 0.0034
+        },
+        "car": -0.0566,
+        "zScore": -6.1,
+        "volumeRatio": 2,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 81690000000,
+          "actual": 81800000000,
+          "surprisePct": 0.001
+        },
+        {
+          "kind": "eps",
+          "expected": 1.19,
+          "actual": 1.26,
+          "surprisePct": 0.059
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-16T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_aapl_20230906_china",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-09-06",
+      "timestamp": "2023-09-06T07:30:00-04:00",
+      "category": "legal_regulatory",
+      "title": {
+        "en": "Reports of a Chinese government iPhone ban",
+        "fr": "Informations sur une interdiction de l’iPhone dans l’administration chinoise"
+      },
+      "summary": {
+        "en": "The Wall Street Journal reported that Beijing told central-government staff not to use iPhones at work, followed by reports the ban could widen to state firms.",
+        "fr": "Le Wall Street Journal a rapporté que Pékin avait demandé aux fonctionnaires de ne plus utiliser d’iPhone au travail, puis que l’interdiction pourrait s’étendre aux entreprises publiques."
+      },
+      "reasoning": {
+        "en": "Greater China is about a fifth of Apple’s sales. Two down sessions erased about $190B of market value, far more than the plausible revenue at risk: the move priced a policy risk, not a forecast cut.",
+        "fr": "La Grande Chine pèse environ un cinquième des ventes d’Apple. Deux séances de baisse ont effacé environ 190 Md$ de capitalisation, bien plus que le CA réellement menacé : le mouvement intègre un risque politique, pas une baisse de prévisions."
+      },
+      "sources": [
+        {
+          "url": "https://www.wsj.com/world/china/china-bans-iphone-use-for-government-officials",
+          "publisher": "The Wall Street Journal",
+          "publishedAt": "2023-09-06T06:00:00-04:00",
+          "title": "China Bans iPhone Use for Government Officials at Work",
+          "language": "en",
+          "kind": "gdelt",
+          "bodySource": "snippet"
+        },
+        {
+          "url": "https://www.reuters.com/technology/apple-shares-china-iphone-ban-2023-09-07/",
+          "publisher": "Reuters",
+          "publishedAt": "2023-09-07T10:15:00-04:00",
+          "title": "Apple shares slide on reports of wider China iPhone curbs",
+          "language": "en",
+          "kind": "fmp_news",
+          "bodySource": "publisher"
+        }
+      ],
+      "expectedImpact": "down",
+      "confidence": 0.8,
+      "reaction": {
+        "sessionDate": "2023-09-06",
+        "ret": {
+          "d1": -0.0358,
+          "d5": -0.0706,
+          "d20": -0.0896
+        },
+        "abnormal": {
+          "d1": -0.0355,
+          "d5": -0.0656,
+          "d20": -0.049
+        },
+        "car": -0.0655,
+        "zScore": -4.9,
+        "volumeRatio": 1.9,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-16T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_aapl_20230912_iphone15",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-09-12",
+      "timestamp": "2023-09-12T13:00:00-04:00",
+      "category": "product_launch",
+      "title": {
+        "en": "iPhone 15 event: USB-C and titanium Pro",
+        "fr": "Keynote iPhone 15 : USB-C et Pro en titane"
+      },
+      "summary": {
+        "en": "A widely expected refresh with unchanged US prices for most models.",
+        "fr": "Un renouvellement largement attendu, avec des prix américains inchangés pour la plupart des modèles."
+      },
+      "reasoning": {
+        "en": "Nothing new for the numbers; the stock was still digesting the China headlines.",
+        "fr": "Rien de neuf pour les chiffres ; l’action digérait encore les nouvelles venues de Chine."
+      },
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/",
+          "publisher": "Apple Newsroom",
+          "publishedAt": "2023-09-12T13:00:00-04:00",
+          "title": "Apple unveils iPhone 15 Pro and iPhone 15 Pro Max",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.5,
+      "reaction": {
+        "sessionDate": "2023-09-12",
+        "ret": {
+          "d1": -0.0171,
+          "d5": -0.0172,
+          "d20": -0.049
+        },
+        "abnormal": {
+          "d1": -0.0152,
+          "d5": -0.004,
+          "d20": -0.0208
+        },
+        "car": -0.0025,
+        "zScore": -2.1,
+        "volumeRatio": 1.3,
+        "benchmark": "SPY"
+      },
+      "expectations": [],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-16T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "ev_aapl_20231102_earn",
+      "tickers": [
+        "AAPL"
+      ],
+      "date": "2023-11-02",
+      "timestamp": "2023-11-02T16:30:00-04:00",
+      "category": "earnings",
+      "title": {
+        "en": "Q4 FY23: small beat, soft holiday guide",
+        "fr": "T4 2023 : légère surprise, prévision terne pour les fêtes"
+      },
+      "summary": {
+        "en": "Revenue of $89.5B was a hair above consensus, but Apple guided December-quarter sales flat and China sales fell 2.5%.",
+        "fr": "CA de 89,5 Md$ très légèrement au-dessus du consensus, mais Apple a prévu des ventes stables pour le trimestre de décembre et la Chine a reculé de 2,5 %."
+      },
+      "reasoning": {
+        "en": "Guidance mattered more than the quarter; the dip was small because the market had rallied hard that week.",
+        "fr": "La prévision a compté davantage que le trimestre ; le repli est resté limité car le marché avait fortement monté cette semaine-là."
+      },
+      "sources": [
+        {
+          "url": "https://www.apple.com/newsroom/2023/11/apple-reports-fourth-quarter-results/",
+          "publisher": "Apple Newsroom",
+          "publishedAt": "2023-11-02T16:30:00-04:00",
+          "title": "Apple reports fourth quarter results",
+          "language": "en",
+          "kind": "fmp_press",
+          "bodySource": "fmp"
+        },
+        {
+          "url": "https://financialmodelingprep.com/market-news/apple-q4-2023-recap",
+          "publisher": "FMP",
+          "publishedAt": "2023-11-02T19:10:00-04:00",
+          "title": "Apple’s flat holiday guide overshadows a quiet beat",
+          "language": "en",
+          "kind": "fmp_article",
+          "bodySource": "fmp"
+        }
+      ],
+      "expectedImpact": "neutral",
+      "confidence": 0.62,
+      "reaction": {
+        "sessionDate": "2023-11-03",
+        "ret": {
+          "d1": -0.0052,
+          "d5": 0.0018,
+          "d20": 0.0886
+        },
+        "abnormal": {
+          "d1": -0.0088,
+          "d5": -0.0348,
+          "d20": -0.0278
+        },
+        "car": -0.0362,
+        "zScore": -1.2,
+        "volumeRatio": 1.3,
+        "benchmark": "SPY"
+      },
+      "expectations": [
+        {
+          "kind": "revenue",
+          "expected": 89280000000,
+          "actual": 89500000000,
+          "surprisePct": 0.002
+        },
+        {
+          "kind": "eps",
+          "expected": 1.39,
+          "actual": 1.46,
+          "surprisePct": 0.05
+        }
+      ],
+      "confounded": false,
+      "confoundedBy": [],
+      "analysis": {
+        "promptVersion": "events-v3",
+        "inputHash": "fixture",
+        "model": "claude-cli",
+        "at": "2024-01-16T09:00:00+00:00"
+      }
+    }
+  ],
+  "predictions": [
+    {
+      "id": "pr_aapl_01",
+      "eventId": "ev_aapl_20230202_earn",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://orchardnotes.example.com/aapl-q1-preview",
+        "publisher": "Orchard Capital Notes",
+        "publishedAt": "2023-01-30T08:00:00-05:00",
+        "title": "Apple Q1 preview: the China hit is not priced",
+        "language": "en",
+        "kind": "fmp_news",
+        "bodySource": "publisher"
+      },
+      "claim": {
+        "en": "AAPL will fall after Q1 earnings on the iPhone supply miss",
+        "fr": "AAPL baissera après le T1 à cause du manque d’iPhone"
+      },
+      "quote": "Consensus still underestimates the Zhengzhou hit. We expect a down move on the print.",
+      "direction": "down",
+      "horizonDays": 5,
+      "confidence": 0.6,
+      "outcome": {
+        "measuredAt": "2023-02-03",
+        "actual": 154.5,
+        "changePct": 0.0398,
+        "abnormalPct": 0.0443,
+        "baselineHitRate": 0.44
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "pr_aapl_02",
+      "eventId": "ev_aapl_20230605_visionpro",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://techledger.example.com/vision-pro-catalyst",
+        "publisher": "Tech Ledger",
+        "publishedAt": "2023-06-01T09:00:00-04:00",
+        "title": "Vision Pro is the next catalyst",
+        "language": "en",
+        "kind": "gdelt",
+        "bodySource": "publisher"
+      },
+      "claim": {
+        "en": "The headset reveal will push AAPL to a new high in June",
+        "fr": "La présentation du casque portera AAPL à un nouveau record en juin"
+      },
+      "quote": "Expect the reveal to re-rate the stock; new highs before the end of June.",
+      "direction": "up",
+      "horizonDays": 20,
+      "target": {
+        "metric": "price",
+        "value": 190,
+        "currency": "USD"
+      },
+      "confidence": 0.55,
+      "outcome": {
+        "measuredAt": "2023-06-29",
+        "actual": 186.64,
+        "changePct": 0.0328,
+        "abnormalPct": -0.0131,
+        "baselineHitRate": 0.57
+      },
+      "verdict": "right"
+    },
+    {
+      "id": "pr_aapl_03",
+      "eventId": "ev_aapl_20230803_earn",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://financialmodelingprep.com/market-news/orchard-aapl-q3",
+        "publisher": "Orchard Capital Notes",
+        "publishedAt": "2023-07-31T08:00:00-04:00",
+        "title": "Q3 preview: services carry the quarter",
+        "language": "en",
+        "kind": "fmp_article",
+        "bodySource": "fmp"
+      },
+      "claim": {
+        "en": "AAPL will rise after Q3 earnings on record services",
+        "fr": "AAPL montera après le T3 grâce aux services record"
+      },
+      "quote": "Services growth makes a beat likely, and the stock should follow.",
+      "direction": "up",
+      "horizonDays": 10,
+      "confidence": 0.6,
+      "outcome": {
+        "measuredAt": "2023-08-11",
+        "actual": 177.79,
+        "changePct": -0.0949,
+        "abnormalPct": -0.0597,
+        "baselineHitRate": 0.56
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "pr_aapl_04",
+      "eventId": "ev_aapl_20230906_china",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://techledger.example.com/aapl-china-overdone",
+        "publisher": "Tech Ledger",
+        "publishedAt": "2023-09-07T12:00:00-04:00",
+        "title": "The China sell-off is overdone",
+        "language": "en",
+        "kind": "fmp_news",
+        "bodySource": "snippet"
+      },
+      "claim": {
+        "en": "AAPL will recover its China losses within a month",
+        "fr": "AAPL effacera ses pertes liées à la Chine en un mois"
+      },
+      "quote": "The ban touches a few hundred thousand phones. Buy the panic.",
+      "direction": "up",
+      "horizonDays": 20,
+      "target": {
+        "metric": "price",
+        "value": 189,
+        "currency": "USD"
+      },
+      "confidence": 0.5,
+      "outcome": {
+        "measuredAt": "2023-10-04",
+        "actual": 171.53,
+        "changePct": -0.0622,
+        "abnormalPct": -0.0222,
+        "baselineHitRate": 0.55
+      },
+      "verdict": "wrong"
+    },
+    {
+      "id": "pr_aapl_05",
+      "ticker": "AAPL",
+      "source": {
+        "url": "https://orchardnotes.example.com/aapl-year-end",
+        "publisher": "Orchard Capital Notes",
+        "publishedAt": "2023-11-06T08:00:00-05:00",
+        "title": "Year-end: Apple back to highs",
+        "language": "en",
+        "kind": "gdelt",
+        "bodySource": "snippet"
+      },
+      "claim": {
+        "en": "AAPL will set a new high before year-end",
+        "fr": "AAPL battra un record avant la fin de l’année"
+      },
+      "quote": "Seasonality and buybacks put a new high within reach by Christmas.",
+      "direction": "up",
+      "horizonDays": 30,
+      "target": {
+        "metric": "price",
+        "value": 198,
+        "currency": "USD"
+      },
+      "confidence": 0.5,
+      "outcome": {
+        "measuredAt": "2023-12-18",
+        "actual": 197.13,
+        "changePct": 0.1159,
+        "abnormalPct": -0.0248,
+        "baselineHitRate": 0.58
+      },
+      "verdict": "right"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+[
+  {
+    "id": "tr_cf636fe9fbf9",
+    "ticker": "AAPL",
+    "start": "2022-08-17",
+    "end": "2023-01-05",
+    "direction": "down",
+    "changePct": -0.2826163198503624,
+    "maxDrawdownPct": 0.12691029900332218,
+    "drivers": [
+      "ev_9dbfe0f5c705"
+    ],
+    "reason": {
+      "en": "The only driver event on record is an unexplained 3.7% drop on 3 January 2023, at the very end of the window, with no article found for that session. The events given do not explain the broader decline.",
+      "fr": "Le seul événement moteur recensé est un recul inexpliqué de 3,7 % le 3 janvier 2023, en toute fin de période, sans aucun article trouvé pour cette séance de bourse. Les événements fournis n’expliquent donc pas la tendance baissière dans son ensemble."
+    }
+  },
+  {
+    "id": "tr_b4461e6912cf",
+    "ticker": "AAPL",
+    "start": "2023-01-05",
+    "end": "2023-12-14",
+    "direction": "up",
+    "changePct": 0.5935794019392162,
+    "maxDrawdownPct": 0.14931237721021606,
+    "drivers": [
+      "ev_c99b16440eee",
+      "ev_5edcfaed6ea9",
+      "ev_fa1bbad90097",
+      "ev_f6b673dc4bd9"
+    ],
+    "reason": {
+      "en": "The uptrend was driven mainly by strong reactions to Apple's fiscal first- and second-quarter results, with an abnormal return of +3.83% after the February release and a 4.69% gain after the May release. Declines after the fiscal third- and fourth-quarter results in August and November did not reverse the trend.",
+      "fr": "La tendance haussière a surtout été portée par l’accueil favorable réservé aux résultats des premier et deuxième trimestres de l’exercice d’Apple, avec un rendement anormal de +3,83 % après la publication de février et une hausse de 4,69 % après celle de mai. Les replis qui ont suivi les résultats des troisième et quatrième trimestres, en août et en novembre, n’ont pas inversé la tendance."
+    }
+  },
+  {
+    "id": "tr_1978c591546f",
+    "ticker": "AAPL",
+    "start": "2023-12-14",
+    "end": "2024-04-19",
+    "direction": "down",
+    "changePct": -0.16607015032211891,
+    "maxDrawdownPct": 0.07726713630772664,
+    "drivers": [
+      "ev_78682a16d7e2",
+      "ev_da2a4fec3c36",
+      "ev_3b76939ae72f"
+    ],
+    "reason": {
+      "en": "The only identified catalyst was a decline after the fiscal Q1 results on February 1, 2024, but the filing gave no figures to explain it; the other large moves (-4.1% on March 21, +4.3% on April 11) have no news behind them, so the downtrend has no clear cause in the events.",
+      "fr": "Seul catalyseur identifié, le repli qui a suivi la publication des résultats du premier trimestre fiscal, le 1er février 2024 après clôture, sans que le dépôt SEC (8-K) ne livre de chiffres pour l’expliquer ; les autres fortes variations (-4,1 % le 21 mars, +4,3 % le 11 avril) ne s’appuient sur aucune nouvelle, et la tendance baissière n’a donc pas de cause claire dans les événements."
+    }
+  },
+  {
+    "id": "tr_ba9b2ea6eb8e",
+    "ticker": "AAPL",
+    "start": "2024-04-19",
+    "end": "2024-12-26",
+    "direction": "up",
+    "changePct": 0.5754751686082158,
+    "maxDrawdownPct": 0.11749774125543178,
+    "drivers": [
+      "ev_ba3e77678a8f",
+      "ev_7e056e7a0494",
+      "ev_c15252299ac1",
+      "ev_f5c56b918b7d",
+      "ev_3e6afa17c1cd"
+    ],
+    "reason": {
+      "en": "Results for the fiscal second and third quarters both lifted the stock, starting with a jump of nearly 6% in early May, and a 7.3% one-day move on June 11, for which no news was found, added to the gains. The planned CFO handover from Luca Maestri to Kevan Parekh and a dip after fiscal fourth-quarter results did not stop the 57.55% rally.",
+      "fr": "Les résultats des deuxième et troisième trimestres de l’exercice ont tous deux porté le titre, à commencer par un bond de près de 6 % début mai, et une hausse de 7,3 % en une séance le 11 juin, sans nouvelle identifiée, a amplifié le mouvement. Ni la succession programmée de Luca Maestri par Kevan Parekh à la direction financière, ni le léger repli après les résultats du quatrième trimestre n’ont enrayé ce rallye de 57,55 %."
+    }
+  },
+  {
+    "id": "tr_2c95cacf7599",
+    "ticker": "AAPL",
+    "start": "2024-12-26",
+    "end": "2025-04-08",
+    "direction": "down",
+    "changePct": -0.3335927770859277,
+    "maxDrawdownPct": 0.11106080499841542,
+    "drivers": [
+      "ev_64de82f0377a",
+      "ev_c8fa526b1d0d",
+      "ev_71565efa45dd",
+      "ev_091007357441",
+      "ev_e3563af2f0df",
+      "ev_e960dc8b5419",
+      "ev_39850cc2665c",
+      "ev_de9d7885c8e5"
+    ],
+    "reason": {
+      "en": "The provided events do not explain the decline: the three largest drops (−4.0% on January 16, −9.2% on April 3 and −5.0% on April 8) came on sessions with no article. The fiscal first-quarter results released on January 30 barely moved the stock against the market, so they did not reverse the downtrend.",
+      "fr": "Les événements fournis n’expliquent pas ce repli : les trois plus fortes baisses (−4,0 % le 16 janvier, −9,2 % le 3 avril et −5,0 % le 8 avril) sont survenues lors de séances sans aucun article. Les résultats du premier trimestre fiscal, publiés le 30 janvier, n’ont guère fait bouger le titre par rapport au marché et n’ont donc pas inversé la tendance baissière."
+    }
+  },
+  {
+    "id": "tr_075c53b74ccf",
+    "ticker": "AAPL",
+    "start": "2025-04-08",
+    "end": "2026-11-13",
+    "direction": "up",
+    "changePct": 1.080530249941602,
+    "maxDrawdownPct": 0.13800841514726503,
+    "drivers": [
+      "ev_220fc3f2b572",
+      "ev_352eaf8ba365",
+      "ev_84612e028e83",
+      "ev_a95f1420b143",
+      "ev_fb1b50ac9efc",
+      "ev_d3887148c6fb",
+      "ev_da91578458cc",
+      "ev_9035c038bcba",
+      "ev_d9313b8fc878",
+      "ev_ef4af04ea679"
+    ],
+    "reason": {
+      "en": "The events give no clear driver of the 108% rally: the largest moves, on August 6, 2025 (+5.1%) and June 26, 2026 (+3.1%), came with no news found, and the 8-K results filings in May and August 2025 included no figures. The one detailed catalyst went against the trend, as the stock fell 7.35% on July 31, 2026 even though fiscal Q3 EPS ($2.02 vs $1.89) and revenue beat consensus.",
+      "fr": "Les événements ne permettent pas d’expliquer clairement cette hausse de 108 % : les plus fortes séances, le 6 août 2025 (+5,1 %) et le 26 juin 2026 (+3,1 %), ne sont liées à aucune information, et les dépôts SEC (8-K) de résultats de mai et d’août 2025 ne donnaient aucun chiffre. Le seul catalyseur détaillé est allé à rebours de la tendance : le titre a reculé de 7,35 % le 31 juillet 2026, alors que le BPA (2,02 $ contre 1,89 $ attendu) et le chiffre d’affaires du troisième trimestre fiscal étaient au-dessus du consensus."
+    }
+  }
+]

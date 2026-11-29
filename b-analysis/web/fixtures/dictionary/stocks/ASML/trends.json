@@ -1,0 +1,50 @@
+[
+  {
+    "id": "tr_asml_1",
+    "ticker": "ASML",
+    "start": "2023-01-03",
+    "end": "2023-07-18",
+    "direction": "up",
+    "changePct": 0.3473,
+    "maxDrawdownPct": -0.0527,
+    "drivers": [
+      "ev_asml_20230125_earn"
+    ],
+    "reason": {
+      "en": "Record backlog and the AI capex wave.",
+      "fr": "Carnet de commandes record et vague d’investissements dans l’IA."
+    }
+  },
+  {
+    "id": "tr_asml_2",
+    "ticker": "ASML",
+    "start": "2023-07-19",
+    "end": "2023-10-31",
+    "direction": "down",
+    "changePct": -0.1567,
+    "maxDrawdownPct": -0.1567,
+    "drivers": [
+      "ev_asml_20230719_earn",
+      "ev_2023_1017_export_curbs",
+      "ev_asml_20231018_earn"
+    ],
+    "reason": {
+      "en": "A flat 2024 and export controls on China.",
+      "fr": "Une année 2024 stable et les contrôles à l’exportation vers la Chine."
+    }
+  },
+  {
+    "id": "tr_asml_3",
+    "ticker": "ASML",
+    "start": "2023-11-01",
+    "end": "2023-12-29",
+    "direction": "up",
+    "changePct": 0.264,
+    "maxDrawdownPct": -0.0002,
+    "drivers": [],
+    "reason": {
+      "en": "Year-end rally as rate-cut hopes return.",
+      "fr": "Rallye de fin d’année avec le retour des espoirs de baisse des taux."
+    }
+  }
+]

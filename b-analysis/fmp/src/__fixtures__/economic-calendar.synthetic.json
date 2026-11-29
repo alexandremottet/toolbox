@@ -1,0 +1,15 @@
+[
+	{
+		"date": "2023-05-10 12:30:00",
+		"country": "US",
+		"event": "CPI (YoY) (Apr)",
+		"currency": "USD",
+		"previous": 5,
+		"estimate": 5,
+		"actual": 4.9,
+		"change": -0.1,
+		"impact": "High",
+		"changePercentage": -2,
+		"unit": "%"
+	}
+]

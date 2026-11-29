@@ -1,0 +1,38 @@
+[
+	{
+		"symbol": "^GSPC",
+		"date": "2023-01-05",
+		"open": 3839.74,
+		"high": 3839.74,
+		"low": 3802.42,
+		"close": 3808.1,
+		"volume": 3893450000,
+		"change": -31.64,
+		"changePercent": -0.82401,
+		"vwap": 3816.75
+	},
+	{
+		"symbol": "^GSPC",
+		"date": "2023-01-04",
+		"open": 3840.36,
+		"high": 3873.16,
+		"low": 3815.77,
+		"close": 3852.97,
+		"volume": 4414080000,
+		"change": 12.61,
+		"changePercent": 0.32835,
+		"vwap": 3847.3
+	},
+	{
+		"symbol": "^GSPC",
+		"date": "2023-01-03",
+		"open": 3853.29,
+		"high": 3878.46,
+		"low": 3794.33,
+		"close": 3824.14,
+		"volume": 3959140000,
+		"change": -29.15,
+		"changePercent": -0.7565,
+		"vwap": 3832.31
+	}
+]
