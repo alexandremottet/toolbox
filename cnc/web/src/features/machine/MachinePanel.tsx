@@ -2,10 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   compile,
   describeResponse,
-  freeingMoves,
   gridHomeMissing,
   isCriticalAlarm,
-  stuckAxes,
+  limitAxes,
   teachGridOrigin,
   paramValues,
   gotoMachineXYCommands,
@@ -140,23 +139,12 @@ function Controls() {
   const { jog } = data.settings;
   const { step, setStep } = m;
   const can = m.up && m.connected;
-  const [refused, setRefused] = useState('');
-  const pad = (label: string, axis: Axis, dir: 1 | -1) => {
-    const g = m.jogCheck(axis, dir);
-    const freeing = g.ok && g.recover && stuck.includes(axis);
-    return (
-      <button
-        className={`${bigBtn} ${freeing ? '!border-c-accent !text-c-accent' : ''}`}
-        disabled={!can || !g.ok}
-        title={g.ok ? undefined : g.reason}
-        aria-label={`Jog ${label}`}
-        onClick={() => setRefused(act.jog(axis, dir) ?? '')}
-      >
-        {label}
-      </button>
-    );
-  };
-  const stuck = stuckAxes(m.jogInput);
+  const pad = (label: string, axis: Axis, dir: 1 | -1) => (
+    <button className={bigBtn} disabled={!can} aria-label={`Jog ${label}`} onClick={() => act.jog(axis, dir)}>
+      {label}
+    </button>
+  );
+  const pressed = limitAxes(m.status?.pins ?? '');
   const alarm = m.status?.state === 'Alarm' || isCriticalAlarm(m.alarm);
   return (
     <section className="panel flex flex-col gap-3 p-2" aria-label="Pilotage">
@@ -174,26 +162,17 @@ function Controls() {
         <button className="tbtn ml-auto" disabled={!can} onClick={act.home}>
           Origine machine ($H)
         </button>
-        <button className="tbtn" disabled={!can} onClick={act.unlock}>
-          Déverrouiller ($X)
+        <button className={alarm ? 'tbtn-accent' : 'tbtn'} disabled={!can} onClick={act.unlock}>
+          Effacer l’alarme
         </button>
       </div>
-      {can && (stuck.length > 0 || alarm) && (
+      {can && (alarm || pressed.length > 0) && (
         <p role="alert" className="border border-c-alarm bg-c-alarm/10 px-2 py-1 text-sm text-c-alarm">
-          {stuck.length > 0
-            ? `Fin de course ${stuck.map((a) => a.toUpperCase()).join(', ')} : seul ${freeingMoves(m.jogInput).join(', ')} est permis, le jog déverrouille la machine.`
-            : `Machine en alarme${m.alarm ? ` (${describeResponse(`ALARM:${m.alarm}`)})` : ''} : le jog déverrouille ($X) puis bouge.`}
+          {alarm ? `Machine en alarme${m.alarm ? ` (${describeResponse(`ALARM:${m.alarm}`)})` : ''}. ` : ''}
+          {pressed.length > 0 ? `Fin de course ${pressed.map((a) => a.toUpperCase()).join(', ')} appuyé. ` : ''}
+          Effacez l’alarme puis joggez pour sortir du capteur ; si l’alarme revient au relâchement, effacez-la encore.
         </p>
       )}
-      {m.limitsOff.length > 0 && (
-        <p className="flex flex-wrap items-center gap-2 border border-c-line px-2 py-1 text-xs text-c-muted">
-          Limites coupées pour dégager le capteur ({m.limitsOff.join(' ')} au relâchement).
-          <button className="tbtn ml-auto" disabled={!can} onClick={m.restoreLimits}>
-            Réactiver maintenant
-          </button>
-        </p>
-      )}
-      {refused && <p className="text-sm text-c-alarm">{refused}</p>}
       <div className="flex items-center justify-center gap-6">
         <div className="grid grid-cols-3 gap-1">
           <span />

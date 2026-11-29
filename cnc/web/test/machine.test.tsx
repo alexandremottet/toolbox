@@ -84,6 +84,7 @@ describe('machine panel', () => {
     act(() => {
       emit({ t: 'line', dir: 'rx', text: '$20=1' });
       emit({ t: 'line', dir: 'rx', text: '$21=1' });
+      emit({ t: 'line', dir: 'rx', text: '$23=3' });
     });
     expect(sent).toContainEqual({ t: 'send', lines: ['$21=0', '$20=0', '$X', '$J=G91 G21 X1 F2000'] });
     expect(screen.getByText(/Limites coupées/)).toBeInTheDocument();
@@ -91,6 +92,31 @@ describe('machine panel', () => {
     expect(sent).not.toContainEqual({ t: 'send', lines: ['$21=1', '$20=1'] });
     act(() => emit({ t: 'status', raw: '<Idle|MPos:0.000,2.000,3.000|FS:0,0>' }));
     expect(sent).toContainEqual({ t: 'send', lines: ['$21=1', '$20=1'] });
+  });
+
+  it('opened after the alarm, switch side unknown: resets first, then refuses the move into the switch once $23 is read', async () => {
+    const user = userEvent.setup();
+    const { link, sent, emit } = fakeLink({ lastStatus: '<Alarm|MPos:-299.000,2.000,3.000|FS:0,0|Pn:XY>' });
+    render(<App link={link} />);
+    await user.click(await screen.findByRole('button', { name: 'Machine' }));
+    expect(await screen.findByText(/Fin de course X, Y/)).toBeInTheDocument();
+    sent.length = 0;
+    await user.click(screen.getByRole('button', { name: 'Jog X−' }));
+    expect(sent).toEqual([{ t: 'realtime', cmd: 'reset' }]);
+    act(() => emit({ t: 'line', dir: 'rx', text: "Grbl 1.1h ['$' for help]" }));
+    expect(sent).toContainEqual({ t: 'send', lines: ['$$'] });
+    act(() => {
+      for (const text of ['$20=0', '$21=1', '$23=3']) emit({ t: 'line', dir: 'rx', text });
+    });
+    expect(sent).toContainEqual({ t: 'send', lines: ['$21=0', '$X'] });
+    expect(await screen.findByText(/seul X\+ dégage le capteur : machine déverrouillée/)).toBeInTheDocument();
+    act(() => {
+      emit({ t: 'line', dir: 'tx', text: '$21=0' });
+      emit({ t: 'status', raw: '<Idle|MPos:-299.000,2.000,3.000|FS:0,0|Pn:XY>' });
+    });
+    sent.length = 0;
+    await user.click(screen.getByRole('button', { name: 'Jog X+' }));
+    expect(sent).toEqual([{ t: 'send', lines: ['$X', '$J=G91 G21 X1 F2000'] }]);
   });
 
   it('reads the machine home and corner on connect, a real homing replaces them, and the first hole is taught in one click', async () => {

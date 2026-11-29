@@ -15,7 +15,6 @@ import {
   probeZCommands,
   setWorkOriginXYCommands,
   stepGcode,
-  unlockCommands,
   workOriginFromGrid,
   zeroHereCommands,
   type CncData,
@@ -58,7 +57,7 @@ function detailsOf(a: KeyAction, data: CncData, step: number): string {
     case 'home':
       return homeCommands().join(' ; ');
     case 'unlock':
-      return unlockCommands().join(' ; ');
+      return 'reset si alarme ; $X';
     case 'probe':
       return probeZCommands(probe).join(' ; ');
     case 'zero':
@@ -185,10 +184,7 @@ export function KeyboardShortcuts() {
       switch (a.kind) {
         case 'jog':
           if (needs()) return;
-          {
-            const refused = act.jog(a.axis, a.dir);
-            if (refused) return say(refused);
-          }
+          act.jog(a.axis, a.dir);
           return say(`${a.axis.toUpperCase()}${sign(a.dir)} ${m.step} mm`);
         case 'step':
           return say(`Pas : ${m.cycleStep(a.dir)} mm`);
@@ -199,7 +195,7 @@ export function KeyboardShortcuts() {
         case 'unlock':
           if (needs()) return;
           act.unlock();
-          return say('Déverrouillage ($X)');
+          return say('Effacer l’alarme');
         case 'probe':
           if (needs()) return;
           act.probe();

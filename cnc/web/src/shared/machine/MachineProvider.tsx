@@ -5,18 +5,12 @@ import {
   migrateGrid,
   isCriticalAlarm,
   jogCommand,
-  jogGuard,
-  limitAxes,
   parseGrblSettings,
   parseStatus,
-  recoveryLines,
-  stuckAxes,
   type Axis,
   type ClientMsg,
   type HubMsg,
   type JobInfo,
-  type JogGuard,
-  type JogGuardInput,
   type MachineStatus,
   type PortInfo,
   type Realtime,
@@ -47,6 +41,8 @@ interface State {
   grbl: Record<number, number>;
   /** Last ALARM code since GRBL booted. */
   alarm?: number;
+  /** GRBL boot banners seen (each soft reset prints one). */
+  boots: number;
 }
 
 const MAX_LINES = 200;
@@ -72,7 +68,10 @@ function reduce(s: State, a: Action): State {
       if (m.dir === 'rx') {
         const code = alarmCode(m.text);
         if (code !== undefined) next.alarm = code;
-        else if (m.text.startsWith('Grbl ')) next.alarm = undefined;
+        else if (m.text.startsWith('Grbl ')) {
+          next.alarm = undefined;
+          next.boots = s.boots + 1;
+        }
       }
       return next;
     }
@@ -106,14 +105,10 @@ export interface MachineApi extends Omit<State, 'nextId'> {
   /** Last param values typed per template id (session memory, shared by the panel and the keyboard). */
   runValues: Record<string, Record<string, number>>;
   setRunValues: (templateId: string, values: Record<string, number>) => void;
-  /** Jogs by the selected step, unlocking GRBL when needed; returns why it was refused, else null. */
-  jog: (axis: Axis, dir: 1 | -1) => string | null;
-  /** What jog(axis, dir) would do now. */
-  jogCheck: (axis: Axis, dir: 1 | -1) => JogGuard;
-  jogInput: JogGuardInput;
-  /** Limit settings turned off to free a switch, restored once it is released (e.g. `$21=1`). */
-  limitsOff: string[];
-  restoreLimits: () => void;
+  /** Jogs by the selected step; in alarm, clears it first. */
+  jog: (axis: Axis, dir: 1 | -1) => void;
+  /** Soft reset when in alarm, then `$X`, then `then`. A switch still pressed re-triggers the alarm as it releases: clear again. */
+  clearAlarm: (then?: string[]) => void;
 }
 
 const Ctx = createContext<MachineApi | null>(null);
@@ -135,6 +130,7 @@ export function MachineProvider({ children }: { children: ReactNode }) {
     lines: [],
     nextId: 0,
     grbl: {},
+    boots: 0,
   });
   const initialised = useRef(false);
   const { data, update } = useData();
@@ -178,15 +174,16 @@ export function MachineProvider({ children }: { children: ReactNode }) {
   const sendLines = useCallback((lines: string[]) => lines.length && link.send({ t: 'send', lines }), [link]);
   const realtime = useCallback((cmd: Realtime) => link.send({ t: 'realtime', cmd }), [link]);
 
-  const asked = useRef(false);
+  const askedBoot = useRef<number | null>(null);
   const idleJob = s.job.state === 'idle' || s.job.state === 'done' || s.job.state === 'error' || s.job.state === 'stopped';
   useEffect(() => {
-    if (!s.connected) asked.current = false;
-    else if (s.status && idleJob && !asked.current && s.grbl[23] === undefined) {
-      asked.current = true;
+    // Re-asked after each reboot: a `$$` sent during a critical alarm gets no answer.
+    if (!s.connected) askedBoot.current = null;
+    else if (s.status && idleJob && askedBoot.current !== s.boots && s.grbl[23] === undefined) {
+      askedBoot.current = s.boots;
       sendLines(['$$']);
     }
-  }, [s.connected, s.status, idleJob, s.grbl, sendLines]);
+  }, [s.connected, s.status, idleJob, s.grbl, s.boots, sendLines]);
 
   const settings = data.settings;
   useEffect(() => {
@@ -201,77 +198,34 @@ export function MachineProvider({ children }: { children: ReactNode }) {
     update((d) => ({ ...d, settings: { ...d.settings, ...(homeChanged ? { machineHome: next } : {}), grid: { ...d.settings.grid, ...grid } } }));
   }, [s.home, s.grbl, settings, update]);
 
-  const [lastJog, setLastJog] = useState<{ dirs: Partial<Record<Axis, 1 | -1>>; axis?: Axis }>({ dirs: {} });
-  useEffect(() => {
-    // A program may have moved onto a switch: fall back to the homing side ($23).
-    if (s.job.state === 'running') setLastJog({ dirs: {} });
-  }, [s.job.state]);
-  const jogInput = useMemo<JogGuardInput>(
-    () => ({ state: s.status?.state, pins: s.status?.pins ?? '', alarm: s.alarm, lastJog: lastJog.dirs, lastAxis: lastJog.axis, homingMask: s.grbl[23] }),
-    [s.status?.state, s.status?.pins, s.alarm, lastJog, s.grbl],
-  );
-  const jogCheck = useCallback((axis: Axis, dir: 1 | -1) => jogGuard(axis, dir, jogInput), [jogInput]);
-
-  const recovery = useRef<{ cmd: string; stuck: boolean; reset: boolean; asked: boolean } | null>(null);
-  const [limitsOff, setLimitsOff] = useState<string[]>([]);
+  // Clear alarm as OpenBuilds does: soft reset (a limit alarm ignores every line until then), wait for the boot banner, then $X.
+  const clearing = useRef<{ boot: number; then: string[] } | null>(null);
   const live = useRef({ s, sendLines, realtime });
   live.current = { s, sendLines, realtime };
-  const advance = useCallback((force = false) => {
-    const r = recovery.current;
+  const clearAlarm = useCallback((then: string[] = []) => {
     const { s: st, sendLines: sl, realtime: rt } = live.current;
-    if (!r) return;
-    if (isCriticalAlarm(st.alarm)) {
-      // Lines sent before the reboot banner are flushed by GRBL.
-      if (!r.reset) {
-        r.reset = true;
-        rt('reset');
-      }
-      return;
-    }
-    if (r.stuck && !force && (st.grbl[21] === undefined || st.grbl[20] === undefined)) {
-      if (!r.asked) {
-        r.asked = true;
-        sl(['$$']);
-        setTimeout(() => recovery.current === r && advance(true), 3000);
-      }
-      return;
-    }
-    recovery.current = null;
-    const { lines, restore } = recoveryLines(r.stuck, st.grbl);
-    sl([...lines, r.cmd]);
-    if (restore.length) setLimitsOff((o) => [...new Set([...o, ...restore])]);
+    if (st.status?.state === 'Alarm' || isCriticalAlarm(st.alarm)) {
+      clearing.current = { boot: st.boots, then };
+      rt('reset');
+    } else sl(['$X', ...then]);
   }, []);
-  useEffect(() => advance(), [s.alarm, s.grbl, advance]);
+  useEffect(() => {
+    const c = clearing.current;
+    if (!c || s.boots === c.boot) return;
+    clearing.current = null;
+    sendLines(['$X', ...c.then]);
+  }, [s.boots, sendLines]);
 
   const jog = useCallback(
     (axis: Axis, dir: 1 | -1) => {
-      const g = jogGuard(axis, dir, jogInput);
-      if (!g.ok) return g.reason;
       const cmd = jogCommand({ [axis]: dir * step }, axis === 'z' ? data.settings.jog.feedZ : data.settings.jog.feedXY);
-      if (!cmd) return null;
-      const stuck = stuckAxes(jogInput);
-      // Keep the direction that hit the switch, so "away" stays known until it is released.
-      if (!stuck.includes(axis)) setLastJog((l) => ({ dirs: { ...l.dirs, [axis]: dir }, axis }));
-      if (!g.recover) {
-        sendLines([cmd]);
-        return null;
-      }
-      recovery.current = { cmd, stuck: limitAxes(jogInput.pins).length > 0, reset: false, asked: false };
-      advance();
-      return null;
+      if (!cmd) return;
+      const { s: st } = live.current;
+      if (st.status?.state === 'Alarm' || isCriticalAlarm(st.alarm)) clearAlarm([cmd]);
+      else sendLines([cmd]);
     },
-    [jogInput, step, data.settings.jog.feedXY, data.settings.jog.feedZ, sendLines, advance],
+    [step, data.settings.jog.feedXY, data.settings.jog.feedZ, sendLines, clearAlarm],
   );
-
-  const restoreLimits = useCallback(() => {
-    if (limitsOff.length) sendLines(limitsOff);
-    setLimitsOff([]);
-  }, [limitsOff, sendLines]);
-  const activeJob = s.job.state === 'running' || s.job.state === 'paused';
-  useEffect(() => {
-    if (!limitsOff.length || !s.status || recovery.current || activeJob) return;
-    if (s.status.state === 'Idle' && limitAxes(s.status.pins).length === 0) restoreLimits();
-  }, [limitsOff, s.status, activeJob, restoreLimits]);
 
   const value = useMemo<MachineApi>(() => {
     const { nextId: _n, ...rest } = s;
@@ -287,11 +241,8 @@ export function MachineProvider({ children }: { children: ReactNode }) {
       runValues,
       setRunValues,
       jog,
-      jogCheck,
-      jogInput,
-      limitsOff,
-      restoreLimits,
+      clearAlarm,
     };
-  }, [s, link.machine, send, sendLines, realtime, step, cycleStep, runValues, setRunValues, jog, jogCheck, jogInput, limitsOff, restoreLimits]);
+  }, [s, link.machine, send, sendLines, realtime, step, cycleStep, runValues, setRunValues, jog, clearAlarm]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
