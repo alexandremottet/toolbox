@@ -12,7 +12,7 @@ The app keeps the machine home itself; nothing is typed by hand. On connect it r
 
 ## Off a limit switch
 
-Jog works in alarm. On a pressed switch (`Pn:X`…, or the last jogged axis after `ALARM:1`) only the move away from it is allowed: the side is the last jog direction on that axis, else the homing side (`$23`). The jog soft-resets GRBL if the alarm needs it, turns hard and soft limits off (`$21=0`, `$20=0`) while the switch is pressed, unlocks (`$X`), jogs, and turns them back on once the machine is Idle with no switch pressed ("Réactiver maintenant" does it by hand).
+Same as OpenBuilds: "Effacer l’alarme" soft-resets GRBL when it is in alarm (after a limit alarm it ignores every line until then), waits for the boot banner, then sends `$X`. Jog then works in any direction. A switch that is still pressed re-triggers the alarm as it releases: clear it again. A jog pressed during an alarm clears it first, then jogs.
 
 ## USB from the browser
 

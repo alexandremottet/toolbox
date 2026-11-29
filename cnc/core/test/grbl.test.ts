@@ -3,18 +3,13 @@ import {
   alarmCode,
   defaultSettings,
   describeResponse,
-  freeingMoves,
   invertAxisCommands,
   isCriticalAlarm,
   jogCommand,
-  jogGuard,
   limitAxes,
   parseGrblSettings,
   parseStatus,
   probeZCommands,
-  recoveryLines,
-  stuckAxes,
-  towardSwitch,
 } from '../src/index';
 
 describe('grbl', () => {
@@ -70,32 +65,11 @@ describe('grbl', () => {
   });
 });
 
-describe('jog off a limit switch', () => {
-  const base = { pins: '', lastJog: {} };
-
-  it('only lets the stuck axis move away from its switch', () => {
-    const input = { ...base, state: 'Alarm' as const, pins: 'X', alarm: 1, lastJog: { x: -1 as const }, lastAxis: 'x' as const };
+describe('alarms and limit pins', () => {
+  it('reads pressed switches and critical alarms', () => {
     expect(limitAxes('XZP')).toEqual(['x', 'z']);
-    expect(jogGuard('x', 1, input)).toEqual({ ok: true, recover: true });
-    expect(jogGuard('x', -1, input)).toMatchObject({ ok: false, reason: expect.stringMatching(/seul X\+/) });
-    expect(jogGuard('y', 1, input)).toMatchObject({ ok: false, reason: expect.stringMatching(/dégagez d’abord X\+/) });
-    expect(freeingMoves(input)).toEqual(['X+']);
-  });
-
-  it('falls back to the homing side, then to the last jogged axis after ALARM:1', () => {
-    expect(towardSwitch('y', { ...base, homingMask: 3 })).toBe(-1);
-    expect(towardSwitch('z', { ...base, homingMask: 3 })).toBe(1);
-    expect(towardSwitch('x', base)).toBeUndefined();
-    expect(stuckAxes({ ...base, alarm: 1, lastAxis: 'y' })).toEqual(['y']);
-    expect(jogGuard('x', 1, { ...base, state: 'Alarm' })).toEqual({ ok: true, recover: true });
-    expect(jogGuard('x', 1, { ...base, state: 'Idle' })).toEqual({ ok: true, recover: false });
-  });
-
-  it('turns limits off only while a switch is pressed', () => {
-    expect(recoveryLines(true, { 20: 1, 21: 1 })).toEqual({ lines: ['$21=0', '$20=0', '$X'], restore: ['$21=1', '$20=1'] });
-    expect(recoveryLines(true, { 20: 0, 21: 1 })).toEqual({ lines: ['$21=0', '$X'], restore: ['$21=1'] });
-    expect(recoveryLines(false, { 21: 1 })).toEqual({ lines: ['$X'], restore: [] });
     expect(alarmCode('ALARM:1')).toBe(1);
+    expect(alarmCode('ok')).toBeUndefined();
     expect(isCriticalAlarm(2)).toBe(true);
     expect(isCriticalAlarm(9)).toBe(false);
   });

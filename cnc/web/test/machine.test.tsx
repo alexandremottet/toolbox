@@ -62,61 +62,30 @@ describe('machine panel', () => {
     expect(sent).toContainEqual({ t: 'send', lines: ['$3=1', '$23=2', '$$'] });
   });
 
-  it('jogs off a hard limit: reset, limits off, unlock, then restores them once the switch is free', async () => {
+  it('clears a limit alarm like OpenBuilds: reset, $X, then jog in any direction, and again if it re-triggers', async () => {
     const user = userEvent.setup();
-    const { link, sent, emit } = fakeLink();
+    const { link, sent, emit } = fakeLink({ lastStatus: '<Alarm|MPos:-299.000,2.000,3.000|FS:0,0|Pn:X>' });
     render(<App link={link} />);
     await user.click(await screen.findByRole('button', { name: 'Machine' }));
-    await screen.findByText('Idle');
+    expect(await screen.findByText(/Fin de course X appuyé/)).toBeInTheDocument();
+    sent.length = 0;
+    await user.click(screen.getByRole('button', { name: 'Effacer l’alarme' }));
+    expect(sent).toEqual([{ t: 'realtime', cmd: 'reset' }]);
+    act(() => emit({ t: 'line', dir: 'rx', text: "Grbl 1.1h ['$' for help]" }));
+    expect(sent).toContainEqual({ t: 'send', lines: ['$X'] });
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:-299.000,2.000,3.000|FS:0,0|Pn:X>' }));
+    sent.length = 0;
     await user.click(screen.getByRole('button', { name: 'Jog X−' }));
+    expect(sent).toEqual([{ t: 'send', lines: ['$J=G91 G21 X-1 F2000'] }]);
     act(() => {
       emit({ t: 'line', dir: 'rx', text: 'ALARM:1' });
-      emit({ t: 'status', raw: '<Alarm|MPos:-1.000,2.000,3.000|FS:0,0|Pn:X>' });
+      emit({ t: 'status', raw: '<Alarm|MPos:-300.000,2.000,3.000|FS:0,0>' });
     });
-    expect(await screen.findByText(/seul X\+ est permis/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Jog X−' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Jog Y+' })).toBeDisabled();
     sent.length = 0;
     await user.click(screen.getByRole('button', { name: 'Jog X+' }));
     expect(sent).toEqual([{ t: 'realtime', cmd: 'reset' }]);
     act(() => emit({ t: 'line', dir: 'rx', text: "Grbl 1.1h ['$' for help]" }));
-    expect(sent).toContainEqual({ t: 'send', lines: ['$$'] });
-    act(() => {
-      emit({ t: 'line', dir: 'rx', text: '$20=1' });
-      emit({ t: 'line', dir: 'rx', text: '$21=1' });
-      emit({ t: 'line', dir: 'rx', text: '$23=3' });
-    });
-    expect(sent).toContainEqual({ t: 'send', lines: ['$21=0', '$20=0', '$X', '$J=G91 G21 X1 F2000'] });
-    expect(screen.getByText(/Limites coupées/)).toBeInTheDocument();
-    act(() => emit({ t: 'status', raw: '<Jog|MPos:0.000,2.000,3.000|FS:0,0>' }));
-    expect(sent).not.toContainEqual({ t: 'send', lines: ['$21=1', '$20=1'] });
-    act(() => emit({ t: 'status', raw: '<Idle|MPos:0.000,2.000,3.000|FS:0,0>' }));
-    expect(sent).toContainEqual({ t: 'send', lines: ['$21=1', '$20=1'] });
-  });
-
-  it('opened after the alarm, switch side unknown: resets first, then refuses the move into the switch once $23 is read', async () => {
-    const user = userEvent.setup();
-    const { link, sent, emit } = fakeLink({ lastStatus: '<Alarm|MPos:-299.000,2.000,3.000|FS:0,0|Pn:XY>' });
-    render(<App link={link} />);
-    await user.click(await screen.findByRole('button', { name: 'Machine' }));
-    expect(await screen.findByText(/Fin de course X, Y/)).toBeInTheDocument();
-    sent.length = 0;
-    await user.click(screen.getByRole('button', { name: 'Jog X−' }));
-    expect(sent).toEqual([{ t: 'realtime', cmd: 'reset' }]);
-    act(() => emit({ t: 'line', dir: 'rx', text: "Grbl 1.1h ['$' for help]" }));
-    expect(sent).toContainEqual({ t: 'send', lines: ['$$'] });
-    act(() => {
-      for (const text of ['$20=0', '$21=1', '$23=3']) emit({ t: 'line', dir: 'rx', text });
-    });
-    expect(sent).toContainEqual({ t: 'send', lines: ['$21=0', '$X'] });
-    expect(await screen.findByText(/seul X\+ dégage le capteur : machine déverrouillée/)).toBeInTheDocument();
-    act(() => {
-      emit({ t: 'line', dir: 'tx', text: '$21=0' });
-      emit({ t: 'status', raw: '<Idle|MPos:-299.000,2.000,3.000|FS:0,0|Pn:XY>' });
-    });
-    sent.length = 0;
-    await user.click(screen.getByRole('button', { name: 'Jog X+' }));
-    expect(sent).toEqual([{ t: 'send', lines: ['$X', '$J=G91 G21 X1 F2000'] }]);
+    expect(sent).toContainEqual({ t: 'send', lines: ['$X', '$J=G91 G21 X1 F2000'] });
   });
 
   it('reads the machine home and corner on connect, a real homing replaces them, and the first hole is taught in one click', async () => {
