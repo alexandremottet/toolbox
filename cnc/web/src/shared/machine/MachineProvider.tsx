@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
-import { parseStatus, type ClientMsg, type HubMsg, type JobInfo, type MachineStatus, type PortInfo, type Realtime } from '@toolbox/cnc-core';
+import { parseStatus, type ClientMsg, type HubMsg, type JobInfo, type MachineStatus, type PortInfo, type Realtime, type Xyz } from '@toolbox/cnc-core';
 import { useData } from '../data';
 import { useLink } from '../link';
 
@@ -16,6 +16,8 @@ interface State {
   error?: string;
   ports: PortInfo[];
   status: MachineStatus | null;
+  /** MPos where the last homing cycle ended (this session). */
+  home?: Xyz;
   job: JobInfo;
   lines: ConsoleLine[];
   nextId: number;
@@ -33,14 +35,16 @@ function reduce(s: State, a: Action): State {
     case 'ports':
       return { ...s, ports: m.ports };
     case 'conn':
-      return { ...s, connected: m.connected, port: m.port, error: m.error, status: m.connected ? s.status : null };
+      return { ...s, connected: m.connected, port: m.port, error: m.error, status: m.connected ? s.status : null, home: m.connected ? s.home : undefined };
     case 'line': {
       const lines = [...s.lines, { id: s.nextId, dir: m.dir, text: m.text }].slice(-MAX_LINES);
       return { ...s, lines, nextId: s.nextId + 1 };
     }
     case 'status': {
       const st = parseStatus(m.raw, s.status?.wco);
-      return st ? { ...s, status: st } : s;
+      if (!st) return s;
+      const homed = s.status?.state === 'Home' && st.state === 'Idle';
+      return { ...s, status: st, home: homed ? st.mpos : s.home };
     }
     case 'job':
       return { ...s, job: m.job };

@@ -1,6 +1,6 @@
 // GRBL 1.1 protocol helpers: status parsing, commands, error/alarm texts.
 import { formatNumber as f } from './format';
-import type { MachineState, MachineStatus, ProbeSettings, Xyz } from './types';
+import type { Axis, MachineState, MachineStatus, ProbeSettings, Xyz } from './types';
 
 const STATES: readonly MachineState[] = ['Idle', 'Run', 'Hold', 'Jog', 'Alarm', 'Door', 'Check', 'Home', 'Sleep'];
 
@@ -73,6 +73,24 @@ export function homeCommands(): string[] {
 
 export function unlockCommands(): string[] {
   return ['$X'];
+}
+
+/** `$N=value` lines (the `$$` dump) keyed by N; later lines win. */
+export function parseGrblSettings(lines: readonly string[]): Record<number, number> {
+  const out: Record<number, number> = {};
+  for (const l of lines) {
+    const m = /^\$(\d+)=(-?[\d.]+)/.exec(l.trim());
+    if (m) out[Number(m[1])] = Number(m[2]);
+  }
+  return out;
+}
+
+export const AXIS_BIT: Record<Axis, number> = { x: 1, y: 2, z: 4 };
+
+/** Flips an axis's direction ($3) and its homing mask ($23) together, so homing still seeks the same physical switch; then re-reads. */
+export function invertAxisCommands(axis: Axis, dirMask: number, homingMask: number): string[] {
+  const b = AXIS_BIT[axis];
+  return [`$3=${dirMask ^ b}`, `$23=${homingMask ^ b}`, '$$'];
 }
 
 /** Two-pass Z probe at current XY (relative moves), then Z0 = plate bottom and lift above the plate. */

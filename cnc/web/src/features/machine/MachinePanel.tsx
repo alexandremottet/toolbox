@@ -89,26 +89,36 @@ function Connection() {
 }
 
 function Dro() {
-  const { status } = useMachine();
+  const { status, home } = useMachine();
+  const [fromHome, setFromHome] = useState(false);
   const axes = ['x', 'y', 'z'] as const;
+  const big = (a: Axis) => {
+    if (!status) return '—';
+    if (!fromHome) return fmt(status.wpos[a]);
+    return home ? fmt(status.mpos[a] - home[a]) : '—';
+  };
   return (
     <section className="panel flex flex-col" aria-label="Positions">
       <div className="panel-header">
         <span>Position</span>
         {status?.pins && <span className="ml-auto font-mono normal-case tracking-normal">Pn:{status.pins}</span>}
+        <button className={`tbtn ${status?.pins ? '' : 'ml-auto'}`} aria-pressed={fromHome} onClick={() => setFromHome((v) => !v)}>
+          {fromHome ? 'Voir pièce' : 'Voir depuis home'}
+        </button>
       </div>
       <div className="m-2 grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 gap-y-1 border border-c-line bg-c-screen px-3 py-2 font-mono tabular-nums text-c-screen-fg">
         <span />
-        <span className="text-right text-xs uppercase tracking-wide text-c-screen-muted">WPos pièce</span>
+        <span className="text-right text-xs uppercase tracking-wide text-c-screen-muted">{fromHome ? 'Depuis home' : 'WPos pièce'}</span>
         <span className="min-w-24 text-right text-xs uppercase tracking-wide text-c-screen-muted">MPos machine</span>
         {axes.map((a) => (
           <div key={a} className="contents">
             <span className="text-2xl font-bold uppercase text-c-accent">{a}</span>
-            <span className="text-right text-4xl leading-tight">{status ? fmt(status.wpos[a]) : '—'}</span>
+            <span className="text-right text-4xl leading-tight">{big(a)}</span>
             <span className="text-right text-sm text-c-screen-muted">{status ? fmt(status.mpos[a]) : '—'}</span>
           </div>
         ))}
       </div>
+      {fromHome && !home && <p className="px-2 text-xs text-c-muted">Faites un home ($H) pour mesurer depuis l’origine machine.</p>}
       {status && (
         <p className="px-2 pb-2 font-mono text-xs text-c-muted">
           F{status.feed} · S{status.spindle}

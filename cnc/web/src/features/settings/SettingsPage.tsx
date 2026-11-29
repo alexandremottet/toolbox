@@ -4,6 +4,8 @@ import { downloadText } from '@toolbox/platform';
 import { useData } from '../../shared/data';
 import { useToast } from '../../shared/ui/Toast';
 import { NumberInput } from '../../shared/ui/NumberInput';
+import { useMachine } from '../../shared/machine';
+import { GrblAxes } from './GrblAxes';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -25,6 +27,7 @@ function Num({ label, value, onChange, step }: { label: string; value: number; o
 export function SettingsPage() {
   const { data, update, replace } = useData();
   const toast = useToast();
+  const { enabled } = useMachine();
   const file = useRef<HTMLInputElement>(null);
   const s = data.settings;
   const set = (fn: (s: MachineSettings) => MachineSettings) => update((d) => ({ ...d, settings: fn(d.settings) }));
@@ -125,6 +128,8 @@ export function SettingsPage() {
         <Num label="Z de sécurité" value={s.safeZ} step={0.5} onChange={(n) => set((x) => ({ ...x, safeZ: n }))} />
         <Num label="Baud" value={s.baud} onChange={(n) => set((x) => ({ ...x, baud: n }))} />
       </section>
+
+      {enabled && <GrblAxes />}
 
       <section className="panel flex flex-col gap-3 p-3 pt-0 md:col-span-2" aria-label="Données">
         <h2 className="panel-header -mx-3">Données</h2>

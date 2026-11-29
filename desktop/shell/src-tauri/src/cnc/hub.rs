@@ -20,6 +20,11 @@ const STATUS_MIN_GAP: Duration = Duration::from_millis(100);
 /// Lines written before GRBL's boot banner are lost; wait for it at most this long.
 const BOOT_GRACE: Duration = Duration::from_millis(2500);
 const TICK: Duration = Duration::from_millis(100);
+/// Windows serialises sync I/O on a cloned COM handle and shares its timeouts: a pending read holds every write back until it times out.
+#[cfg(windows)]
+const READ_TIMEOUT: Duration = Duration::from_millis(20);
+#[cfg(not(windows))]
+const READ_TIMEOUT: Duration = Duration::from_millis(50);
 
 enum Ack {
     Ok,
@@ -249,19 +254,21 @@ impl Hub {
 
     fn connect(self: &Arc<Self>, port: String, baud: u32) {
         self.disconnect(None, None);
-        match serialport::new(&port, baud).timeout(Duration::from_millis(50)).open() {
+        match serialport::new(&port, baud).timeout(READ_TIMEOUT).open() {
             Ok(p) => self.attach(port, p),
             Err(e) => self.emit(HubMsg::Conn { connected: false, port: Some(port), error: Some(e.to_string()) }),
         }
     }
 
     fn attach(self: &Arc<Self>, port: String, opened: Box<dyn SerialPort>) {
+        #[cfg_attr(windows, allow(unused_mut))]
         let (reader, mut writer) = match opened.try_clone() {
             Ok(r) => (r, opened),
             Err(e) => {
                 return self.emit(HubMsg::Conn { connected: false, port: Some(port), error: Some(e.to_string()) });
             }
         };
+        #[cfg(not(windows))]
         let _ = writer.set_timeout(Duration::from_secs(1));
         let conn = Arc::new(Conn {
             port: port.clone(),

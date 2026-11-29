@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { describeResponse, jogCommand, parseStatus, probeZCommands, defaultSettings } from '../src/index';
+import { describeResponse, invertAxisCommands, jogCommand, parseGrblSettings, parseStatus, probeZCommands, defaultSettings } from '../src/index';
 
 describe('grbl', () => {
+  it('parses $$ settings and flips an axis in $3 and $23', () => {
+    expect(parseGrblSettings(['$3=0', 'ok', '$23=3', '$110=2500.000', '$3=2'])).toEqual({ 3: 2, 23: 3, 110: 2500 });
+    expect(invertAxisCommands('x', 0, 3)).toEqual(['$3=1', '$23=2', '$$']);
+    expect(invertAxisCommands('z', 5, 0)).toEqual(['$3=1', '$23=4', '$$']);
+  });
+
   it('parses MPos with WCO', () => {
     expect(parseStatus('<Idle|MPos:1.000,2.000,3.000|FS:0,0|WCO:0.500,1.000,-2.000>')).toEqual({
       state: 'Idle',

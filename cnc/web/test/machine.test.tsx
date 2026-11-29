@@ -28,6 +28,40 @@ describe('machine panel', () => {
     expect(await screen.findByText('Alarm')).toBeInTheDocument();
   });
 
+  it('toggles the DRO between work and since-home positions', async () => {
+    const user = userEvent.setup();
+    const { link, emit } = fakeLink();
+    render(<App link={link} />);
+    await user.click(await screen.findByRole('button', { name: 'Machine' }));
+    await screen.findByText('Idle');
+    await user.click(screen.getByRole('button', { name: 'Voir depuis home' }));
+    expect(screen.getByText(/Faites un home/)).toBeInTheDocument();
+    act(() => emit({ t: 'status', raw: '<Home|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:-290.000,-195.500,-1.000|FS:0,0>' }));
+    expect(await screen.findByText('10.000')).toBeInTheDocument();
+    expect(screen.getByText('4.500')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Voir pièce' }));
+    expect(screen.queryByText('4.500')).not.toBeInTheDocument();
+  });
+
+  it('inverts an axis from the settings page', async () => {
+    const user = userEvent.setup();
+    const { link, sent, emit } = fakeLink();
+    render(<App link={link} />);
+    await user.click(await screen.findByRole('button', { name: 'Réglages' }));
+    await user.click(await screen.findByRole('button', { name: 'Lire depuis la machine' }));
+    expect(sent).toContainEqual({ t: 'send', lines: ['$$'] });
+    act(() => {
+      emit({ t: 'line', dir: 'rx', text: '$3=0' });
+      emit({ t: 'line', dir: 'rx', text: '$23=3' });
+    });
+    const x = await screen.findByRole('checkbox', { name: 'Inverser X' });
+    expect(x).not.toBeChecked();
+    await user.click(x);
+    expect(sent).toContainEqual({ t: 'send', lines: ['$3=1', '$23=2', '$$'] });
+  });
+
   it('disables jog while disconnected', async () => {
     const user = userEvent.setup();
     const { link } = fakeLink({ connected: false, lastStatus: undefined });
