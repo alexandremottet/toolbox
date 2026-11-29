@@ -19,14 +19,15 @@ export function gridHomeMissing(settings: MachineSettings): boolean {
  * MPos where GRBL 1.1 ends homing, from `$$`: max side = −pull-off ($27), min side ($23 bit) = −max travel ($130/$131) + pull-off.
  * Wrong on builds with HOMING_FORCE_SET_ORIGIN (MPos 0 at home); the next real homing cycle replaces it.
  */
-export function homeFromGrblSettings(grbl: Record<number, number>): Vec2 | undefined {
+export function homeFromGrblSettings(grbl: Record<number, number>): (Vec2 & { z?: number }) | undefined {
   const mask = grbl[23];
   const pulloff = grbl[27];
   const tx = grbl[130];
   const ty = grbl[131];
   if (mask === undefined || pulloff === undefined || tx === undefined || ty === undefined) return undefined;
   const at = (bit: number, travel: number) => (mask & bit ? -Math.abs(travel) + pulloff : -pulloff);
-  return { x: at(1, tx), y: at(2, ty) };
+  const tz = grbl[132];
+  return tz === undefined ? { x: at(1, tx), y: at(2, ty) } : { x: at(1, tx), y: at(2, ty), z: at(4, tz) };
 }
 
 /** Home on the min side of an axis ($23 bit set) means holes are counted towards +. */
@@ -87,6 +88,13 @@ export function zeroHereCommands(axes: ('x' | 'y' | 'z')[]): string[] {
   const order = (['x', 'y', 'z'] as const).filter((a) => axes.includes(a));
   if (order.length === 0) return [];
   return [`G10 L20 P1 ${order.map((a) => `${a.toUpperCase()}0`).join(' ')}`];
+}
+
+/** Rapids to work zero on the given axes; X/Y moves lift near machine Z top first, Z goes last. */
+export function gotoWorkZeroCommands(axes: ('x' | 'y' | 'z')[]): string[] {
+  const xy = (['x', 'y'] as const).filter((a) => axes.includes(a));
+  const out = xy.length ? ['G53 G0 Z-1', `G90 G0 ${xy.map((a) => `${a.toUpperCase()}0`).join(' ')}`] : [];
+  return axes.includes('z') ? [...out, 'G90 G0 Z0'] : out;
 }
 
 /** Lifts near machine Z top, then rapids to machine XY. */

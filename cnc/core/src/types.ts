@@ -37,6 +37,8 @@ export interface GridSettings {
 
 /** `measured`: where a homing cycle ended; otherwise computed from the GRBL settings ($23, $27, $130, $131). */
 export interface MachineHome extends Vec2 {
+  /** Unknown until a homing cycle or `$132` is seen. */
+  z?: number;
   measured: boolean;
 }
 
@@ -62,6 +64,8 @@ export interface JogSettings {
   steps: number[];
   feedXY: number;
   feedZ: number;
+  /** Held key / button jogs until released, instead of one step per press. */
+  continuous: boolean;
 }
 
 export interface MachineSettings {
@@ -86,6 +90,8 @@ export type KeyAction =
   | { kind: 'jog'; axis: Axis; dir: 1 | -1 }
   /** Next / previous jog step of settings.jog.steps. */
   | { kind: 'step'; dir: 1 | -1 }
+  /** Toggles jog between step and continuous. */
+  | { kind: 'jogMode' }
   | { kind: 'home' }
   | { kind: 'unlock' }
   | { kind: 'probe' }

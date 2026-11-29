@@ -84,6 +84,7 @@ describe('data keymap / prefs', () => {
       version: 1,
       prefs: { highlight: 'red', keyColors: { KeyP: '#FF0000', 'bad code': '#000000', KeyQ: 'blue' }, sticker: { w: 2, h: 18 }, keyDisplay: 'icon', keyLabels: { KeyP: { text: '  Pointer  ', display: 'text' }, KeyO: { text: '', display: 'nope' }, 'x y': { text: 'a' }, KeyL: { text: 'A very long custom label' } } },
       settings: {
+        jog: { continuous: false },
         keymap: [
           { ...base, id: 's', action: { kind: 'stop' }, confirm: true },
           { ...base, id: 'h', action: { kind: 'holdResume' }, confirm: true },
@@ -107,6 +108,17 @@ describe('data keymap / prefs', () => {
     expect(d.settings.keymap[2]!.action).toEqual({ kind: 'zero', axes: ['x', 'z'] });
     expect(d.settings.keymap[3]!.confirm).toBe(true);
     expect(normalizeData({ version: 1, prefs: { highlight: '#00AA11' } }).prefs.highlight).toBe('#00aa11');
+  });
+});
+
+describe('data jog mode', () => {
+  it('adds the jog mode key to keymaps saved before it, once', () => {
+    const old = normalizeData({ version: 1, settings: { keymap: [{ id: 'a', code: 'KeyH', label: 'H', action: { kind: 'home' } }] } });
+    expect(old.settings.jog.continuous).toBe(false);
+    expect(old.settings.keymap.map((b) => [b.code, b.action.kind])).toEqual([['KeyH', 'home'], ['NumLock', 'jogMode']]);
+    const removed = normalizeData({ version: 1, settings: { jog: { continuous: true }, keymap: [{ id: 'a', code: 'KeyH', label: 'H', action: { kind: 'home' } }] } });
+    expect(removed.settings.jog.continuous).toBe(true);
+    expect(removed.settings.keymap).toHaveLength(1);
   });
 });
 
@@ -166,6 +178,7 @@ describe('data params / formulas', () => {
     const d = normalizeData({
       version: 1,
       settings: {
+        jog: { continuous: false },
         keymap: [
           { ...base, id: 'l', action: { kind: 'runTemplate', projectId: null, templateId: 't' } },
           { ...base, id: 'p', action: { kind: 'runTemplate', projectId: 'p', templateId: 't' } },

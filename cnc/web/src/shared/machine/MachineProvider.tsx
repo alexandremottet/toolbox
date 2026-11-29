@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   alarmCode,
+  continuousJogCommand,
   homeFromGrblSettings,
   migrateGrid,
   isCriticalAlarm,
@@ -107,6 +108,11 @@ export interface MachineApi extends Omit<State, 'nextId'> {
   setRunValues: (templateId: string, values: Record<string, number>) => void;
   /** Jogs by the selected step; in alarm, clears it first. */
   jog: (axis: Axis, dir: 1 | -1) => void;
+  /** Press of a jog key or button: one step, or in continuous mode a jog that runs until `jogStop`. */
+  jogStart: (axis: Axis, dir: 1 | -1) => void;
+  /** Release of a jog key or button: cancels a continuous jog. */
+  jogStop: () => void;
+  toggleJogMode: () => boolean;
   /** Soft reset when in alarm, then `$X`, then `then`. A switch still pressed re-triggers the alarm as it releases: clear again. */
   clearAlarm: (then?: string[]) => void;
 }
@@ -190,8 +196,9 @@ export function MachineProvider({ children }: { children: ReactNode }) {
     const cur = settings.machineHome;
     const measured = s.home;
     const computed = cur?.measured ? undefined : homeFromGrblSettings(s.grbl);
-    const next = measured ? { x: measured.x, y: measured.y, measured: true } : computed ? { ...computed, measured: false } : cur;
-    const homeChanged = !!next && (!cur || cur.measured !== next.measured || Math.abs(cur.x - next.x) > 1e-3 || Math.abs(cur.y - next.y) > 1e-3);
+    const next = measured ? { x: measured.x, y: measured.y, z: measured.z, measured: true } : computed ? { ...computed, measured: false } : cur;
+    const differs = (a?: number, b?: number) => (a === undefined || b === undefined ? a !== b : Math.abs(a - b) > 1e-3);
+    const homeChanged = !!next && (!cur || cur.measured !== next.measured || differs(cur.x, next.x) || differs(cur.y, next.y) || differs(cur.z, next.z));
     const withHome = homeChanged ? { ...settings, machineHome: next } : settings;
     const grid = migrateGrid(withHome, s.grbl[23]);
     if (!homeChanged && !grid) return;
@@ -227,6 +234,36 @@ export function MachineProvider({ children }: { children: ReactNode }) {
     [step, data.settings.jog.feedXY, data.settings.jog.feedZ, sendLines, clearAlarm],
   );
 
+  const jogging = useRef(false);
+  const continuous = data.settings.jog.continuous;
+  const jogStart = useCallback(
+    (axis: Axis, dir: 1 | -1) => {
+      if (!continuous) return jog(axis, dir);
+      const { s: st } = live.current;
+      if (jogging.current || !st.status) return;
+      const cmd = continuousJogCommand(axis, dir, st.status.mpos, st.grbl, axis === 'z' ? data.settings.jog.feedZ : data.settings.jog.feedXY);
+      if (!cmd) return;
+      jogging.current = true;
+      if (st.status.state === 'Alarm' || isCriticalAlarm(st.alarm)) clearAlarm([cmd]);
+      else sendLines([cmd]);
+    },
+    [continuous, jog, data.settings.jog.feedXY, data.settings.jog.feedZ, sendLines, clearAlarm],
+  );
+  const jogStop = useCallback(() => {
+    if (!jogging.current) return;
+    jogging.current = false;
+    realtime('jogCancel');
+  }, [realtime]);
+  const toggleJogMode = useCallback(() => {
+    jogStop();
+    update((d) => ({ ...d, settings: { ...d.settings, jog: { ...d.settings.jog, continuous: !d.settings.jog.continuous } } }));
+    return !continuous;
+  }, [jogStop, update, continuous]);
+  useEffect(() => {
+    window.addEventListener('blur', jogStop);
+    return () => window.removeEventListener('blur', jogStop);
+  }, [jogStop]);
+
   const value = useMemo<MachineApi>(() => {
     const { nextId: _n, ...rest } = s;
     return {
@@ -241,8 +278,11 @@ export function MachineProvider({ children }: { children: ReactNode }) {
       runValues,
       setRunValues,
       jog,
+      jogStart,
+      jogStop,
+      toggleJogMode,
       clearAlarm,
     };
-  }, [s, link.machine, send, sendLines, realtime, step, cycleStep, runValues, setRunValues, jog, clearAlarm]);
+  }, [s, link.machine, send, sendLines, realtime, step, cycleStep, runValues, setRunValues, jog, jogStart, jogStop, toggleJogMode, clearAlarm]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

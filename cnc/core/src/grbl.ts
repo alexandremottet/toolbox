@@ -67,6 +67,21 @@ export function jogCommand(d: Partial<Xyz>, feed: number): string {
   return words.length ? `$J=G91 G21 ${words.join(' ')} F${f(feed)}` : '';
 }
 
+const CONTINUOUS_FAR = 1000;
+const SOFT_LIMIT_MARGIN = 0.5;
+
+/**
+ * Jog meant to be cut by a jog cancel when the key is released. With soft limits on ($20=1), it stops short of
+ * the machine space GRBL 1.1 allows, [−$13x, 0], so GRBL does not reject it with error:15.
+ */
+export function continuousJogCommand(axis: Axis, dir: 1 | -1, mpos: Xyz, grbl: Record<number, number>, feed: number): string {
+  const travel = grbl[{ x: 130, y: 131, z: 132 }[axis]];
+  if (grbl[20] !== 1 || travel === undefined) return jogCommand({ [axis]: dir * CONTINUOUS_FAR }, feed);
+  const target = dir > 0 ? -SOFT_LIMIT_MARGIN : -Math.abs(travel) + SOFT_LIMIT_MARGIN;
+  const d = target - mpos[axis];
+  return Math.sign(d) === dir ? jogCommand({ [axis]: d }, feed) : '';
+}
+
 export function homeCommands(): string[] {
   return ['$H'];
 }

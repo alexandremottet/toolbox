@@ -13,6 +13,7 @@ export interface KeyActionSpec {
 export const KEY_ACTIONS: KeyActionSpec[] = [
   { kind: 'jog', label: 'Jog', confirmDefault: false, confirmAllowed: true },
   { kind: 'step', label: 'Pas de jog', confirmDefault: false, confirmAllowed: true },
+  { kind: 'jogMode', label: 'Jog pas / continu', confirmDefault: false, confirmAllowed: false },
   { kind: 'home', label: 'Origine machine ($H)', confirmDefault: true, confirmAllowed: true },
   { kind: 'unlock', label: 'Déverrouiller ($X)', confirmDefault: true, confirmAllowed: true },
   { kind: 'probe', label: 'Palpage Z', confirmDefault: true, confirmAllowed: true },
@@ -56,6 +57,7 @@ export function defaultKeymap(): KeyBinding[] {
     bind('PageDown', 'Page↓', { kind: 'jog', axis: 'z', dir: -1 }),
     bind('NumpadAdd', '+', { kind: 'step', dir: 1 }),
     bind('NumpadSubtract', '-', { kind: 'step', dir: -1 }),
+    bind('NumLock', 'Verr num', { kind: 'jogMode' }),
     bind('Home', 'Origine', { kind: 'home' }),
     bind('Space', 'Espace', { kind: 'holdResume' }),
     bind('Escape', 'Échap', { kind: 'stop' }),
@@ -136,6 +138,7 @@ export function autoSwatchId(action: KeyAction): string {
     case 'jog':
       return action.axis === 'z' ? 'z' : 'xy';
     case 'step':
+    case 'jogMode':
       return 'step';
     case 'stop':
     case 'holdResume':
@@ -170,6 +173,8 @@ export function shortActionLabel(action: KeyAction, data: CncData): string {
       return `${action.axis.toUpperCase()}${action.dir > 0 ? '+' : '−'}`;
     case 'step':
       return action.dir > 0 ? 'Pas+' : 'Pas−';
+    case 'jogMode':
+      return 'Pas/Cont';
     case 'home':
       return '$H';
     case 'unlock':

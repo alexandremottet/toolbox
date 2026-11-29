@@ -31,7 +31,7 @@ export function defaultSettings(): MachineSettings {
     grid: { reference: 'home', pitchX: 50, pitchY: 50, originX: 0, originY: 0, signX: 1, signY: 1, cornerFromMachine: true, indexBase: 1, thread: 'M6' },
     fixtures: [{ id: newId(), number: 6, name: 'Équerre n°6', dx: 12.5, dy: 12.5 }],
     probe: { plateThickness: 20, maxTravel: 30, feedFast: 100, feedSlow: 25, retract: 5 },
-    jog: { steps: [0.1, 1, 10, 50], feedXY: 2000, feedZ: 500 },
+    jog: { steps: [0.1, 1, 10, 50], feedXY: 2000, feedZ: 500, continuous: false },
     safeZ: 5,
     baud: 115200,
     keymap: defaultKeymap(),
@@ -130,7 +130,16 @@ function vec2(v: unknown): Vec2 | undefined {
 
 function machineHome(v: unknown): { machineHome?: MachineHome } {
   const p = vec2(v);
-  return p && isObj(v) ? { machineHome: { ...p, measured: v.measured === true } } : {};
+  if (!p || !isObj(v)) return {};
+  const z = toNum(v.z);
+  return { machineHome: { ...p, ...(z === undefined ? {} : { z }), measured: v.measured === true } };
+}
+
+/** Data saved before the jog mode existed gets its default key, unless that key is already taken. */
+function withJogModeKey(keymap: KeyBinding[], beforeJogMode: boolean): KeyBinding[] {
+  if (!beforeJogMode || keymap.some((b) => b.action.kind === 'jogMode')) return keymap;
+  const def = defaultKeymap().find((b) => b.action.kind === 'jogMode')!;
+  return keymap.some((b) => b.code === def.code) ? keymap : [...keymap, def];
 }
 
 /** Before the home reference, origin was raw MPos: kept aside (unless never set) and converted by migrateGrid. */
@@ -180,10 +189,10 @@ function normalizeSettings(raw: unknown): MachineSettings {
       feedSlow: num(p.feedSlow, d.probe.feedSlow),
       retract: num(p.retract, d.probe.retract),
     },
-    jog: { steps, feedXY: num(j.feedXY, d.jog.feedXY), feedZ: num(j.feedZ, d.jog.feedZ) },
+    jog: { steps, feedXY: num(j.feedXY, d.jog.feedXY), feedZ: num(j.feedZ, d.jog.feedZ), continuous: j.continuous === true },
     safeZ: num(r.safeZ, d.safeZ),
     baud: num(r.baud, d.baud),
-    keymap: Array.isArray(r.keymap) ? r.keymap.flatMap((b) => normalizeBinding(b) ?? []) : d.keymap,
+    keymap: Array.isArray(r.keymap) ? withJogModeKey(r.keymap.flatMap((b) => normalizeBinding(b) ?? []), j.continuous === undefined) : d.keymap,
   };
 }
 
@@ -198,6 +207,7 @@ function normalizeAction(raw: unknown): KeyAction | undefined {
       return isAxis(raw.axis) && isDir(raw.dir) ? { kind: 'jog', axis: raw.axis, dir: raw.dir } : undefined;
     case 'step':
       return isDir(raw.dir) ? { kind: 'step', dir: raw.dir } : undefined;
+    case 'jogMode':
     case 'home':
     case 'unlock':
     case 'probe':

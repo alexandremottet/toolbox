@@ -68,6 +68,8 @@ function detailsOf(a: KeyAction, data: CncData, step: number): string {
       return 'Pause si le programme tourne, reprise sinon';
     case 'step':
       return 'Change le pas de jog';
+    case 'jogMode':
+      return data.settings.jog.continuous ? 'Passe en jog pas à pas' : 'Passe en jog continu (tant que la touche est appuyée)';
     case 'pickTemplate':
       return 'Liste des modèles, ↑/↓ puis Entrée';
     case 'stepProject':
@@ -184,10 +186,12 @@ export function KeyboardShortcuts() {
       switch (a.kind) {
         case 'jog':
           if (needs()) return;
-          act.jog(a.axis, a.dir);
-          return say(`${a.axis.toUpperCase()}${sign(a.dir)} ${m.step} mm`);
+          m.jogStart(a.axis, a.dir);
+          return say(`${a.axis.toUpperCase()}${sign(a.dir)} ${data.settings.jog.continuous ? 'continu' : `${m.step} mm`}`);
         case 'step':
           return say(`Pas : ${m.cycleStep(a.dir)} mm`);
+        case 'jogMode':
+          return say(m.toggleJogMode() ? 'Jog continu' : 'Jog pas à pas');
         case 'home':
           if (needs()) return;
           act.home();
@@ -461,8 +465,16 @@ export function KeyboardShortcuts() {
       if (b.confirm) setPending({ binding: b, at: Date.now() });
       else run(b.action);
     };
+    const onKeyUp = (e: KeyboardEvent) => {
+      const { m, data } = live.current;
+      if (data.settings.jog.continuous && data.settings.keymap.some((b) => b.code === e.code && b.action.kind === 'jog')) m.jogStop();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+    };
   }, [m.enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A step is over when its own job (not the snapshot before it) reports done; the next one waits for Enter.

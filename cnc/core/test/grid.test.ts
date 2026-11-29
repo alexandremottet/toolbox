@@ -3,6 +3,7 @@ import {
   cornerSigns,
   defaultSettings,
   gotoMachineXYCommands,
+  gotoWorkZeroCommands,
   gridCorner,
   gridHomeMissing,
   holeMachinePos,
@@ -47,6 +48,9 @@ describe('grid', () => {
     expect(zeroHereCommands(['z', 'x'])).toEqual(['G10 L20 P1 X0 Z0']);
     expect(zeroHereCommands([])).toEqual([]);
     expect(gotoMachineXYCommands({ x: -200, y: -100 })).toEqual(['G53 G0 Z-1', 'G53 G0 X-200 Y-100']);
+    expect(gotoWorkZeroCommands(['z'])).toEqual(['G90 G0 Z0']);
+    expect(gotoWorkZeroCommands(['y'])).toEqual(['G53 G0 Z-1', 'G90 G0 Y0']);
+    expect(gotoWorkZeroCommands(['z', 'x', 'y'])).toEqual(['G53 G0 Z-1', 'G90 G0 X0 Y0', 'G90 G0 Z0']);
   });
 });
 
@@ -55,6 +59,7 @@ describe('grid from the machine', () => {
     expect(homeFromGrblSettings({ 23: 3, 27: 1, 130: 300, 131: 200 })).toEqual({ x: -299, y: -199 });
     expect(homeFromGrblSettings({ 23: 0, 27: 2, 130: 300, 131: 200 })).toEqual({ x: -2, y: -2 });
     expect(homeFromGrblSettings({ 23: 3, 27: 1 })).toBeUndefined();
+    expect(homeFromGrblSettings({ 23: 3, 27: 1, 130: 300, 131: 200, 132: 80 })).toEqual({ x: -299, y: -199, z: -1 });
     expect(signsFromHomingMask(3)).toEqual({ signX: 1, signY: 1 });
     expect(signsFromHomingMask(0)).toEqual({ signX: -1, signY: -1 });
   });

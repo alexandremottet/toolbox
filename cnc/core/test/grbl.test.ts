@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   alarmCode,
+  continuousJogCommand,
   defaultSettings,
   describeResponse,
   invertAxisCommands,
@@ -13,6 +14,15 @@ import {
 } from '../src/index';
 
 describe('grbl', () => {
+  it('builds continuous jogs that stay inside the soft limits', () => {
+    const at = { x: -100, y: -50, z: -10 };
+    expect(continuousJogCommand('x', 1, at, {}, 2000)).toBe('$J=G91 G21 X1000 F2000');
+    const soft = { 20: 1, 130: 300, 131: 200, 132: 80 };
+    expect(continuousJogCommand('x', 1, at, soft, 2000)).toBe('$J=G91 G21 X99.5 F2000');
+    expect(continuousJogCommand('z', -1, at, soft, 500)).toBe('$J=G91 G21 Z-69.5 F500');
+    expect(continuousJogCommand('y', 1, { x: 0, y: -0.2, z: 0 }, soft, 2000)).toBe('');
+  });
+
   it('parses $$ settings and flips an axis in $3 and $23', () => {
     expect(parseGrblSettings(['$3=0', 'ok', '$23=3', '$110=2500.000', '$3=2'])).toEqual({ 3: 2, 23: 3, 110: 2500 });
     expect(invertAxisCommands('x', 0, 3)).toEqual(['$3=1', '$23=2', '$$']);

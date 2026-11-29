@@ -242,7 +242,8 @@ export class GrblHub {
     if (line.startsWith('<') && line.endsWith('>')) {
       this.lastStatus = line;
       const now = this.now();
-      if (this.lastStatusAt !== undefined && now - this.lastStatusAt < STATUS_MIN_GAP) return;
+      // GRBL sends the new WCO in one report only (then every 10-30): dropping it freezes WPos.
+      if (!line.includes('|WCO:') && this.lastStatusAt !== undefined && now - this.lastStatusAt < STATUS_MIN_GAP) return;
       this.lastStatusAt = now;
       return this.emit({ t: 'status', raw: line });
     }

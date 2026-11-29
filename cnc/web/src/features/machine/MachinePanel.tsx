@@ -93,13 +93,16 @@ function Connection() {
 }
 
 function Dro() {
-  const { status, home } = useMachine();
+  const { status, home: measured } = useMachine();
+  const { data } = useData();
+  const home = measured ?? data.settings.machineHome;
   const [fromHome, setFromHome] = useState(false);
   const axes = ['x', 'y', 'z'] as const;
   const big = (a: Axis) => {
     if (!status) return '—';
     if (!fromHome) return fmt(status.wpos[a]);
-    return home ? fmt(status.mpos[a] - home[a]) : '—';
+    const h = home?.[a];
+    return h === undefined ? '—' : fmt(status.mpos[a] - h);
   };
   return (
     <section className="panel flex flex-col" aria-label="Positions">
@@ -122,7 +125,8 @@ function Dro() {
           </div>
         ))}
       </div>
-      {fromHome && !home && <p className="px-2 text-xs text-c-muted">Faites un home ($H) pour mesurer depuis l’origine machine.</p>}
+      {fromHome && (!home || home.z === undefined) && <p className="px-2 text-xs text-c-muted">Faites un home ($H) pour mesurer depuis l’origine machine.</p>}
+      {fromHome && home && !measured && <p className="px-2 text-xs text-c-muted">Home calculé depuis les réglages GRBL ; un $H le mesure.</p>}
       {status && (
         <p className="px-2 pb-2 font-mono text-xs text-c-muted">
           F{status.feed} · S{status.spindle}
@@ -139,8 +143,18 @@ function Controls() {
   const { jog } = data.settings;
   const { step, setStep } = m;
   const can = m.up && m.connected;
+  const continuous = jog.continuous;
   const pad = (label: string, axis: Axis, dir: 1 | -1) => (
-    <button className={bigBtn} disabled={!can} aria-label={`Jog ${label}`} onClick={() => act.jog(axis, dir)}>
+    <button
+      className={bigBtn}
+      disabled={!can}
+      aria-label={`Jog ${label}`}
+      onClick={continuous ? undefined : () => act.jog(axis, dir)}
+      onPointerDown={continuous ? () => m.jogStart(axis, dir) : undefined}
+      onPointerUp={continuous ? m.jogStop : undefined}
+      onPointerLeave={continuous ? m.jogStop : undefined}
+      onPointerCancel={continuous ? m.jogStop : undefined}
+    >
       {label}
     </button>
   );
@@ -151,7 +165,7 @@ function Controls() {
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2 text-sm">
           Pas
-          <select className="tfield" aria-label="Pas de jog" value={step} onChange={(e) => setStep(Number(e.target.value))}>
+          <select className="tfield" aria-label="Pas de jog" disabled={continuous} value={step} onChange={(e) => setStep(Number(e.target.value))}>
             {jog.steps.map((s) => (
               <option key={s} value={s}>
                 {s} mm
@@ -159,6 +173,9 @@ function Controls() {
             ))}
           </select>
         </label>
+        <button className="tbtn" aria-pressed={continuous} onClick={() => m.toggleJogMode()}>
+          {continuous ? 'Jog continu' : 'Jog pas à pas'}
+        </button>
         <button className="tbtn ml-auto" disabled={!can} onClick={act.home}>
           Origine machine ($H)
         </button>
@@ -205,6 +222,20 @@ function Controls() {
         <span className="ml-auto" />
         <ConfirmButton disabled={!can} question="Poser le palpeur sur la plaque, lancer ?" onConfirm={act.probe}>
           Palpage Z
+        </ConfirmButton>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-c-muted">Aller au zéro</span>
+        {(['x', 'y', 'z'] as const).map((a) => (
+          <button key={a} className="tbtn uppercase" disabled={!can} aria-label={`Aller à ${a.toUpperCase()}0`} onClick={() => act.gotoZero([a])}>
+            {a}
+          </button>
+        ))}
+        <button className="tbtn" disabled={!can} aria-label="Aller à X0 Y0" onClick={() => act.gotoZero(['x', 'y'])}>
+          XY
+        </button>
+        <ConfirmButton disabled={!can} question="Lever Z, aller à X0 Y0 puis descendre à Z0 ?" onConfirm={() => act.gotoZero(['x', 'y', 'z'])}>
+          XYZ
         </ConfirmButton>
       </div>
     </section>

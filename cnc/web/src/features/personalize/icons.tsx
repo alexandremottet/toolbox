@@ -49,6 +49,13 @@ function body(action: KeyAction): ReactNode {
           <path d={action.dir > 0 ? 'M8.5 18.5h7M12 15v7' : 'M8.5 18.5h7'} />
         </>
       );
+    case 'jogMode':
+      return (
+        <>
+          <path d="M3 8h4M9 8h4M15 8h2" />
+          <path d="M3 16h14M15 13.5l3 2.5-3 2.5" />
+        </>
+      );
     case 'home':
       return (
         <>

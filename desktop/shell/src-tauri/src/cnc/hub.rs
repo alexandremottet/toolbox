@@ -334,7 +334,8 @@ impl Hub {
                 }
                 s.last_status = Some(raw.to_string());
                 let now = Instant::now();
-                if s.last_status_at.is_some_and(|t| now - t < STATUS_MIN_GAP) {
+                // GRBL sends the new WCO in one report only (then every 10-30): dropping it freezes WPos.
+                if !raw.contains("|WCO:") && s.last_status_at.is_some_and(|t| now - t < STATUS_MIN_GAP) {
                     return;
                 }
                 s.last_status_at = Some(now);

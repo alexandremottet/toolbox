@@ -30,8 +30,8 @@ const ev = (code: string, mods: Partial<{ ctrlKey: boolean; shiftKey: boolean; a
 
 describe('keys', () => {
   it('lists every action once', () => {
-    expect(KEY_ACTIONS.map((a) => a.kind)).toEqual(['jog', 'step', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero', 'runTemplate', 'pickTemplate', 'stepProject', 'gridOrigin']);
-    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['holdResume', 'stop', 'pickTemplate', 'stepProject', 'gridOrigin']);
+    expect(KEY_ACTIONS.map((a) => a.kind)).toEqual(['jog', 'step', 'jogMode', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero', 'runTemplate', 'pickTemplate', 'stepProject', 'gridOrigin']);
+    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['jogMode', 'holdResume', 'stop', 'pickTemplate', 'stepProject', 'gridOrigin']);
   });
 
   it('has a conflict-free default keymap', () => {

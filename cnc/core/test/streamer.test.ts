@@ -181,6 +181,12 @@ describe('GrblHub', () => {
     expect(hub.snapshot()).toMatchObject({ connected: true, port: 'COM3', lastStatus: '<Run|E>', rev: 0 });
   });
 
+  it('never drops a status carrying WCO', () => {
+    ready();
+    hub.rx('<Idle|MPos:1,2,3>\n<Idle|MPos:1,2,3|WCO:1,2,0>\n');
+    expect(msgs.filter((m) => m.t === 'status').map((m) => (m as { raw: string }).raw)).toEqual(['<Idle|MPos:1,2,3>', '<Idle|MPos:1,2,3|WCO:1,2,0>']);
+  });
+
   it('disconnect ends a running job in error', () => {
     ready();
     hub.handle({ t: 'job.start', name: 'g', gcode: 'G0\nG1' });
