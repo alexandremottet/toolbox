@@ -100,8 +100,8 @@ describe('Personnalisation', () => {
     const stickers = within(preview).getAllByTestId('sticker');
     expect(stickers).toHaveLength(defaultKeymap().length);
     for (const s of stickers) {
-      expect(s.style.width).toBe('14mm');
-      expect(s.style.height).toBe('14mm');
+      expect(s.style.width).toBe('10mm');
+      expect(s.style.height).toBe(/^(Escape|F\d+)$/.test(s.dataset.code!) ? '7.5mm' : '10mm');
     }
     fireEvent.click(screen.getByLabelText('Inclure les touches sans action'));
     expect(within(preview).getAllByTestId('sticker').length).toBeGreaterThan(defaultKeymap().length);

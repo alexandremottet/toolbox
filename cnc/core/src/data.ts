@@ -52,7 +52,7 @@ export function defaultPalette(): Swatch[] {
 }
 
 export function defaultPrefs(): Prefs {
-  return { highlight: DEFAULT_HIGHLIGHT, keyColors: {}, palette: defaultPalette(), keySwatch: {}, sticker: { w: 14, h: 14 }, keyDisplay: 'both', keyLabels: {} };
+  return { highlight: DEFAULT_HIGHLIGHT, keyColors: {}, palette: defaultPalette(), keySwatch: {}, sticker: { w: 10, h: 10 }, keyDisplay: 'both', keyLabels: {} };
 }
 
 export function newTemplate(name: string): Template {
@@ -260,7 +260,7 @@ function normalizePrefs(raw: unknown): Prefs {
     keyColors,
     palette,
     keySwatch,
-    sticker: { w: mm(st.w, 14), h: mm(st.h, 14) },
+    sticker: { w: mm(st.w, 10), h: mm(st.h, 10) },
     keyDisplay: isDisplay(r.keyDisplay) ? r.keyDisplay : 'both',
     keyLabels,
   };

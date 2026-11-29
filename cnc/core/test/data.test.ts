@@ -73,7 +73,7 @@ describe('data', () => {
 describe('data keymap / prefs', () => {
   it('loads old data with default keymap and prefs', () => {
     const d = normalizeData({ version: 1, settings: { safeZ: 5 } });
-    expect(d.prefs).toEqual({ highlight: '#e8890c', keyColors: {}, palette: defaultPalette(), keySwatch: {}, sticker: { w: 14, h: 14 }, keyDisplay: 'both', keyLabels: {} });
+    expect(d.prefs).toEqual({ highlight: '#e8890c', keyColors: {}, palette: defaultPalette(), keySwatch: {}, sticker: { w: 10, h: 10 }, keyDisplay: 'both', keyLabels: {} });
     expect(d.settings.keymap.length).toBeGreaterThan(5);
     expect(d.settings.keymap.some((b) => b.action.kind === 'stop')).toBe(true);
   });
@@ -98,7 +98,7 @@ describe('data keymap / prefs', () => {
     });
     expect(d.prefs.highlight).toBe('#e8890c');
     expect(d.prefs.keyColors).toEqual({ KeyP: '#ff0000' });
-    expect(d.prefs.sticker).toEqual({ w: 14, h: 18 });
+    expect(d.prefs.sticker).toEqual({ w: 10, h: 18 });
     expect(d.prefs.keyDisplay).toBe('icon');
     expect(d.prefs.keyLabels).toEqual({ KeyP: { text: 'Pointer', display: 'text' }, KeyL: { text: 'A very long cust' } });
     expect(d.settings.keymap.map((b) => b.id)).toEqual(['s', 'h', 'z', 'u']);

@@ -10,12 +10,13 @@ export const GAP_MM = 2;
 
 /** A4 sheet content (194 mm wide = A4 minus 2×8 mm margins): stickers at 1:1 in mm, then a placement overview. */
 export function StickerSheet({ data, includeEmpty, testId }: { data: CncData; includeEmpty: boolean; testId?: string }) {
-  const { w, h } = data.prefs.sticker;
+  const { w, h: baseH } = data.prefs.sticker;
   const stickers = useMemo(() => buildStickers(data, includeEmpty), [data, includeEmpty]);
   return (
     <div className="sticker-sheet" data-testid={testId} style={{ width: `${SHEET_MM}mm` }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: `${GAP_MM}mm` }}>
         {stickers.map((s) => {
+          const h = baseH * s.hScale;
           const both = s.display === 'both';
           const fs = fitFont(s.lines, w, h, both ? 0.5 : 1);
           const iconMm = Math.min(w, h) * (both ? 0.45 : 0.65);

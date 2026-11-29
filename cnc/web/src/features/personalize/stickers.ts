@@ -15,6 +15,8 @@ export interface Sticker {
   display?: KeyDisplay;
   /** Modifier combos, e.g. "⇧ Y+". */
   combos: string[];
+  /** Height factor vs the configured sticker: the function row keys are shorter than wide. */
+  hScale: number;
 }
 
 const modSymbols = (b: KeyBinding) => `${b.ctrl ? '⌃' : ''}${b.alt ? '⌥' : ''}${b.shift ? '⇧' : ''}${b.meta ? '⌘' : ''}`;
@@ -52,6 +54,7 @@ export function buildStickers(data: CncData, includeEmpty: boolean): Sticker[] {
       lines: face && face.display !== 'icon' ? splitLabel(face.text) : [],
       action: face?.action,
       display: face?.display,
+      hScale: Math.min(1, d.h),
       combos: (info?.others ?? []).map((b) => `${modSymbols(b)} ${shortActionLabel(b.action, data)}`.trim()),
     });
   }
