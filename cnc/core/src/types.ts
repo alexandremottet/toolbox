@@ -49,6 +49,8 @@ export interface Fixture {
   name: string;
   dx: number;
   dy: number;
+  /** Own work zero of a jig, from its reference corner (machine axes); none when the piece has no zero. */
+  zero?: Vec2;
 }
 
 export interface ProbeSettings {
@@ -171,8 +173,15 @@ export interface NodeDataMapOf<N> {
   spindle: { on: boolean; rpm: N; spinUp: N };
   /** M0 with a message (tool change, check…). */
   pause: { message: string };
-  /** In-program Z probe at the current XY (G38.2), then Z0 = plate top. */
+  /** Pause to lay the plate (resumed from the keyboard), Z probe at the current XY (G38.2), Z0 = plate bottom, pause to remove it. */
   probeZ: Record<string, never>;
+  /** Homing cycle ($H); G54 is kept. */
+  homeMachine: Record<string, never>;
+  /**
+   * Fixture n° `fixture`: rapids to its reference corner (dx, dy from the current X0 Y0), or to its own zero when
+   * `useZero`, and makes it X0 Y0. N° 0: the current position becomes X0 Y0, no move.
+   */
+  fixture: { fixture: N; useZero: boolean };
   /** Work-coords move at safe Z; null axis = unchanged. */
   move: { x: N | null; y: N | null; z: N | null };
   /** G54 XY = bed hole (holeX, holeY) + fixture by number (0 = none), then rapid to X0 Y0. */

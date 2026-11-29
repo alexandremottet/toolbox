@@ -23,3 +23,9 @@ export function gcodeComment(text: string): string {
   const t = sanitizeComment(text);
   return t ? `(${t})` : '';
 }
+
+/** `(MSG, text)`: GRBL echoes it as `[MSG:text]`, so the pause overlay can show it. */
+export function gcodeMessage(text: string): string {
+  const t = sanitizeComment(text);
+  return t ? `(MSG, ${t})` : '';
+}

@@ -87,6 +87,21 @@ export function SettingsPage() {
               <input className="tfield min-w-0 flex-1" aria-label={`Nom ${f.number}`} value={f.name} onChange={(e) => fixture(f.id, { name: e.target.value })} />
               <NumberInput className="tfield w-20 text-right" label={`dx ${f.name}`} value={f.dx} step={0.1} onChange={(n) => fixture(f.id, { dx: n })} />
               <NumberInput className="tfield w-20 text-right" label={`dy ${f.name}`} value={f.dy} step={0.1} onChange={(n) => fixture(f.id, { dy: n })} />
+              <label className="flex items-center gap-1 text-sm">
+                <input
+                  type="checkbox"
+                  aria-label={`0 propre ${f.name}`}
+                  checked={!!f.zero}
+                  onChange={(e) => fixture(f.id, { zero: e.target.checked ? { x: 0, y: 0 } : undefined })}
+                />
+                0 propre
+              </label>
+              {f.zero && (
+                <>
+                  <NumberInput className="tfield w-20 text-right" label={`0 X ${f.name}`} value={f.zero.x} step={0.1} onChange={(n) => fixture(f.id, { zero: { x: n, y: f.zero!.y } })} />
+                  <NumberInput className="tfield w-20 text-right" label={`0 Y ${f.name}`} value={f.zero.y} step={0.1} onChange={(n) => fixture(f.id, { zero: { x: f.zero!.x, y: n } })} />
+                </>
+              )}
               <button className="tbtn-danger" aria-label={`Supprimer ${f.name}`} onClick={() => set((x) => ({ ...x, fixtures: x.fixtures.filter((y) => y.id !== f.id) }))}>
                 ×
               </button>

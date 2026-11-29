@@ -125,6 +125,9 @@ export function alarmCode(line: string): number | undefined {
 /** Hard / soft limit: GRBL then ignores every line until a soft reset (0x18). */
 export const isCriticalAlarm = (code: number | undefined): boolean => code === 1 || code === 2;
 
+export const PROBE_PLACE_MESSAGE = 'Palpage Z : poser la plaque sous l outil';
+export const PROBE_REMOVE_MESSAGE = 'Z0 fait : retirer la plaque';
+
 /** Two-pass Z probe at current XY (relative moves), then Z0 = plate bottom and lift above the plate. */
 export function probeZCommands(p: ProbeSettings): string[] {
   return [

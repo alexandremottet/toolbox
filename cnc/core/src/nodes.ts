@@ -90,9 +90,24 @@ export const NODE_SPECS: Record<NodeType, NodeSpec> = {
   },
   probeZ: {
     label: 'Palpage Z',
-    description: 'Palpe Z à la position XY courante ; Z0 = dessous de la plaque.',
+    description: 'Pause pour poser la plaque (validation au clavier), palpe Z à la position XY courante, Z0 = dessous de la plaque, puis pause pour la retirer.',
     color: '#14b8a6',
     fields: [],
+  },
+  homeMachine: {
+    label: 'Home machine',
+    description: 'Prise d’origine machine ($H) ; l’origine pièce G54 est conservée.',
+    color: '#78716c',
+    fields: [],
+  },
+  fixture: {
+    label: 'Équerre / gabarit',
+    description: 'Va au coin de référence de l’équerre ou du gabarit (son décalage depuis le X0 Y0 courant), ou à son propre 0, et en fait le X0 Y0. N° 0 : la position actuelle devient X0 Y0.',
+    color: '#0891b2',
+    fields: [
+      { key: 'fixture', label: 'N° d’équerre / gabarit (0 = ici)', kind: 'number', min: 0, step: 1 },
+      { key: 'useZero', label: 'Utiliser le 0 du gabarit', kind: 'bool' },
+    ],
   },
   move: {
     label: 'Déplacement',
@@ -124,6 +139,8 @@ const DEFAULTS: { [K in NodeType]: () => NodeDataMap[K] } = {
   spindle: () => ({ on: true, rpm: 10000, spinUp: 2 }),
   pause: () => ({ message: '' }),
   probeZ: () => ({}),
+  homeMachine: () => ({}),
+  fixture: () => ({ fixture: 1, useZero: false }),
   move: () => ({ x: null, y: null, z: null }),
   gridOrigin: () => ({ holeX: 1, holeY: 1, fixture: 0 }),
 };
@@ -157,7 +174,11 @@ export function summarize(n: Pick<GraphNode, 'type' | 'data'>): string {
     case 'pause':
       return d.message || 'M0';
     case 'probeZ':
-      return 'G38.2';
+      return 'G38.2 · Z0 · confirmation';
+    case 'homeMachine':
+      return '$H';
+    case 'fixture':
+      return d.fixture === 0 ? 'X0 Y0 ici' : `équerre n°${d.fixture}${d.useZero ? ' · son 0' : ''}`;
     case 'gridOrigin':
       return `trou ${d.holeX}·${d.holeY}${d.fixture && d.fixture !== 0 ? ` · équerre n°${d.fixture}` : ''}`;
     case 'move':

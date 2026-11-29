@@ -131,8 +131,25 @@ export function KeyboardShortcuts() {
   const [picker, setPickerState] = useState<Picker | null>(null);
   const [stepRun, setStepState] = useState<StepRun | null>(null);
   const lastGrid = useRef<{ i: number; j: number; fixtureId: string | null } | null>(null);
-  const live = useRef({ m, data, act, pending, entry, grid, picker, stepRun });
-  live.current = { m, data, act, pending, entry, grid, picker, stepRun };
+  const jobStartLine = useRef(-1);
+  const jobActive = m.job.state === 'running' || m.job.state === 'paused';
+  useEffect(() => {
+    if (jobActive) jobStartLine.current = live.current.m.lines.at(-1)?.id ?? -1;
+  }, [jobActive, m.job.name]);
+  const programPause = useMemo(() => {
+    if (!jobActive || m.status?.state !== 'Hold') return null;
+    let message = '';
+    for (let k = m.lines.length - 1; k >= 0 && m.lines[k]!.id > jobStartLine.current; k--) {
+      const hit = m.lines[k]!.dir === 'rx' ? /^\[MSG:(.*)\]$/.exec(m.lines[k]!.text) : null;
+      if (hit) {
+        message = hit[1]!.trim();
+        break;
+      }
+    }
+    return { message };
+  }, [jobActive, m.status?.state, m.lines]);
+  const live = useRef({ m, data, act, pending, entry, grid, picker, stepRun, programPause });
+  live.current = { m, data, act, pending, entry, grid, picker, stepRun, programPause };
   const setStep = (r: StepRun | null) => {
     live.current.stepRun = r;
     setStepState(r);
@@ -415,7 +432,12 @@ export function KeyboardShortcuts() {
 
     const onKey = (e: KeyboardEvent) => {
       if (editable(e.target) || isKeyCapturing()) return;
-      const { data, pending, entry, grid, picker, stepRun } = live.current;
+      const { data, pending, entry, grid, picker, stepRun, programPause } = live.current;
+      if (programPause && e.key === 'Enter') {
+        e.preventDefault();
+        if (!e.repeat) live.current.m.realtime('resume');
+        return;
+      }
       if (stepRun) {
         if (MODIFIERS.has(e.key)) return;
         e.preventDefault();
@@ -501,6 +523,9 @@ export function KeyboardShortcuts() {
   }, [entry, data.settings]);
 
   const gridPos = grid ? workOriginFromGrid(data.settings, { i: grid.stage === 'x' && grid.buf !== '' ? Number(grid.buf) : grid.i, j: grid.stage === 'y' && grid.buf !== '' ? Number(grid.buf) : grid.j, fixtureId: data.settings.fixtures[grid.fix - 1]?.id ?? null }) : null;
+
+  const resumeKey = data.settings.keymap.find((b) => b.action.kind === 'holdResume');
+  const stopKey = data.settings.keymap.find((b) => b.action.kind === 'stop');
 
   if (!m.enabled) return null;
   return (
@@ -637,6 +662,25 @@ export function KeyboardShortcuts() {
             <div className="mt-6 h-2 overflow-hidden bg-c-hover" aria-hidden>
               <div key={pending.at} className="cnc-countdown h-full bg-c-accent" style={{ animationDuration: `${CONFIRM_MS}ms` }} />
             </div>
+          </div>
+        </div>
+      )}
+      {programPause && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" data-testid="pause-overlay">
+          <div role="alertdialog" aria-label="Programme en pause" className="panel w-full max-w-2xl border-2 border-c-accent p-8 text-center shadow-2xl">
+            <p className="text-3xl font-bold">{programPause.message || 'Programme en pause'}</p>
+            <p className="mt-6 text-xl">
+              Entrée{resumeKey ? (
+                <>
+                  {' '}ou <kbd className="border border-c-line bg-c-raised px-2 py-0.5 font-mono font-bold">{comboLabel(resumeKey)}</kbd>
+                </>
+              ) : null}{' '}
+              pour continuer{stopKey ? (
+                <>
+                  {' '}· <kbd className="border border-c-line bg-c-raised px-2 py-0.5 font-mono font-bold">{comboLabel(stopKey)}</kbd> pour arrêter
+                </>
+              ) : null}
+            </p>
           </div>
         </div>
       )}

@@ -61,7 +61,7 @@ describe('compile', () => {
       createNode('drill', at),
     );
     const r = compile(g, defaultSettings());
-    expect(r.gcode).toContain('M5\n(Changer foret)\nM0');
+    expect(r.gcode).toContain('M5\n(MSG, Changer foret)\nM0');
     expect(r.warnings.some((w) => w.message.includes('Broche'))).toBe(true);
   });
 
@@ -166,6 +166,9 @@ describe('compile', () => {
       G0 Z5
       G0 X5
       G0 Z1
+      M5
+      (MSG, Palpage Z : poser la plaque sous l outil)
+      M0
       G91
       G38.2 Z-30 F100
       G0 Z2
@@ -173,14 +176,31 @@ describe('compile', () => {
       G90
       G10 L20 P1 Z20
       G0 Z25
+      (MSG, Z0 fait : retirer la plaque)
+      M0
       M5
-      (Changer outil)
+      (MSG, Changer outil)
       M0
       G0 Z5
       M5
       M30
       "
     `);
+  });
+
+  it('emits home and fixture blocks', () => {
+    const settings = { ...defaultSettings(), fixtures: [{ id: 'f', number: 2, name: 'Equerre A', dx: 12.5, dy: -3 }] };
+    const g = chain(createNode('start', at), createNode('homeMachine', at), createNode('fixture', at, { fixture: 2 }));
+    const r = compile(g, settings);
+    expect(r.gcode).toContain('G0 Z5\nM5\n$H\n(Origine Equerre A)\nG0 X12.5 Y-3\nG10 L20 P1 X0 Y0\n');
+    expect(compile(chain(createNode('start', at), createNode('fixture', at, { fixture: 3 })), settings).errors[0]?.message).toContain('n°3 introuvable');
+    const here = compile(chain(createNode('start', at), createNode('fixture', at, { fixture: 0 })), settings).gcode;
+    expect(here).toContain('G0 Z5\n(Origine XY ici)\nG10 L20 P1 X0 Y0\n');
+    const own = { ...settings, fixtures: [{ ...settings.fixtures[0]!, zero: { x: 1, y: 2 } }] };
+    expect(compile(chain(createNode('start', at), createNode('fixture', at, { fixture: 2, useZero: true })), own).gcode).toContain('G0 X13.5 Y-1\nG10 L20 P1 X0 Y0');
+    const noZero = compile(chain(createNode('start', at), createNode('fixture', at, { fixture: 2, useZero: true })), settings);
+    expect(noZero.gcode).toContain('G0 X12.5 Y-3');
+    expect(noZero.warnings[0]?.message).toContain('pas de 0 propre');
   });
 
   it('formats numbers', () => {

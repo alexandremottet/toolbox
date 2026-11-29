@@ -79,7 +79,8 @@ function reduce(s: State, a: Action): State {
     case 'status': {
       const st = parseStatus(m.raw, s.status?.wco);
       if (!st) return s;
-      const homed = s.status?.state === 'Home' && st.state === 'Idle';
+      // A $H inside a program goes on to Run, not Idle.
+      const homed = s.status?.state === 'Home' && st.state !== 'Home' && st.state !== 'Alarm';
       return { ...s, status: st, home: homed ? st.mpos : s.home };
     }
     case 'job':

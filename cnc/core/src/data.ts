@@ -162,7 +162,8 @@ function normalizeSettings(raw: unknown): MachineSettings {
     ? r.fixtures.flatMap((f): Fixture[] => {
         const fid = isObj(f) ? id(f.id) : undefined;
         if (!isObj(f) || !fid) return [];
-        return [{ id: fid, number: num(f.number, 0), name: str(f.name, ''), dx: num(f.dx, 0), dy: num(f.dy, 0) }];
+        const zero = vec2(f.zero);
+        return [{ id: fid, number: num(f.number, 0), name: str(f.name, ''), dx: num(f.dx, 0), dy: num(f.dy, 0), ...(zero ? { zero } : {}) }];
       })
     : d.fixtures;
   const steps = Array.isArray(j.steps) ? j.steps.flatMap((s) => (toNum(s) === undefined ? [] : [toNum(s)!])) : d.jog.steps;

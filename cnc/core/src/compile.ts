@@ -1,7 +1,7 @@
 // Template graph → GRBL 1.1 G-code (no canned cycles), plus preview moves.
-import { formatNumber as f, gcodeComment } from './format';
+import { formatNumber as f, gcodeComment, gcodeMessage } from './format';
 import { FormulaError, builtinScope, paramValues, resolveNumeric } from './formula';
-import { probeZCommands } from './grbl';
+import { PROBE_PLACE_MESSAGE, PROBE_REMOVE_MESSAGE, homeCommands, probeZCommands } from './grbl';
 import { gridHomeMissing, setWorkOriginXYCommands, workOriginFromGrid } from './grid';
 import { NODE_SPECS } from './nodes';
 import type {
@@ -32,6 +32,7 @@ type ResolvedNode = {
 const INT_FIELDS: Partial<Record<NodeType, [string, number][]>> = {
   holeGrid: [['countX', 1], ['countY', 1]],
   gridOrigin: [['holeX', -1e9], ['holeY', -1e9], ['fixture', 0]],
+  fixture: [['fixture', 0]],
 };
 
 /** Resolves every numeric field; pushes `Label : message` errors on failure. */
@@ -217,7 +218,7 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
         toSafe();
         // GRBL M0 leaves the spindle running; stop it for tool changes.
         spindleOn = false;
-        emit('M5', gcodeComment(node.data.message), 'M0');
+        emit('M5', gcodeMessage(node.data.message), 'M0');
         break;
       case 'move': {
         const { x, y, z } = node.data;
@@ -253,10 +254,41 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
         const p = settings.probe;
         const cmds = probeZCommands(p);
         const top = p.plateThickness + p.retract;
+        // Never probe with the spindle turning; each M0 waits for the resume key.
+        spindleOn = false;
+        emit('M5', gcodeMessage(PROBE_PLACE_MESSAGE), 'M0');
         moves.push({ kind: 'feed', nodeId: cur, from: { ...pos }, to: { ...pos, z: p.plateThickness } });
         moves.push({ kind: 'rapid', nodeId: cur, from: { ...pos, z: p.plateThickness }, to: { ...pos, z: top } });
         pos.z = top;
-        emit(...cmds);
+        emit(...cmds, gcodeMessage(PROBE_REMOVE_MESSAGE), 'M0');
+        break;
+      }
+      case 'homeMachine':
+        spindleOn = false;
+        emit('M5', ...homeCommands());
+        // Machine now at home: work position unknown here, so no preview move.
+        pos.z = safeZ;
+        break;
+      case 'fixture': {
+        const { fixture, useZero } = node.data;
+        if (fixture === 0) {
+          emit(gcodeComment('Origine XY ici'), 'G10 L20 P1 X0 Y0');
+          pos.x = 0;
+          pos.y = 0;
+          break;
+        }
+        const fx = settings.fixtures.find((x) => x.number === fixture);
+        if (!fx) {
+          errors.push({ nodeId: node.id, message: `Équerre n°${fixture} introuvable (Réglages → équerres).` });
+          break;
+        }
+        if (useZero && !fx.zero) warnings.push({ nodeId: node.id, message: `${fx.name} n’a pas de 0 propre : origine sur son coin de référence.` });
+        const z = useZero && fx.zero ? fx.zero : { x: 0, y: 0 };
+        emit(gcodeComment(`Origine ${fx.name}${useZero && fx.zero ? ' 0 propre' : ''}`));
+        rapidXY(fx.dx + z.x, fx.dy + z.y);
+        emit('G10 L20 P1 X0 Y0');
+        pos.x = 0;
+        pos.y = 0;
         break;
       }
       case 'drill': {
