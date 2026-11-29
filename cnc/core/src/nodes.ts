@@ -1,0 +1,154 @@
+// Node catalog: labels, editable fields, defaults, starter graphs.
+import { newId } from './id';
+import type { GraphEdge, GraphNode, NodeDataMap, NodeType, TemplateGraph, Vec2 } from './types';
+
+export interface FieldSpec {
+  key: string;
+  label: string;
+  kind: 'number' | 'text' | 'bool' | 'select' | 'nullableNumber' | 'points';
+  unit?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: { value: string; label: string }[];
+}
+
+export interface NodeSpec {
+  label: string;
+  description: string;
+  color: string;
+  fields: FieldSpec[];
+}
+
+export const NODE_SPECS: Record<NodeType, NodeSpec> = {
+  start: {
+    label: 'Départ',
+    description: 'En-tête du programme ; la chaîne commence ici.',
+    color: '#10b981',
+    fields: [
+      { key: 'safeZ', label: 'Z de sécurité', kind: 'number', unit: 'mm', min: 0.5, step: 0.5 },
+      { key: 'comment', label: 'Commentaire', kind: 'text' },
+    ],
+  },
+  holeGrid: {
+    label: 'Grille de trous',
+    description: 'Points actifs : grille de trous en coordonnées pièce.',
+    color: '#3b82f6',
+    fields: [
+      { key: 'x0', label: 'X départ', kind: 'number', unit: 'mm', step: 0.1 },
+      { key: 'y0', label: 'Y départ', kind: 'number', unit: 'mm', step: 0.1 },
+      { key: 'countX', label: 'Nombre en X', kind: 'number', min: 1, step: 1 },
+      { key: 'countY', label: 'Nombre en Y', kind: 'number', min: 1, step: 1 },
+      { key: 'pitchX', label: 'Pas X', kind: 'number', unit: 'mm', step: 0.1 },
+      { key: 'pitchY', label: 'Pas Y', kind: 'number', unit: 'mm', step: 0.1 },
+      {
+        key: 'selection',
+        label: 'Sélection',
+        kind: 'select',
+        options: [
+          { value: 'all', label: 'Tous' },
+          { value: 'corners', label: 'Coins' },
+          { value: 'perimeter', label: 'Périmètre' },
+        ],
+      },
+    ],
+  },
+  points: {
+    label: 'Points',
+    description: 'Points actifs : liste manuelle en coordonnées pièce.',
+    color: '#6366f1',
+    fields: [{ key: 'points', label: 'Points', kind: 'points', unit: 'mm' }],
+  },
+  drill: {
+    label: 'Perçage/Pointage',
+    description: 'Perce chaque point actif (débourrage si pas > 0).',
+    color: '#ef4444',
+    fields: [
+      { key: 'label', label: 'Nom', kind: 'text' },
+      { key: 'depth', label: 'Profondeur', kind: 'number', unit: 'mm', min: 0.01, step: 0.1 },
+      { key: 'feed', label: 'Avance', kind: 'number', unit: 'mm/min', min: 1, step: 10 },
+      { key: 'retract', label: 'Dégagement', kind: 'number', unit: 'mm', min: 0, step: 0.5 },
+      { key: 'peck', label: 'Pas de débourrage', kind: 'number', unit: 'mm', min: 0, step: 0.1 },
+      { key: 'dwell', label: 'Temporisation', kind: 'number', unit: 's', min: 0, step: 0.1 },
+    ],
+  },
+  spindle: {
+    label: 'Broche',
+    description: 'Démarre (M3) ou arrête (M5) la broche.',
+    color: '#f59e0b',
+    fields: [
+      { key: 'on', label: 'En marche', kind: 'bool' },
+      { key: 'rpm', label: 'Vitesse', kind: 'number', unit: 'tr/min', min: 0, step: 100 },
+      { key: 'spinUp', label: 'Montée en vitesse', kind: 'number', unit: 's', min: 0, step: 0.5 },
+    ],
+  },
+  pause: {
+    label: 'Pause',
+    description: 'Arrête la broche (M5) puis le programme (M0) avec un message.',
+    color: '#a855f7',
+    fields: [{ key: 'message', label: 'Message', kind: 'text' }],
+  },
+  probeZ: {
+    label: 'Palpage Z',
+    description: 'Palpe Z à la position XY courante ; Z0 = dessous de la plaque.',
+    color: '#14b8a6',
+    fields: [],
+  },
+  move: {
+    label: 'Déplacement',
+    description: 'Déplacement rapide en coordonnées pièce, via le Z de sécurité.',
+    color: '#64748b',
+    fields: [
+      { key: 'x', label: 'X', kind: 'nullableNumber', unit: 'mm', step: 0.1 },
+      { key: 'y', label: 'Y', kind: 'nullableNumber', unit: 'mm', step: 0.1 },
+      { key: 'z', label: 'Z', kind: 'nullableNumber', unit: 'mm', step: 0.1 },
+    ],
+  },
+};
+
+const DEFAULTS: { [K in NodeType]: () => NodeDataMap[K] } = {
+  start: () => ({ safeZ: 5, comment: '' }),
+  holeGrid: () => ({ x0: 0, y0: 0, countX: 5, countY: 3, pitchX: 50, pitchY: 50, selection: 'corners' }),
+  points: () => ({ points: [] }),
+  drill: () => ({ label: 'Pointage', depth: 1, feed: 100, retract: 2, peck: 0, dwell: 0 }),
+  spindle: () => ({ on: true, rpm: 10000, spinUp: 2 }),
+  pause: () => ({ message: '' }),
+  probeZ: () => ({}),
+  move: () => ({ x: null, y: null, z: null }),
+};
+
+export function defaultNodeData<K extends NodeType>(type: K): NodeDataMap[K] {
+  return DEFAULTS[type]();
+}
+
+export function isNodeType(v: unknown): v is NodeType {
+  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(NODE_SPECS, v);
+}
+
+export function createNode<K extends NodeType>(type: K, position: Vec2, data?: Partial<NodeDataMap[K]>): GraphNode {
+  return { id: newId(), type, position: { ...position }, data: { ...defaultNodeData(type), ...data } } as GraphNode;
+}
+
+export function starterGraph(): TemplateGraph {
+  return { nodes: [createNode('start', { x: 0, y: 0 })], edges: [] };
+}
+
+/** Chains nodes left to right with sequence edges. */
+function chain(nodes: GraphNode[]): TemplateGraph {
+  const edges: GraphEdge[] = [];
+  for (let k = 1; k < nodes.length; k++) {
+    edges.push({ id: newId(), source: nodes[k - 1]!.id, target: nodes[k]!.id });
+  }
+  return { nodes, edges };
+}
+
+export function exampleCornerSpotGraph(): TemplateGraph {
+  const at = (k: number): Vec2 => ({ x: k * 260, y: 0 });
+  return chain([
+    createNode('start', at(0), { comment: 'Pointage coins 5x3' }),
+    createNode('spindle', at(1), { on: true, rpm: 10000 }),
+    createNode('holeGrid', at(2), { countX: 5, countY: 3, pitchX: 50, pitchY: 50, selection: 'corners' }),
+    createNode('drill', at(3), { label: 'Pointage', depth: 1 }),
+    createNode('spindle', at(4), { on: false }),
+  ]);
+}

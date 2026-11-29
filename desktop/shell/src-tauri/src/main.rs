@@ -1,10 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cnc;
 mod dictionary;
 
 use serde::Deserialize;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
-use tauri::{AppHandle, Manager, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 #[derive(Deserialize)]
 struct AppEntry {
@@ -76,15 +77,39 @@ fn main() {
             print_page,
             dictionary::dictionary_root,
             dictionary::set_dictionary_root,
-            dictionary::read_dictionary_file
+            dictionary::read_dictionary_file,
+            cnc::cnc_send,
+            cnc::cnc_snapshot,
+            cnc::cnc_data_load,
+            cnc::cnc_data_save,
+            cnc::cnc_server_start,
+            cnc::cnc_server_stop,
+            cnc::cnc_server_info
         ])
         .setup(|app| {
             app.manage(dictionary::init(app.handle()));
+            app.manage(cnc::init(app.handle()));
             if app.config().identifier == LAUNCHER_ID {
                 install_apps_menu(app.handle())?;
             }
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running Toolbox");
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if cnc::job_active(window.app_handle()) {
+                    api.prevent_close();
+                    let _ = window.app_handle().emit("cnc-close-blocked", ());
+                }
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building Toolbox")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { api, .. } = event {
+                if cnc::job_active(app) {
+                    api.prevent_exit();
+                    let _ = app.emit("cnc-close-blocked", ());
+                }
+            }
+        });
 }

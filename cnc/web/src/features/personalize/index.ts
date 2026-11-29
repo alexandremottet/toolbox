@@ -1,0 +1,1 @@
+export { PersonalizePage } from './PersonalizePage';

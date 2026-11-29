@@ -1,0 +1,308 @@
+// Shared contracts: persisted data, template graph, hub protocol. Rust mirrors HubMsg/ClientMsg (desktop/shell/src-tauri/src/cnc).
+
+export type Id = string;
+export interface Vec2 {
+  x: number;
+  y: number;
+}
+
+/* ---------- machine settings ---------- */
+
+/** Holes of the bed grid; machine XY of hole (i, j) = origin + sign · (index − indexBase) · pitch. */
+export interface GridSettings {
+  pitchX: number;
+  pitchY: number;
+  /** Machine coords (MPos) of hole (indexBase, indexBase). */
+  originX: number;
+  originY: number;
+  /** Direction holes are counted in machine space (GRBL usually homes to max, so −1). */
+  signX: 1 | -1;
+  signY: 1 | -1;
+  indexBase: 0 | 1;
+  thread: string;
+}
+
+/** Physical locating piece (équerre…) whose reference corner sits at hole + (dx, dy), machine axes. */
+export interface Fixture {
+  id: Id;
+  number: number;
+  name: string;
+  dx: number;
+  dy: number;
+}
+
+export interface ProbeSettings {
+  plateThickness: number;
+  maxTravel: number;
+  feedFast: number;
+  feedSlow: number;
+  /** Lift after touch, above the plate. */
+  retract: number;
+}
+
+export interface JogSettings {
+  steps: number[];
+  feedXY: number;
+  feedZ: number;
+}
+
+export interface MachineSettings {
+  grid: GridSettings;
+  fixtures: Fixture[];
+  probe: ProbeSettings;
+  jog: JogSettings;
+  /** Default safe Z (work coords) for rapids. */
+  safeZ: number;
+  baud: number;
+  /** Keyboard / USB keypad shortcuts. */
+  keymap: KeyBinding[];
+}
+
+/* ---------- keyboard shortcuts ---------- */
+
+export type Axis = 'x' | 'y' | 'z';
+
+export type KeyAction =
+  | { kind: 'jog'; axis: Axis; dir: 1 | -1 }
+  /** Next / previous jog step of settings.jog.steps. */
+  | { kind: 'step'; dir: 1 | -1 }
+  | { kind: 'home' }
+  | { kind: 'unlock' }
+  | { kind: 'probe' }
+  /** Hold when running, resume when held. */
+  | { kind: 'holdResume' }
+  | { kind: 'stop' }
+  | { kind: 'zero'; axes: Axis[] }
+  /** projectId null = global library template. */
+  | { kind: 'runTemplate'; projectId: Id | null; templateId: Id };
+export type KeyActionKind = KeyAction['kind'];
+
+export interface KeyBinding {
+  id: Id;
+  /** KeyboardEvent.code: physical key, independent of AZERTY/QWERTY. */
+  code: string;
+  /** KeyboardEvent.key at assignment time, for display. */
+  label: string;
+  ctrl: boolean;
+  shift: boolean;
+  alt: boolean;
+  meta: boolean;
+  action: KeyAction;
+  /** Two presses needed (big overlay on the first). Never for stop/holdResume. */
+  confirm: boolean;
+}
+
+/** Per-install display preferences, synced with the data. */
+export interface Prefs {
+  /** Selection highlight colour (preview, G-code, selected block), CSS hex. */
+  highlight: string;
+  /** Custom colour per physical key (KeyboardEvent.code → #rrggbb); beats any swatch. */
+  keyColors: Record<string, string>;
+  /** Named colour swatches; changing one recolours every key using it. */
+  palette: Swatch[];
+  /** Swatch explicitly chosen for a key; otherwise the action's auto swatch. */
+  keySwatch: Record<string, Id>;
+  /** Printed keycap sticker size, mm. */
+  sticker: { w: number; h: number };
+  /** Default content of a bound key (screen and sticker). */
+  keyDisplay: KeyDisplay;
+  /** Per physical key overrides: custom text and/or display mode. */
+  keyLabels: Record<string, { text?: string; display?: KeyDisplay }>;
+}
+
+export type KeyDisplay = 'text' | 'icon' | 'both';
+
+export interface Swatch {
+  id: Id;
+  name: string;
+  color: string;
+}
+
+/* ---------- template graph (stored in React Flow shape) ---------- */
+
+export type HoleSelection = 'all' | 'corners' | 'perimeter';
+
+/** Stored numeric field: a number or a formula over template params, e.g. "x0 + dx*50". */
+export type Numeric = number | string;
+
+/** Node data with numeric fields of type N: Numeric when stored, number once resolved. */
+export interface NodeDataMapOf<N> {
+  /** Program header; exactly one, the chain starts here. */
+  start: { safeZ: N; comment: string };
+  /** Sets the active points: countX × countY holes from (x0, y0) in work coords. */
+  holeGrid: { x0: N; y0: N; countX: N; countY: N; pitchX: N; pitchY: N; selection: HoleSelection };
+  /** Sets the active points from a manual list. */
+  points: { points: { x: N; y: N }[] };
+  /** Drills every active point. Depth is positive, below Z0. peck 0 = single plunge. */
+  drill: { label: string; depth: N; feed: N; retract: N; peck: N; dwell: N };
+  /** spinUp: dwell (s) after M3 so the plunge waits for speed. */
+  spindle: { on: boolean; rpm: N; spinUp: N };
+  /** M0 with a message (tool change, check…). */
+  pause: { message: string };
+  /** In-program Z probe at the current XY (G38.2), then Z0 = plate top. */
+  probeZ: Record<string, never>;
+  /** Work-coords move at safe Z; null axis = unchanged. */
+  move: { x: N | null; y: N | null; z: N | null };
+}
+export type NodeDataMap = NodeDataMapOf<Numeric>;
+export type ResolvedNodeDataMap = NodeDataMapOf<number>;
+export type NodeType = keyof NodeDataMap;
+
+/** Run-time input of a template, asked before launch (keyboard or panel). */
+export interface TemplateParam {
+  /** Identifier used in formulas: [a-zA-Z_][a-zA-Z0-9_]*. */
+  key: string;
+  label: string;
+  default: number;
+  min?: number;
+  max?: number;
+}
+
+export type GraphNode = {
+  [K in NodeType]: { id: Id; type: K; position: Vec2; data: NodeDataMap[K] };
+}[NodeType];
+
+/** Sequence edge: steps run from `start` following edges; each node has at most one outgoing edge. */
+export interface GraphEdge {
+  id: Id;
+  source: Id;
+  target: Id;
+}
+
+export interface TemplateGraph {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+export interface Template {
+  id: Id;
+  name: string;
+  description: string;
+  graph: TemplateGraph;
+  params: TemplateParam[];
+  updatedAt: number;
+}
+
+export interface Project {
+  id: Id;
+  name: string;
+  notes: string;
+  templates: Template[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface CncData {
+  version: 1;
+  settings: MachineSettings;
+  prefs: Prefs;
+  /** Global templates, copied into projects. */
+  library: Template[];
+  projects: Project[];
+}
+
+/* ---------- compiler output ---------- */
+
+export interface Move {
+  kind: 'rapid' | 'feed';
+  /** Block that produced it; undefined for header/footer. */
+  nodeId?: Id;
+  from: { x: number; y: number; z: number };
+  to: { x: number; y: number; z: number };
+}
+
+export interface Issue {
+  nodeId?: Id;
+  message: string;
+}
+
+export interface CompileResult {
+  gcode: string;
+  moves: Move[];
+  /** Drilled points, for the preview. */
+  holes: Vec2[];
+  /** Block of each G-code line (same length as gcode lines), undefined for header/footer. */
+  lineNodes: (Id | undefined)[];
+  /** Points set by grid/points blocks and drilled by drill blocks. */
+  nodePoints: Record<Id, Vec2[]>;
+  errors: Issue[];
+  warnings: Issue[];
+}
+
+/* ---------- GRBL status ---------- */
+
+export type MachineState = 'Idle' | 'Run' | 'Hold' | 'Jog' | 'Alarm' | 'Door' | 'Check' | 'Home' | 'Sleep' | 'Unknown';
+export interface Xyz {
+  x: number;
+  y: number;
+  z: number;
+}
+export interface MachineStatus {
+  state: MachineState;
+  /** Sub-state, e.g. Hold:0. */
+  sub?: number;
+  mpos: Xyz;
+  wpos: Xyz;
+  /** Work coordinate offset (last seen; GRBL sends it every few reports). */
+  wco: Xyz;
+  feed: number;
+  spindle: number;
+  /** Pin flags, e.g. "P" probe, "XYZ" limits. */
+  pins: string;
+}
+
+/* ---------- hub protocol (desktop Rust hub ↔ UI clients) ---------- */
+
+export type Realtime = 'status' | 'hold' | 'resume' | 'reset' | 'jogCancel';
+
+export type ClientMsg =
+  | { t: 'ports' }
+  | { t: 'connect'; port: string; baud: number }
+  | { t: 'disconnect' }
+  /** Line(s) sent ok-acked one by one; rejected while a job runs. */
+  | { t: 'send'; lines: string[] }
+  | { t: 'realtime'; cmd: Realtime }
+  | { t: 'job.start'; name: string; gcode: string }
+  /** Soft reset + drop the queue. */
+  | { t: 'job.stop' };
+
+export interface PortInfo {
+  name: string;
+  label: string;
+}
+
+export type JobState = 'idle' | 'running' | 'paused' | 'done' | 'error' | 'stopped';
+
+export interface JobInfo {
+  state: JobState;
+  name: string;
+  acked: number;
+  total: number;
+  error?: string;
+}
+
+export type HubMsg =
+  | { t: 'ports'; ports: PortInfo[] }
+  | { t: 'conn'; connected: boolean; port?: string; error?: string }
+  /** Console traffic; `status` lines (<…>) are sent as `status` instead. */
+  | { t: 'line'; dir: 'rx' | 'tx'; text: string }
+  | { t: 'status'; raw: string }
+  | { t: 'job'; job: JobInfo }
+  /** Persisted data changed (another client saved). */
+  | { t: 'data'; rev: number }
+  /** First message on every (re)connect. */
+  | { t: 'snapshot'; snap: HubSnapshot };
+
+/** Full state sent to a client when it (re)connects, so a phone that drops wifi resyncs. */
+export interface HubSnapshot {
+  connected: boolean;
+  port?: string;
+  lastStatus?: string;
+  job: JobInfo;
+  rev: number;
+}
+
+export interface Revisioned {
+  rev: number;
+  data: CncData | null;
+}

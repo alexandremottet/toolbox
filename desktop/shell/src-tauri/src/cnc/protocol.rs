@@ -1,0 +1,200 @@
+//! Hub wire protocol; mirrors cnc/core/src/types.ts (ClientMsg, HubMsg, HubSnapshot…).
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Realtime {
+    Status,
+    Hold,
+    Resume,
+    Reset,
+    JogCancel,
+}
+
+impl Realtime {
+    pub fn byte(self) -> u8 {
+        match self {
+            Realtime::Status => b'?',
+            Realtime::Hold => b'!',
+            Realtime::Resume => b'~',
+            Realtime::Reset => 0x18,
+            Realtime::JogCancel => 0x85,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "t")]
+pub enum ClientMsg {
+    #[serde(rename = "ports")]
+    Ports,
+    #[serde(rename = "connect")]
+    Connect { port: String, baud: u32 },
+    #[serde(rename = "disconnect")]
+    Disconnect,
+    #[serde(rename = "send")]
+    Send { lines: Vec<String> },
+    #[serde(rename = "realtime")]
+    Realtime { cmd: Realtime },
+    #[serde(rename = "job.start")]
+    JobStart { name: String, gcode: String },
+    #[serde(rename = "job.stop")]
+    JobStop,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PortInfo {
+    pub name: String,
+    pub label: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum JobState {
+    #[default]
+    Idle,
+    Running,
+    Paused,
+    Done,
+    Error,
+    Stopped,
+}
+
+impl JobState {
+    pub fn active(self) -> bool {
+        matches!(self, JobState::Running | JobState::Paused)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct JobInfo {
+    pub state: JobState,
+    pub name: String,
+    pub acked: u64,
+    pub total: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Dir {
+    Rx,
+    Tx,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HubSnapshot {
+    pub connected: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_status: Option<String>,
+    pub job: JobInfo,
+    pub rev: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "t")]
+pub enum HubMsg {
+    #[serde(rename = "ports")]
+    Ports { ports: Vec<PortInfo> },
+    #[serde(rename = "conn")]
+    Conn {
+        connected: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        port: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        error: Option<String>,
+    },
+    #[serde(rename = "line")]
+    Line { dir: Dir, text: String },
+    #[serde(rename = "status")]
+    Status { raw: String },
+    #[serde(rename = "job")]
+    Job { job: JobInfo },
+    #[serde(rename = "data")]
+    Data { rev: u64 },
+    #[serde(rename = "snapshot")]
+    Snapshot { snap: HubSnapshot },
+}
+
+impl HubMsg {
+    pub fn rx(text: impl Into<String>) -> Self {
+        HubMsg::Line { dir: Dir::Rx, text: text.into() }
+    }
+}
+
+/// `data` is CncData or null, opaque to Rust.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Revisioned {
+    pub rev: u64,
+    pub data: Value,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ServerInfo {
+    pub port: u16,
+    pub token: String,
+    pub urls: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn client(v: Value) -> ClientMsg {
+        let m: ClientMsg = serde_json::from_value(v.clone()).unwrap();
+        assert_eq!(serde_json::to_value(&m).unwrap(), v);
+        m
+    }
+
+    fn hub(m: HubMsg, v: Value) {
+        assert_eq!(serde_json::to_value(&m).unwrap(), v);
+        assert_eq!(serde_json::from_value::<HubMsg>(v).unwrap(), m);
+    }
+
+    #[test]
+    fn client_msgs_match_ts() {
+        assert_eq!(client(json!({"t":"ports"})), ClientMsg::Ports);
+        assert_eq!(client(json!({"t":"connect","port":"/dev/ttyUSB0","baud":115200})), ClientMsg::Connect { port: "/dev/ttyUSB0".into(), baud: 115200 });
+        assert_eq!(client(json!({"t":"disconnect"})), ClientMsg::Disconnect);
+        assert_eq!(client(json!({"t":"send","lines":["$X","G0 X1"]})), ClientMsg::Send { lines: vec!["$X".into(), "G0 X1".into()] });
+        assert_eq!(client(json!({"t":"realtime","cmd":"jogCancel"})), ClientMsg::Realtime { cmd: Realtime::JogCancel });
+        for c in ["status", "hold", "resume", "reset"] {
+            client(json!({"t":"realtime","cmd":c}));
+        }
+        assert_eq!(client(json!({"t":"job.start","name":"a","gcode":"G0"})), ClientMsg::JobStart { name: "a".into(), gcode: "G0".into() });
+        assert_eq!(client(json!({"t":"job.stop"})), ClientMsg::JobStop);
+        assert!(serde_json::from_value::<ClientMsg>(json!({"t":"realtime","cmd":"jog_cancel"})).is_err());
+    }
+
+    #[test]
+    fn hub_msgs_match_ts() {
+        hub(HubMsg::Ports { ports: vec![PortInfo { name: "COM3".into(), label: "CH340".into() }] }, json!({"t":"ports","ports":[{"name":"COM3","label":"CH340"}]}));
+        hub(HubMsg::Conn { connected: false, port: None, error: None }, json!({"t":"conn","connected":false}));
+        hub(HubMsg::Conn { connected: true, port: Some("COM3".into()), error: Some("x".into()) }, json!({"t":"conn","connected":true,"port":"COM3","error":"x"}));
+        hub(HubMsg::rx("ok"), json!({"t":"line","dir":"rx","text":"ok"}));
+        hub(HubMsg::Line { dir: Dir::Tx, text: "G0".into() }, json!({"t":"line","dir":"tx","text":"G0"}));
+        hub(HubMsg::Status { raw: "<Idle>".into() }, json!({"t":"status","raw":"<Idle>"}));
+        let job = JobInfo { state: JobState::Error, name: "a".into(), acked: 1, total: 2, error: Some("error:2".into()) };
+        hub(HubMsg::Job { job: job.clone() }, json!({"t":"job","job":{"state":"error","name":"a","acked":1,"total":2,"error":"error:2"}}));
+        hub(HubMsg::Data { rev: 3 }, json!({"t":"data","rev":3}));
+        let snap = HubSnapshot { connected: true, port: Some("COM3".into()), last_status: Some("<Idle>".into()), job: JobInfo::default(), rev: 7 };
+        hub(
+            HubMsg::Snapshot { snap },
+            json!({"t":"snapshot","snap":{"connected":true,"port":"COM3","lastStatus":"<Idle>","job":{"state":"idle","name":"","acked":0,"total":0},"rev":7}}),
+        );
+    }
+
+    #[test]
+    fn revisioned_null_data() {
+        let r: Revisioned = serde_json::from_value(json!({"rev":0,"data":null})).unwrap();
+        assert_eq!(r.data, Value::Null);
+        assert_eq!(serde_json::to_value(&r).unwrap(), json!({"rev":0,"data":null}));
+    }
+}

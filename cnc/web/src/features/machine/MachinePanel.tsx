@@ -1,0 +1,406 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  compile,
+  describeResponse,
+  paramValues,
+  gotoMachineXYCommands,
+  setWorkOriginXYCommands,
+  workOriginFromGrid,
+  type Template,
+  type TemplateParam,
+  type Axis,
+} from '@toolbox/cnc-core';
+import { useData } from '../../shared/data';
+import { useLink } from '../../shared/link';
+import { isHeld, useMachine, useMachineActions } from '../../shared/machine';
+import { ConfirmButton } from '../../shared/ui/ConfirmButton';
+import { NumberInput } from '../../shared/ui/NumberInput';
+
+export interface JobChoice {
+  key: string;
+  /** Option group (project name or Bibliothèque). */
+  group: string;
+  label: string;
+  template: Template;
+}
+
+const NO_PARAMS: TemplateParam[] = [];
+const fmt = (n: number) => n.toFixed(3);
+const bigBtn = 'tbtn !h-14 !w-14 justify-center !px-0 text-base font-mono';
+
+function Connection() {
+  const m = useMachine();
+  const link = useLink();
+  const { data } = useData();
+  const [port, setPort] = useState('');
+  const chosen = port || m.ports[0]?.name || '';
+  const [permError, setPermError] = useState('');
+  const authorize = () => {
+    setPermError('');
+    link.requestPort?.().catch((e: Error) => {
+      if (e?.name !== 'NotFoundError') setPermError(e?.message ?? 'Autorisation impossible');
+    });
+  };
+  return (
+    <section className="panel flex flex-wrap items-center gap-2 p-2" aria-label="Connexion">
+      {!m.up && (
+        <p role="alert" className="w-full border border-c-alarm bg-c-alarm/10 px-2 py-1 text-sm text-c-alarm">
+          Connexion perdue — reconnexion en cours…
+        </p>
+      )}
+      {m.connected ? (
+        <>
+          <span className="text-sm">Connecté à {m.port}</span>
+          <button className="tbtn ml-auto" disabled={!m.up} onClick={() => m.send({ t: 'disconnect' })}>
+            Déconnecter
+          </button>
+        </>
+      ) : (
+        <>
+          <select className="tfield min-w-0 flex-1" aria-label="Port série" value={chosen} onChange={(e) => setPort(e.target.value)}>
+            {m.ports.length === 0 && <option value="">Aucun port</option>}
+            {m.ports.map((p) => (
+              <option key={p.name} value={p.name}>
+                {p.label || p.name}
+              </option>
+            ))}
+          </select>
+          <button className="tbtn" disabled={!m.up} onClick={() => m.send({ t: 'ports' })}>
+            Actualiser
+          </button>
+          {link.requestPort && (
+            <button className="tbtn" onClick={authorize}>
+              Autoriser un port USB…
+            </button>
+          )}
+          <button className="tbtn-accent" disabled={!m.up || !chosen} onClick={() => m.send({ t: 'connect', port: chosen, baud: data.settings.baud })}>
+            Connecter
+          </button>
+          {(m.error || permError) && <p className="w-full text-sm text-c-alarm">{m.error || permError}</p>}
+        </>
+      )}
+      {link.kind === 'webserial' && (
+        <p className="w-full text-xs text-c-muted">
+          Liaison USB directe depuis le navigateur : le programme s’exécute dans cet onglet. Gardez-le ouvert et au premier plan pendant l’usinage.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Dro() {
+  const { status } = useMachine();
+  const axes = ['x', 'y', 'z'] as const;
+  return (
+    <section className="panel flex flex-col" aria-label="Positions">
+      <div className="panel-header">
+        <span>Position</span>
+        {status?.pins && <span className="ml-auto font-mono normal-case tracking-normal">Pn:{status.pins}</span>}
+      </div>
+      <div className="m-2 grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 gap-y-1 border border-c-line bg-c-screen px-3 py-2 font-mono tabular-nums text-c-screen-fg">
+        <span />
+        <span className="text-right text-xs uppercase tracking-wide text-c-screen-muted">WPos pièce</span>
+        <span className="min-w-24 text-right text-xs uppercase tracking-wide text-c-screen-muted">MPos machine</span>
+        {axes.map((a) => (
+          <div key={a} className="contents">
+            <span className="text-2xl font-bold uppercase text-c-accent">{a}</span>
+            <span className="text-right text-4xl leading-tight">{status ? fmt(status.wpos[a]) : '—'}</span>
+            <span className="text-right text-sm text-c-screen-muted">{status ? fmt(status.mpos[a]) : '—'}</span>
+          </div>
+        ))}
+      </div>
+      {status && (
+        <p className="px-2 pb-2 font-mono text-xs text-c-muted">
+          F{status.feed} · S{status.spindle}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Controls() {
+  const m = useMachine();
+  const { data } = useData();
+  const act = useMachineActions();
+  const { jog } = data.settings;
+  const { step, setStep } = m;
+  const can = m.up && m.connected;
+  const pad = (label: string, axis: Axis, dir: 1 | -1) => (
+    <button className={bigBtn} disabled={!can} aria-label={`Jog ${label}`} onClick={() => act.jog(axis, dir)}>
+      {label}
+    </button>
+  );
+  return (
+    <section className="panel flex flex-col gap-3 p-2" aria-label="Pilotage">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2 text-sm">
+          Pas
+          <select className="tfield" aria-label="Pas de jog" value={step} onChange={(e) => setStep(Number(e.target.value))}>
+            {jog.steps.map((s) => (
+              <option key={s} value={s}>
+                {s} mm
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="tbtn ml-auto" disabled={!can} onClick={act.home}>
+          Origine machine ($H)
+        </button>
+        <button className="tbtn" disabled={!can} onClick={act.unlock}>
+          Déverrouiller ($X)
+        </button>
+      </div>
+      <div className="flex items-center justify-center gap-6">
+        <div className="grid grid-cols-3 gap-1">
+          <span />
+          {pad('Y+', 'y', 1)}
+          <span />
+          {pad('X−', 'x', -1)}
+          <button className={`${bigBtn} !text-c-alarm`} disabled={!can} aria-label="Annuler le jog" onClick={() => m.realtime('jogCancel')}>
+            Stop
+          </button>
+          {pad('X+', 'x', 1)}
+          <span />
+          {pad('Y−', 'y', -1)}
+          <span />
+        </div>
+        <div className="flex flex-col gap-1">
+          {pad('Z+', 'z', 1)}
+          {pad('Z−', 'z', -1)}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm text-c-muted">Zéro ici</span>
+        {(['x', 'y', 'z'] as const).map((a) => (
+          <button key={a} className="tbtn uppercase" disabled={!can} onClick={() => act.zero([a])}>
+            {a}0
+          </button>
+        ))}
+        <button className="tbtn" disabled={!can} onClick={() => act.zero(['x', 'y'])}>
+          XY0
+        </button>
+        <span className="ml-auto" />
+        <ConfirmButton disabled={!can} question="Poser le palpeur sur la plaque, lancer ?" onConfirm={act.probe}>
+          Palpage Z
+        </ConfirmButton>
+      </div>
+    </section>
+  );
+}
+
+function GridOrigin() {
+  const m = useMachine();
+  const { data } = useData();
+  const { settings } = data;
+  const base = settings.grid.indexBase;
+  const [i, setI] = useState<number>(base);
+  const [j, setJ] = useState<number>(base);
+  const [fixtureId, setFixtureId] = useState('');
+  const can = m.up && m.connected;
+  const pos = workOriginFromGrid(settings, { i, j, fixtureId: fixtureId || null });
+  return (
+    <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Origine depuis la grille">
+      <h2 className="panel-header -mx-2">Origine depuis la grille</h2>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-1.5">
+          Trou X
+          <NumberInput className="tfield w-16" label="Indice trou X" value={i} step={1} onChange={setI} />
+        </label>
+        <label className="flex items-center gap-1.5">
+          Trou Y
+          <NumberInput className="tfield w-16" label="Indice trou Y" value={j} step={1} onChange={setJ} />
+        </label>
+        <select className="tfield" aria-label="Équerre" value={fixtureId} onChange={(e) => setFixtureId(e.target.value)}>
+          <option value="">Sans équerre</option>
+          {settings.fixtures.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="font-mono text-sm" data-testid="grid-pos">
+        MPos X{fmt(pos.x)} Y{fmt(pos.y)}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button className="tbtn-accent" disabled={!can} onClick={() => m.sendLines(setWorkOriginXYCommands(pos))}>
+          Définir l’origine XY
+        </button>
+        <button className="tbtn" disabled={!can} onClick={() => m.sendLines(gotoMachineXYCommands(pos))}>
+          Aller à
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
+  const m = useMachine();
+  const { data } = useData();
+  const [key, setKey] = useState(initialKey ?? jobs[0]?.key ?? '');
+  const choice = jobs.find((j) => j.key === key) ?? jobs[0];
+  const params = choice?.template.params ?? NO_PARAMS;
+  const stored = choice ? m.runValues[choice.template.id] : undefined;
+  const shown = paramValues(params, stored);
+  const typed = (k: string) => stored?.[k] ?? shown[k] ?? 0;
+  const result = useMemo(
+    () => (choice ? compile(choice.template.graph, data.settings, { params, values: stored }) : null),
+    [choice, data.settings, params, stored],
+  );
+  const lineCount = result && result.gcode !== '' ? result.gcode.replace(/\n$/, '').split('\n').length : 0;
+  const { job, status } = m;
+  const active = job.state === 'running' || job.state === 'paused';
+  const canRun = m.up && m.connected && !!result && result.errors.length === 0 && status?.state === 'Idle' && !active;
+  const pct = job.total ? Math.round((job.acked / job.total) * 100) : 0;
+  return (
+    <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Travail">
+      <h2 className="panel-header -mx-2">Programme</h2>
+      {jobs.length === 0 ? (
+        <p className="text-sm text-c-muted">Aucun modèle de projet disponible. Créez-en un dans un projet.</p>
+      ) : (
+        <select className="tfield" aria-label="Modèle à exécuter" value={choice?.key ?? ''} onChange={(e) => setKey(e.target.value)}>
+          {[...new Set(jobs.map((j) => j.group))].map((g) => (
+            <optgroup key={g} label={g}>
+              {jobs
+                .filter((j) => j.group === g)
+                .map((j) => (
+                  <option key={j.key} value={j.key}>
+                    {j.label}
+                  </option>
+                ))}
+            </optgroup>
+          ))}
+        </select>
+      )}
+      {choice && params.length > 0 && (
+        <div className="flex flex-col gap-1.5" aria-label="Paramètres du modèle">
+          {params.map((p) => {
+            const v = typed(p.key);
+            const out = (p.min !== undefined && v < p.min) || (p.max !== undefined && v > p.max);
+            return (
+              <label key={p.key} className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="min-w-24">{p.label}</span>
+                <NumberInput
+                  className="tfield w-24 text-right"
+                  label={p.label}
+                  value={v}
+                  min={p.min}
+                  max={p.max}
+                  onChange={(n) => choice && m.setRunValues(choice.template.id, { ...shown, ...stored, [p.key]: n })}
+                />
+                {(p.min !== undefined || p.max !== undefined) && (
+                  <span className={`text-xs ${out ? 'text-c-alarm' : 'text-c-muted'}`}>
+                    {p.min ?? '…'} à {p.max ?? '…'}
+                    {out ? ` · ramené à ${shown[p.key]}` : ''}
+                  </span>
+                )}
+              </label>
+            );
+          })}
+        </div>
+      )}
+      {result && <p className="font-mono text-xs text-c-muted">{lineCount} lignes de G-code</p>}
+      {result && result.errors.map((i, k) => <p key={k} className="text-sm text-c-alarm">Erreur : {i.message}</p>)}
+      {result && result.errors.length > 0 && <p className="text-sm text-c-alarm">Exécution impossible tant que le modèle a des erreurs.</p>}
+      {m.connected && status && status.state !== 'Idle' && !active && <p className="text-xs text-c-muted">La machine doit être à l’arrêt (Idle).</p>}
+      <div className="flex flex-wrap gap-2">
+        <ConfirmButton
+          className="tbtn-accent"
+          disabled={!canRun}
+          question="Lancer le programme ?"
+          onConfirm={() => choice && result && m.send({ t: 'job.start', name: choice.template.name, gcode: result.gcode })}
+        >
+          Lancer
+        </ConfirmButton>
+        <button className="tbtn" disabled={!m.up || job.state !== 'running' || isHeld(m)} onClick={() => m.realtime('hold')}>
+          Pause
+        </button>
+        <button className="tbtn" disabled={!m.up || !isHeld(m)} onClick={() => m.realtime('resume')}>
+          Reprendre
+        </button>
+        <button className="tbtn-danger" disabled={!m.up || !active} onClick={() => m.send({ t: 'job.stop' })}>
+          Stop
+        </button>
+      </div>
+      {(active || job.state === 'done' || job.state === 'error' || job.state === 'stopped') && (
+        <div className="flex flex-col gap-1">
+          <div className="h-2 overflow-hidden bg-c-hover" role="progressbar" aria-valuemin={0} aria-valuemax={job.total} aria-valuenow={job.acked}>
+            <div className="h-full bg-c-accent" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="font-mono text-xs text-c-muted">
+            {job.name} · {job.acked}/{job.total} ({pct} %) · {job.state}
+            {job.error ? ` · ${job.error}` : ''}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Console() {
+  const m = useMachine();
+  const [text, setText] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.scrollTo?.({ top: box.current.scrollHeight });
+  }, [m.lines.length]);
+  return (
+    <section className="panel flex flex-col gap-2 p-2 pt-0" aria-label="Console">
+      <h2 className="panel-header -mx-2">Console</h2>
+      <div ref={box} className="h-48 overflow-auto border border-c-line bg-c-screen p-2 font-mono text-xs text-c-screen-fg" data-testid="console">
+        {m.lines.map((l) => {
+          const hint = l.dir === 'rx' ? describeResponse(l.text) : undefined;
+          return (
+            <div key={l.id} className={hint ? 'text-c-alarm' : l.dir === 'tx' ? 'text-c-accent' : ''}>
+              {l.dir === 'tx' ? '> ' : ''}
+              {l.text}
+              {hint && <span className="ml-2 font-sans">— {hint}</span>}
+            </div>
+          );
+        })}
+      </div>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (text.trim()) m.sendLines([text.trim()]);
+          setText('');
+        }}
+      >
+        <input className="tfield min-w-0 flex-1 font-mono" aria-label="Commande" placeholder="G-code ou $…" value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="tbtn" type="submit" disabled={!m.up || !m.connected}>
+          Envoyer
+        </button>
+      </form>
+    </section>
+  );
+}
+
+export function MachinePanel({ jobs, initialJobKey }: { jobs: JobChoice[]; initialJobKey?: string }) {
+  const m = useMachine();
+  if (!m.enabled) {
+    return (
+      <p className="panel p-3 text-sm text-c-muted">
+        Le pilotage de la machine n’est pas disponible dans le navigateur seul : ce navigateur ne gère pas l’USB (Web Serial). Utilisez Chrome ou Edge sur un
+        ordinateur, ou l’application de bureau. iPhone et Safari ne peuvent pas piloter en USB : ouvrez plutôt cette page depuis le téléphone via « Accès téléphone »
+        de l’application de bureau. Vous pouvez toujours exporter le G-code (.nc) depuis l’éditeur.
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <Connection />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <Dro />
+          <Controls />
+        </div>
+        <div className="flex flex-col gap-3">
+          <Job jobs={jobs} initialKey={initialJobKey} />
+          <GridOrigin />
+          <Console />
+        </div>
+      </div>
+    </div>
+  );
+}

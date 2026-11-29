@@ -1,0 +1,144 @@
+import type { ReactNode } from 'react';
+import type { Axis, KeyAction } from '@toolbox/cnc-core';
+
+// Axis letters drawn as strokes (no <text>) so screen and print match.
+const LETTER: Record<Axis, (x: number, y: number) => string> = {
+  x: (x, y) => `M${x} ${y}l6 6M${x + 6} ${y}l-6 6`,
+  y: (x, y) => `M${x} ${y}l3 3.5l3 -3.5M${x + 3} ${y + 3.5}v2.5`,
+  z: (x, y) => `M${x} ${y}h6l-6 6h6`,
+};
+
+function jog(axis: Axis, dir: 1 | -1): ReactNode {
+  if (axis === 'z') {
+    return dir > 0 ? (
+      <>
+        <path d="M3 4h12M9 20V8M5 12l4-4 4 4" />
+        <path d={LETTER.z(15.5, 13)} />
+      </>
+    ) : (
+      <>
+        <path d="M3 20h12M9 4v12M5 12l4 4 4-4" />
+        <path d={LETTER.z(15.5, 5)} />
+      </>
+    );
+  }
+  if (axis === 'x')
+    return (
+      <>
+        <path d={dir > 0 ? 'M3 9h16M14 4l5 5-5 5' : 'M21 9H5M10 4L5 9l5 5'} />
+        <path d={LETTER.x(14, 15.5)} />
+      </>
+    );
+  return (
+    <>
+      <path d={dir > 0 ? 'M8 21V5M3 10l5-5 5 5' : 'M8 3v16M3 14l5 5 5-5'} />
+      <path d={LETTER.y(15, 9)} />
+    </>
+  );
+}
+
+function body(action: KeyAction): ReactNode {
+  switch (action.kind) {
+    case 'jog':
+      return jog(action.axis, action.dir);
+    case 'step':
+      return (
+        <>
+          <rect x="2" y="3" width="20" height="9" rx="1" />
+          <path d="M6 3v4M10 3v5.5M14 3v4M18 3v5.5" />
+          <path d={action.dir > 0 ? 'M8.5 18.5h7M12 15v7' : 'M8.5 18.5h7'} />
+        </>
+      );
+    case 'home':
+      return (
+        <>
+          <path d="M2.5 11.5L12 3l9.5 8.5M5 9.5V21h14V9.5" />
+          <circle cx="12" cy="15.5" r="2.5" />
+          <path d="M12 11.5v2M12 17.5v2M8 15.5h2M14 15.5h2" />
+        </>
+      );
+    case 'unlock':
+      return (
+        <>
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 9.9-1M12 15.5v2.5" />
+        </>
+      );
+    case 'probe':
+      return (
+        <>
+          <path d="M3 20.5h18M9 2v10l3 8.5 3-8.5V2M9 7h6" />
+          <path d="M5 13l2.5 2M19 13l-2.5 2" />
+        </>
+      );
+    case 'holdResume':
+      return (
+        <>
+          <path d="M4.5 5v14M9.5 5v14" />
+          <path d="M14.5 5l7 7-7 7z" />
+        </>
+      );
+    case 'stop':
+      return (
+        <>
+          <path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z" fill="currentColor" fillOpacity="0.15" />
+          <path d="M7 12h10" />
+        </>
+      );
+    case 'zero':
+      return (
+        <>
+          <circle cx="12" cy="12" r="7.5" />
+          <circle cx="12" cy="12" r="1.8" />
+          <path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" />
+        </>
+      );
+    case 'runTemplate':
+      return (
+        <>
+          <path d="M2.5 5l9 7-9 7z" />
+          <g fill="currentColor" stroke="none">
+            <circle cx="16.5" cy="8" r="1.8" />
+            <circle cx="21" cy="8" r="1.8" />
+            <circle cx="16.5" cy="16" r="1.8" />
+            <circle cx="21" cy="16" r="1.8" />
+          </g>
+        </>
+      );
+  }
+}
+
+/** Icon of a key action; colour follows currentColor. */
+export function ActionIcon({ action, className, size }: { action: KeyAction; className?: string; size?: number | string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      data-icon={action.kind}
+      className={className}
+      style={{ display: 'block', flex: 'none', ...(size === undefined ? {} : { width: typeof size === 'number' ? `${size}cqw` : size, height: typeof size === 'number' ? `${size}cqw` : size }) }}
+    >
+      {body(action)}
+    </svg>
+  );
+}
+
+/** One of each icon, for the picker gallery and tests. */
+export const ICON_GALLERY: { label: string; action: KeyAction }[] = [
+  ...(['x', 'y', 'z'] as const).flatMap((axis) => ([1, -1] as const).map((dir) => ({ label: `${axis.toUpperCase()}${dir > 0 ? '+' : '−'}`, action: { kind: 'jog', axis, dir } as KeyAction }))),
+  { label: 'Pas suivant', action: { kind: 'step', dir: 1 } },
+  { label: 'Pas précédent', action: { kind: 'step', dir: -1 } },
+  { label: 'Origine machine', action: { kind: 'home' } },
+  { label: 'Déverrouiller', action: { kind: 'unlock' } },
+  { label: 'Palpage Z', action: { kind: 'probe' } },
+  { label: 'Pause / reprise', action: { kind: 'holdResume' } },
+  { label: 'Arrêt', action: { kind: 'stop' } },
+  { label: 'Zéro pièce', action: { kind: 'zero', axes: ['x', 'y'] } },
+  { label: 'Lancer un modèle', action: { kind: 'runTemplate', projectId: null, templateId: '' } },
+];

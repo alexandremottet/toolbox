@@ -7,6 +7,7 @@
     "dev:comptes": "pnpm --filter @toolbox/comptes dev",
     "dev:patrons": "pnpm --filter @toolbox/patrons dev",
     "dev:b-analysis": "pnpm --filter @toolbox/b-analysis dev",
+    "dev:cnc": "pnpm --filter @toolbox/cnc dev",
     "desktop": "pnpm --filter @toolbox/desktop desktop",
     "desktop:build": "pnpm --filter @toolbox/desktop desktop:build",
     "desktop:app": "pnpm --filter @toolbox/desktop app",

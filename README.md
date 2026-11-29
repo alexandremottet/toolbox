@@ -16,6 +16,9 @@ b-analysis/         stock events dictionary + viewer, see b-analysis/README.md
   web/              @toolbox/b-analysis     the viewer (keeps its own React 18 / Tailwind 3 UI)
   cli/              @toolbox/b-analysis-cli `bana` CLI (tsx)
   core/ fmp/ …      @toolbox/b-analysis-*   its libraries
+cnc/                CNC G-code templates + GRBL control, see cnc/README.md
+  web/              @toolbox/cnc            block editor, machine panel, phone pendant
+  core/             @toolbox/cnc-core       compiler, grid math, GRBL protocol
 desktop/
   shell/            @toolbox/desktop        launcher page + Tauri shell (src-tauri)
 shared/             generic packages, usable by any product
@@ -49,6 +52,7 @@ pnpm dev                  # launcher http://localhost:5170 + every app on its ow
 pnpm dev:comptes          # one app only (5180)
 pnpm dev:patrons          # (5181)
 pnpm dev:b-analysis       # (5182)
+pnpm dev:cnc              # (5183)
 pnpm bana status          # B-Analysis CLI
 pnpm test && pnpm typecheck
 
@@ -89,6 +93,8 @@ The same rule runs in the launcher (`import.meta.glob`), the Node scripts (`scri
 Per-app desktop builds reuse the same Rust shell: `scripts/app.mjs` passes a `--config` override (product name, identifier, dev URL, frontend dist, window title). The Apps menu only appears in the all-in-one shell.
 
 The shell exposes `print_page`, plus the B-Analysis dictionary commands (`src-tauri/src/dictionary.rs`). `print_page` exists because `window.print()` does nothing in the macOS webview; apps call `printPage()` from `@toolbox/platform`, which falls back to `window.print()` on the web.
+
+The CNC hub (`src-tauri/src/cnc/`) owns the GRBL serial port and streams jobs from Rust, so a job survives UI disconnects: the webview uses `cnc_send`, `cnc_snapshot`, `cnc_data_load`, `cnc_data_save` and listens to the `cnc` event, while `cnc_server_start`/`cnc_server_stop`/`cnc_server_info` run a token-guarded LAN server (port 8765, `/api/data`, `/api/ws`, static app under `/cnc/` or `/`) for phones. Data lives in `cnc.json` in the app data dir, or in a `data` folder next to the executable (portable mode).
 
 ## Adding an app
 

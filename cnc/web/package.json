@@ -1,0 +1,45 @@
+{
+  "name": "@toolbox/cnc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@toolbox/cnc-core": "workspace:*",
+    "@toolbox/platform": "workspace:*",
+    "@toolbox/theme": "workspace:*",
+    "@xyflow/react": "^13.0.3",
+    "idb-keyval": "^6.3.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@toolbox/boundaries": "workspace:*",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  },
+  "toolbox": {
+    "name": "CNC",
+    "description": "Gabarits G-code par blocs, grille du plateau, pilotage GRBL en USB et depuis le téléphone.",
+    "port": 5183
+  }
+}
