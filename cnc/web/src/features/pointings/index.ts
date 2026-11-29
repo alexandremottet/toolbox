@@ -1,0 +1,1 @@
+export { PointingsPage } from './PointingsPage';

@@ -4,7 +4,7 @@ import { DEFAULT_HIGHLIGHT, swapKeys } from '@toolbox/cnc-core';
 import { printPage } from '@toolbox/platform';
 import { useData } from '../../shared/data';
 import { setKeyCapture } from '../../shared/machine';
-import { NumberInput } from '../../shared/ui/NumberInput';
+import { NumberInput } from '@toolbox/cnc-editor';
 import { DisplaySeg } from './DisplaySeg';
 import { Keyboard } from './Keyboard';
 import { PaletteLegend } from './PaletteLegend';

@@ -19,8 +19,7 @@ import { useData } from '../../shared/data';
 import { useLink } from '../../shared/link';
 import { isHeld, runBlocker, useMachine, useMachineActions } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
-import { NumberInput } from '../../shared/ui/NumberInput';
-import { OptNumberInput } from '../../shared/ui/OptNumberInput';
+import { NumberInput, OptNumberInput } from '@toolbox/cnc-editor';
 
 export interface JobChoice {
   key: string;

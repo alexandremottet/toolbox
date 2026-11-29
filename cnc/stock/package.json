@@ -1,0 +1,24 @@
+{
+  "name": "@toolbox/cnc-stock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@toolbox/cnc-core": "workspace:*",
+    "earcut": "^3.0.2",
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@toolbox/boundaries": "workspace:*",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

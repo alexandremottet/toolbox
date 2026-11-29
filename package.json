@@ -8,6 +8,7 @@
     "dev:patrons": "pnpm --filter @toolbox/patrons dev",
     "dev:b-analysis": "pnpm --filter @toolbox/b-analysis dev",
     "dev:cnc": "pnpm --filter @toolbox/cnc dev",
+    "dev:prep": "pnpm --filter @toolbox/cnc-prep dev",
     "desktop": "pnpm --filter @toolbox/desktop desktop",
     "desktop:build": "pnpm --filter @toolbox/desktop desktop:build",
     "desktop:app": "pnpm --filter @toolbox/desktop app",

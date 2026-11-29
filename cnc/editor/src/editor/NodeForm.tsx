@@ -1,5 +1,5 @@
 import { NODE_SPECS, type FieldSpec, type GraphNode, type Numeric } from '@toolbox/cnc-core';
-import { FormulaInput } from '../../shared/ui/FormulaInput';
+import { FormulaInput } from '../ui/FormulaInput';
 
 type Data = Record<string, unknown>;
 type Scope = Record<string, number>;

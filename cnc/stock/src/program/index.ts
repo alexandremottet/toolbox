@@ -1,0 +1,85 @@
+// Pointing program: cnc-core template that drills the screw holes through the stock, then pauses for screwing.
+import { type GraphEdge, type GraphNode, type Template, type TemplateParam, type Vec2, createNode } from '@toolbox/cnc-core';
+
+/** Max drill exit below the stock: no spoilboard, the drill comes out over a tapped M6 hole. */
+export const MAX_OVERSHOOT = 1;
+
+export interface PointingOptions {
+  name?: string;
+  /** Stock thickness, mm (default of the `thickness` template param). */
+  thickness: number;
+  /** Depth past the stock bottom, clamped to [0, MAX_OVERSHOOT]. */
+  overshoot?: number;
+  /** Reference hole indices as machine settings count them (template params holeX / holeY defaults). */
+  referenceHole?: { i: number; j: number };
+  probeZ?: boolean;
+  drillDiameter?: number;
+  rpm?: number;
+  spinUp?: number;
+  feed?: number;
+  /** Peck step, mm (0 = single plunge). */
+  peck?: number;
+  retract?: number;
+  safeZ?: number;
+  pauseMessage?: string;
+}
+
+const id = (): string => crypto.randomUUID();
+
+/** Nearest-neighbour order from the first point, to shorten rapids. */
+export function orderPoints(points: Vec2[]): Vec2[] {
+  const left = [...points].sort((a, b) => a.y - b.y || a.x - b.x);
+  const out: Vec2[] = [];
+  let cur = left.shift();
+  while (cur) {
+    out.push(cur);
+    let k = -1;
+    let best = Infinity;
+    for (let i = 0; i < left.length; i++) {
+      const d = Math.hypot(left[i]!.x - cur.x, left[i]!.y - cur.y);
+      if (d < best - 1e-9) {
+        best = d;
+        k = i;
+      }
+    }
+    cur = k >= 0 ? left.splice(k, 1)[0] : undefined;
+  }
+  return out;
+}
+
+export const clampOvershoot = (v: number | undefined): number => Math.min(MAX_OVERSHOOT, Math.max(0, v ?? 0.5));
+
+/** start → [probeZ] → gridOrigin(holeX, holeY, 0) → M3 → points (mm from ref hole) → drill thickness + overshoot → M5 → M0. */
+export function pointingTemplate(screws: Vec2[], opts: PointingOptions): Template {
+  const overshoot = clampOvershoot(opts.overshoot);
+  const ref = opts.referenceHole ?? { i: 1, j: 1 };
+  const dia = opts.drillDiameter ?? 6.5;
+  const params: TemplateParam[] = [
+    { key: 'holeX', label: 'Trou de référence X', default: ref.i },
+    { key: 'holeY', label: 'Trou de référence Y', default: ref.j },
+    { key: 'thickness', label: 'Épaisseur du brut (mm)', default: opts.thickness, min: 0.1 },
+  ];
+  const at = (k: number): Vec2 => ({ x: k * 260, y: 0 });
+  let k = 0;
+  const nodes: GraphNode[] = [createNode('start', at(k++), { safeZ: opts.safeZ ?? 5, comment: opts.name ?? 'Pointage vis brut' })];
+  if (opts.probeZ) nodes.push(createNode('probeZ', at(k++)));
+  nodes.push(
+    createNode('gridOrigin', at(k++), { holeX: 'holeX', holeY: 'holeY', fixture: 0 }),
+    createNode('spindle', at(k++), { on: true, rpm: opts.rpm ?? 12000, spinUp: opts.spinUp ?? 3 }),
+    createNode('points', at(k++), { points: orderPoints(screws).map((p) => ({ x: round(p.x), y: round(p.y) })) }),
+    createNode('drill', at(k++), {
+      label: `Perçage Ø${dia} vis M6 (sortie ${overshoot} mm, max ${MAX_OVERSHOOT} : pas de martyr)`,
+      depth: `thickness + ${overshoot}`,
+      feed: opts.feed ?? 200,
+      retract: opts.retract ?? 2,
+      peck: opts.peck ?? 3,
+      dwell: 0,
+    }),
+    createNode('spindle', at(k++), { on: false }),
+    createNode('pause', at(k++), { message: opts.pauseMessage ?? 'Visser les vis M6' }),
+  );
+  const edges: GraphEdge[] = nodes.slice(1).map((n, i) => ({ id: id(), source: nodes[i]!.id, target: n.id }));
+  return { id: id(), name: opts.name ?? 'Pointage vis brut', description: `${screws.length} vis, Ø${dia}, épaisseur + ${overshoot} mm`, graph: { nodes, edges }, params, updatedAt: Date.now() };
+}
+
+const round = (v: number): number => Math.round(v * 1000) / 1000;

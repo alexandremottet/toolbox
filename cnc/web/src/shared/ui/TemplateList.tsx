@@ -9,10 +9,11 @@ interface Props {
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
   onPublish?: (id: string) => void;
+  onExport?: (t: Template) => void;
   empty?: string;
 }
 
-export function TemplateList({ templates, onOpen, onRename, onDuplicate, onDelete, onPublish, empty = 'Aucun modèle.' }: Props) {
+export function TemplateList({ templates, onOpen, onRename, onDuplicate, onDelete, onPublish, onExport, empty = 'Aucun modèle.' }: Props) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [name, setName] = useState('');
   if (templates.length === 0) return <p className="text-sm text-c-muted">{empty}</p>;
@@ -64,6 +65,11 @@ export function TemplateList({ templates, onOpen, onRename, onDuplicate, onDelet
                 <button className="tbtn" onClick={() => onDuplicate(t.id)}>
                   Dupliquer
                 </button>
+                {onExport && (
+                  <button className="tbtn" onClick={() => onExport(t)}>
+                    Exporter le programme
+                  </button>
+                )}
                 {onPublish && (
                   <button className="tbtn" onClick={() => onPublish(t.id)}>
                     Publier dans la bibliothèque

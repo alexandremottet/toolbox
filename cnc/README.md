@@ -3,6 +3,7 @@
 G-code templates built from blocks, a bed grid, and GRBL 1.1 control over USB, from the desktop or a phone.
 
 - `core/` `@toolbox/cnc-core`: types and the hub protocol (`src/types.ts`), the block-to-G-code compiler (GRBL has no canned cycles, so drilling is expanded by hand), grid and fixture math, and the GRBL status parser.
+- `editor/` `@toolbox/cnc-editor`: reusable block editor (`TemplateEditor` with `template`, `settings`, `onChange(graph, params)`, `onBack`), number inputs, and `styles.css` (CNC tokens + shared classes, imported by every CNC app after `tailwindcss`; it carries its own `@source`).
 - `web/` `@toolbox/cnc`: projects, global library, React Flow editor, preview, `.nc` export, machine panel, and the phone pendant view.
 - Hub (desktop only): `desktop/shell/src-tauri/src/cnc/`. It owns the serial port and the data file, and streams jobs, so a job continues if the phone drops off. It also runs the LAN server.
 
@@ -35,3 +36,7 @@ In dev, the hub serves `cnc/web/dist`, so build it first with `TOOLBOX_BASE=/cnc
 ## Data
 
 Plain web uses IndexedDB, with export only and no machine control. On desktop the data lives in `cnc.json` in the app data folder. **Portable on Windows**: put a `data` folder next to the exe (a `--no-bundle` build), and the data goes there. Saves check the revision, so a change made elsewhere is reloaded instead of being overwritten.
+
+Projects export to `<name>.cncproj.json` (`{ kind: "cnc-project", version: 1, project }`) and import from Projets; an imported project replaces the one with the same id, else is added. The file goes through the same normalizer as `normalizeData`.
+
+Programs travel between Prépa CNC and the CNC app as `<name>.cncprog.json` (`{ kind: "cnc-program", version: 1, program, meta? }`, `exportProgramFile` / `parseProgramFile`). A program of kind `pointing` carries its `origin` (Prépa project, generation date, screws signature) and `meta` (reference hole, thickness, stock, screws, pitch). In the CNC app, Pointages lists them (`data.pointings`, meta in `data.pointingMeta`); re-importing the same Prépa project replaces an unedited pointing (same id, so key bindings keep working) and asks "Garder ma version / Remplacer / Garder les deux" when it was edited. Other programs go to the library. Key bindings reach a pointing with `runTemplate` and `scope: "pointings"`.

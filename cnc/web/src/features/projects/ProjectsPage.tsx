@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { cloneTemplate, newProject, newTemplate, type CncData, type Project, type Template } from '@toolbox/cnc-core';
+import { useRef, useState } from 'react';
+import { downloadText } from '@toolbox/platform';
+import { cloneTemplate, exportProjectFile, importProject, newProject, parseProjectFile, newTemplate, type CncData, type Project, type Template } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
+import { useToast } from '../../shared/ui/Toast';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { TemplateList } from '../../shared/ui/TemplateList';
 
@@ -37,6 +39,9 @@ function ProjectView({ project, onBack, onOpenTemplate }: { project: Project; on
           value={project.name}
           onChange={(e) => edit((p) => ({ ...p, name: e.target.value }))}
         />
+        <button className="tbtn" onClick={() => downloadText(`${project.name || 'projet'}.cncproj.json`, exportProjectFile(project), 'application/json')}>
+          Exporter le projet
+        </button>
       </div>
       <label className="panel flex flex-col gap-1 p-3 text-sm">
         <span className="font-semibold">Notes</span>
@@ -93,6 +98,8 @@ function ProjectView({ project, onBack, onOpenTemplate }: { project: Project; on
 export function ProjectsPage({ projectId, onSelect, onOpenTemplate }: Props) {
   const { data, update } = useData();
   const [name, setName] = useState('');
+  const toast = useToast();
+  const fileRef = useRef<HTMLInputElement>(null);
   const project = data.projects.find((p) => p.id === projectId);
   if (project) return <ProjectView project={project} onBack={() => onSelect(undefined)} onOpenTemplate={onOpenTemplate} />;
 
@@ -101,6 +108,17 @@ export function ProjectsPage({ projectId, onSelect, onOpenTemplate }: Props) {
     update((d) => ({ ...d, projects: [...d.projects, p] }));
     setName('');
     onSelect(p.id);
+  };
+
+  const importFile = async (file: File) => {
+    try {
+      const p = parseProjectFile(await file.text());
+      const replaced = data.projects.some((x) => x.id === p.id);
+      update((d) => importProject(d, p));
+      toast(replaced ? 'Projet remplacé' : 'Projet importé');
+    } catch (e) {
+      toast(`Erreur : ${String((e as Error)?.message ?? e)}`);
+    }
   };
 
   return (
@@ -116,6 +134,21 @@ export function ProjectsPage({ projectId, onSelect, onOpenTemplate }: Props) {
         <button className="tbtn-accent" type="submit">
           Nouveau projet
         </button>
+        <button className="tbtn" type="button" onClick={() => fileRef.current?.click()}>
+          Importer un projet…
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          aria-label="Fichier projet"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (f) void importFile(f);
+          }}
+        />
       </form>
       {data.projects.length === 0 && <p className="text-sm text-c-muted">Aucun projet. Créez-en un pour y regrouper vos modèles.</p>}
       <ul className="panel flex flex-col">

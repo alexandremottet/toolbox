@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StepButtons, arrowDir, stepValue } from './StepButtons';
 
 /** Optional number: empty text = undefined. */
-export function OptNumberInput({ value, label, onChange, className = 'tfield w-full min-w-0 text-right', step }: { value: number | undefined; label: string; onChange: (n: number | undefined) => void; className?: string; step?: number }) {
+export function OptNumberInput({ value, label, onChange, className = 'tfield w-full min-w-0 text-right', step, placeholder = '—' }: { value: number | undefined; label: string; onChange: (n: number | undefined) => void; className?: string; step?: number; placeholder?: string }) {
   const [text, setText] = useState(value === undefined ? '' : String(value));
   useEffect(() => {
     setText((t) => {
@@ -21,7 +21,7 @@ export function OptNumberInput({ value, label, onChange, className = 'tfield w-f
         aria-label={label}
         inputMode="decimal"
         className={className}
-        placeholder="—"
+        placeholder={placeholder}
         value={text}
         onKeyDown={(e) => {
           const dir = arrowDir(e);

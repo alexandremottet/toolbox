@@ -3,7 +3,7 @@ import { newId, normalizeData, type Fixture, type MachineSettings } from '@toolb
 import { downloadText } from '@toolbox/platform';
 import { useData } from '../../shared/data';
 import { useToast } from '../../shared/ui/Toast';
-import { NumberInput } from '../../shared/ui/NumberInput';
+import { NumberInput } from '@toolbox/cnc-editor';
 import { useMachine } from '../../shared/machine';
 import { GrblAxes } from './GrblAxes';
 import { HomeCornerPicker } from './HomeCornerPicker';

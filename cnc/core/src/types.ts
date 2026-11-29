@@ -107,8 +107,8 @@ export type KeyAction =
   | { kind: 'pickTemplate' }
   /** Pick a project then a template, and run it block by block, Enter between blocks. */
   | { kind: 'stepProject' }
-  /** projectId null = global library template. */
-  | { kind: 'runTemplate'; projectId: Id | null; templateId: Id };
+  /** projectId null = global library template, or the pointings when scope is 'pointings'. */
+  | { kind: 'runTemplate'; projectId: Id | null; templateId: Id; scope?: 'pointings' };
 export type KeyActionKind = KeyAction['kind'];
 
 export interface KeyBinding {
@@ -217,6 +217,16 @@ export interface TemplateGraph {
   edges: GraphEdge[];
 }
 
+/** Where a template was generated, when it comes from another app. */
+export interface TemplateOrigin {
+  app: 'prep';
+  projectId: Id;
+  projectName: string;
+  generatedAt: number;
+  /** Signature of the inputs it was built from (prep: screws). */
+  sourceKey: string;
+}
+
 export interface Template {
   id: Id;
   name: string;
@@ -224,6 +234,20 @@ export interface Template {
   graph: TemplateGraph;
   params: TemplateParam[];
   updatedAt: number;
+  /** Absent = normal program. */
+  kind?: 'pointing';
+  origin?: TemplateOrigin;
+  /** Set by importPointing; updatedAt beyond it means edited since import. */
+  importedAt?: number;
+}
+
+/** Stock and screws a pointing program was generated for (prep grid coordinates). */
+export interface PointingMeta {
+  refHole: { i: number; j: number };
+  thickness: number;
+  stock: { x: number; y: number; w: number; h: number };
+  screws: Vec2[];
+  pitch: number;
 }
 
 export interface Project {
@@ -242,6 +266,10 @@ export interface CncData {
   /** Global templates, copied into projects. */
   library: Template[];
   projects: Project[];
+  /** Pointing programs imported from Prépa CNC. */
+  pointings: Template[];
+  /** Meta of each pointing, by template id. */
+  pointingMeta: Record<Id, PointingMeta>;
 }
 
 /* ---------- compiler output ---------- */

@@ -13,6 +13,7 @@
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
     "@toolbox/cnc-core": "workspace:*",
+    "@toolbox/cnc-editor": "workspace:*",
     "@toolbox/platform": "workspace:*",
     "@toolbox/theme": "workspace:*",
     "@xyflow/react": "^13.0.3",

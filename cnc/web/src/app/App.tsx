@@ -1,4 +1,4 @@
-import { allTemplates } from '@toolbox/cnc-core';
+import { allTemplates, templateGroup } from '@toolbox/cnc-core';
 import { launcherUrl } from '@toolbox/platform';
 import { ModeIcon, useTheme } from '@toolbox/theme/react';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
@@ -8,6 +8,7 @@ import { LibraryPage } from '../features/library';
 import { ConnIndicator, JobGuard, MachinePanel, StatusBar, type JobChoice } from '../features/machine';
 import { PersonalizePage } from '../features/personalize';
 import { PhoneAccess } from '../features/phone';
+import { PointingsPage } from '../features/pointings';
 import { ProjectsPage } from '../features/projects';
 import { SettingsPage } from '../features/settings';
 import { DataProvider, useData } from '../shared/data';
@@ -17,7 +18,7 @@ import { ToastProvider } from '../shared/ui/Toast';
 import { accentVars } from '../shared/ui/color';
 
 const LAUNCHER = launcherUrl();
-type Tab = 'projects' | 'library' | 'machine' | 'settings' | 'personalize' | 'phone';
+type Tab = 'projects' | 'library' | 'pointings' | 'machine' | 'settings' | 'personalize' | 'phone';
 interface Editing {
   scope: string;
   templateId: string;
@@ -47,9 +48,10 @@ function Shell({ link }: { link: Link }) {
 
   const jobs = useMemo<JobChoice[]>(
     () =>
-      allTemplates(data).map(({ template: t, project: p }) => {
-        const group = p ? p.name : 'Bibliothèque';
-        return { key: `${p ? p.id : 'library'}/${t.id}`, group, label: `${group} — ${t.name}`, template: t };
+      allTemplates(data).map((f) => {
+        const group = templateGroup(f);
+        const scope = f.project ? f.project.id : f.pointing ? 'pointings' : 'library';
+        return { key: `${scope}/${f.template.id}`, group, label: `${group} — ${f.template.name}`, template: f.template };
       }),
     [data],
   );
@@ -57,12 +59,14 @@ function Shell({ link }: { link: Link }) {
   const tabs: { id: Tab; label: string }[] = [
     { id: 'projects', label: 'Projets' },
     { id: 'library', label: 'Bibliothèque' },
+    { id: 'pointings', label: 'Pointages' },
     { id: 'machine', label: narrow ? 'Pendant' : 'Machine' },
     { id: 'settings', label: 'Réglages' },
     { id: 'personalize', label: 'Personnalisation' },
     ...(link.server ? [{ id: 'phone' as const, label: 'Accès téléphone' }] : []),
   ];
-  if (narrow && link.machine) [tabs[0], tabs[2]] = [tabs[2]!, tabs[0]!];
+  const mi = tabs.findIndex((t) => t.id === 'machine');
+  if (narrow && link.machine) [tabs[0], tabs[mi]] = [tabs[mi]!, tabs[0]!];
 
   const open = (scope: string, templateId: string) => {
     setEditing({ scope, templateId });
@@ -116,6 +120,8 @@ function Shell({ link }: { link: Link }) {
               <ProjectsPage projectId={projectId} onSelect={setProjectId} onOpenTemplate={(p, t) => open(p, t)} />
             ) : tab === 'library' ? (
               <LibraryPage onOpenTemplate={(t) => open('library', t)} />
+            ) : tab === 'pointings' ? (
+              <PointingsPage onOpenTemplate={(t) => open('pointings', t)} />
             ) : tab === 'machine' ? (
               <MachinePanel jobs={jobs} initialJobKey={lastJob} />
             ) : tab === 'settings' ? (

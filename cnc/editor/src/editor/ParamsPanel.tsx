@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BUILTIN_VARS, isParamKey, type TemplateParam } from '@toolbox/cnc-core';
-import { OptNumberInput as OptNumber } from '../../shared/ui/OptNumberInput';
+import { OptNumberInput as OptNumber } from '../ui/OptNumberInput';
 
 function KeyInput({ value, taken, onChange }: { value: string; taken: (k: string) => boolean; onChange: (k: string) => void }) {
   const [text, setText] = useState(value);

@@ -5,6 +5,7 @@ import {
   comboLabel,
   describeAction,
   findTemplate,
+  templateGroup,
   formatNumber,
   gotoMachineXYCommands,
   gridHomeMissing,
@@ -39,7 +40,6 @@ const editable = (t: EventTarget | null) => {
 
 const sign = (d: 1 | -1) => (d > 0 ? '+' : '−');
 
-const whereOf = (project: { name: string } | null) => (project ? project.name : 'Bibliothèque');
 const lineCount = (gcode: string) => (gcode === '' ? 0 : gcode.replace(/\n$/, '').split('\n').length);
 
 /** Details shown in the confirmation overlay. */
@@ -47,10 +47,10 @@ function detailsOf(a: KeyAction, data: CncData, step: number): string {
   const { jog, probe } = data.settings;
   switch (a.kind) {
     case 'runTemplate': {
-      const t = findTemplate(data, a.projectId, a.templateId);
+      const t = findTemplate(data, a.projectId, a.templateId, a.scope);
       if (!t) return 'Modèle introuvable';
       const r = compile(t.template.graph, data.settings, { params: t.template.params });
-      return `Modèle « ${t.template.name} » · ${t.project ? `projet « ${t.project.name} »` : 'Bibliothèque'} · ${lineCount(r.gcode)} lignes de G-code${r.errors.length ? ` · ${r.errors.length} erreur(s)` : ''}`;
+      return `Modèle « ${t.template.name} » · ${t.project ? `projet « ${t.project.name} »` : templateGroup(t)} · ${lineCount(r.gcode)} lignes de G-code${r.errors.length ? ` · ${r.errors.length} erreur(s)` : ''}`;
     }
     case 'jog':
       return jogCommand({ [a.axis]: a.dir * step }, a.axis === 'z' ? jog.feedZ : jog.feedXY);
@@ -256,7 +256,7 @@ export function KeyboardShortcuts() {
         }
         case 'runTemplate': {
           if (needs()) return;
-          const t = findTemplate(data, a.projectId, a.templateId);
+          const t = findTemplate(data, a.projectId, a.templateId, a.scope);
           if (!t) return say('Modèle introuvable');
           const r = compile(t.template.graph, data.settings, { params: t.template.params, values: m.runValues[t.template.id] });
           if (r.errors.length) return say('Erreurs de compilation : lancement refusé');
@@ -359,10 +359,10 @@ export function KeyboardShortcuts() {
     };
 
     /** Param entry for a template; with no params it opens straight on the summary. */
-    const openEntry = (binding: KeyBinding, template: Template, project: Project | null, mode: Entry['mode'] = 'run') => {
+    const openEntry = (binding: KeyBinding, template: Template, where: string, mode: Entry['mode'] = 'run') => {
       const { m } = live.current;
       const vals = paramValues(template.params, m.runValues[template.id]);
-      setEntry({ binding, template, where: whereOf(project), params: template.params, vals, idx: 0, buf: '', stage: template.params.length ? 'input' : 'summary', mode });
+      setEntry({ binding, template, where, params: template.params, vals, idx: 0, buf: '', stage: template.params.length ? 'input' : 'summary', mode });
     };
 
     const onPickerKey = (e: KeyboardEvent, p: Picker) => {
@@ -381,9 +381,9 @@ export function KeyboardShortcuts() {
       if (!items.length) return say('Aucun modèle');
       setPicker({
         title: 'Choisir un modèle',
-        items: items.map((it) => ({ id: it.template.id, label: it.template.name, sub: whereOf(it.project) })),
+        items: items.map((it) => ({ id: it.template.id, label: it.template.name, sub: templateGroup(it) })),
         idx: 0,
-        pick: (k) => openEntry(b, items[k]!.template, items[k]!.project),
+        pick: (k) => openEntry(b, items[k]!.template, templateGroup(items[k]!)),
       });
     };
 
@@ -391,12 +391,12 @@ export function KeyboardShortcuts() {
       if (!data.projects.length) return say('Aucun projet');
       const chooseTemplate = (project: Project) => {
         if (!project.templates.length) return say('Projet sans modèle');
-        if (project.templates.length === 1) return openEntry(b, project.templates[0]!, project, 'step');
+        if (project.templates.length === 1) return openEntry(b, project.templates[0]!, project.name, 'step');
         setPicker({
           title: `Modèle de « ${project.name} »`,
           items: project.templates.map((t) => ({ id: t.id, label: t.name, sub: `${t.graph.nodes.length} blocs` })),
           idx: 0,
-          pick: (k) => openEntry(b, project.templates[k]!, project, 'step'),
+          pick: (k) => openEntry(b, project.templates[k]!, project.name, 'step'),
         });
       };
       setPicker({
@@ -477,11 +477,11 @@ export function KeyboardShortcuts() {
         return b.action.kind === 'pickTemplate' ? pickTemplate(b, data) : pickProject(b, data);
       }
       if (b.action.kind === 'runTemplate') {
-        const t = findTemplate(data, b.action.projectId, b.action.templateId);
+        const t = findTemplate(data, b.action.projectId, b.action.templateId, b.action.scope);
         if (t && t.template.params.length > 0) {
           const { m } = live.current;
           if (!(m.up && m.connected)) return say('Machine non connectée');
-          return openEntry(b, t.template, t.project);
+          return openEntry(b, t.template, templateGroup(t));
         }
       }
       if (b.confirm) setPending({ binding: b, at: Date.now() });

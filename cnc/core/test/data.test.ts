@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cloneTemplate, defaultData, defaultNodeData, newProject, newTemplate, normalizeData, defaultPalette } from '../src/index';
+import { cloneTemplate, defaultData, defaultNodeData, newProject, newTemplate, normalizeData, defaultPalette, exportProjectFile, parseProjectFile, importProject } from '../src/index';
 
 describe('data', () => {
   it('round-trips default data', () => {
@@ -190,5 +190,58 @@ describe('data params / formulas', () => {
       { kind: 'runTemplate', projectId: null, templateId: 't' },
       { kind: 'runTemplate', projectId: 'p', templateId: 't' },
     ]);
+  });
+});
+
+describe('project file', () => {
+  const sample = () => {
+    const p = newProject('Atelier');
+    p.templates.push(newTemplate('T'));
+    return p;
+  };
+
+  it('round-trips a project', () => {
+    const p = sample();
+    expect(parseProjectFile(exportProjectFile(p))).toEqual(p);
+  });
+
+  it('rejects bad JSON, wrong kind, wrong version, missing project', () => {
+    expect(() => parseProjectFile('{nope')).toThrow(/JSON/);
+    expect(() => parseProjectFile('[]')).toThrow(/projet CNC/);
+    expect(() => parseProjectFile(JSON.stringify({ kind: 'other', version: 1, project: sample() }))).toThrow(/projet CNC/);
+    expect(() => parseProjectFile(JSON.stringify({ kind: 'cnc-project', version: 2, project: sample() }))).toThrow(/version/);
+    expect(() => parseProjectFile(JSON.stringify({ kind: 'cnc-project', version: 1, project: { name: 'sans id' } }))).toThrow(/identifiant/);
+  });
+
+  it('normalizes garbage templates like normalizeData', () => {
+    const raw = {
+      kind: 'cnc-project',
+      version: 1,
+      project: {
+        id: 'p',
+        name: 42,
+        createdAt: 1,
+        updatedAt: 2,
+        templates: [null, 'x', { name: 'no id' }, { id: 't', name: 7, updatedAt: 3, graph: { nodes: [{ id: 'a', type: 'evil', data: {} }, 5], edges: 'x' }, params: [{ key: '__proto__' }, 3] }],
+      },
+    };
+    const p = parseProjectFile(JSON.stringify(raw));
+    expect(p.name).toBe('Sans nom');
+    expect(p.templates).toHaveLength(1);
+    const viaData = normalizeData({ version: 1, projects: [raw.project] }).projects[0];
+    expect(p).toEqual(viaData);
+    expect(p.templates[0]!.graph.nodes.some((n) => (n.type as string) === 'evil')).toBe(false);
+  });
+
+  it('replaces by id, else appends', () => {
+    const base = defaultData();
+    const a = sample();
+    const added = importProject(base, a);
+    expect(added.projects).toEqual([a]);
+    const other = { ...newProject('B') };
+    const two = importProject(added, other);
+    const replaced = importProject(two, { ...a, name: 'Renommé' });
+    expect(replaced.projects.map((p) => p.name)).toEqual(['Renommé', 'B']);
+    expect(replaced.library).toBe(base.library);
   });
 });

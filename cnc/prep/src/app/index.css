@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@import '@toolbox/theme/theme.css';
+@import '@toolbox/cnc-editor/styles.css';
+@source '../../../editor/src';

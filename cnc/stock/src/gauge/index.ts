@@ -1,0 +1,280 @@
+// Locating jig (patron de calage): printed pieces against the stock reference corner, screwed into grid holes outside it.
+import { type BBox, type Contour, type Rect, type Vec2, bboxOf, ccw } from '../geometry';
+import { type Mesh, type ProfileHole, extrude, to3mf, toStl, translateMesh } from '../mesh';
+
+export type GaugeCorner = 'bl' | 'br' | 'tl' | 'tr';
+export type GaugeStyle = 'L' | 'twoStops';
+
+export interface PrinterBed {
+  w: number;
+  h: number;
+}
+
+export interface GaugeOptions {
+  pitchX?: number;
+  pitchY?: number;
+  /** Stock corner the jig locates (front-left by default). */
+  corner?: GaugeCorner;
+  style?: GaugeStyle;
+  thickness?: number;
+  /** Through hole Ø; tight, the screws locate the jig. */
+  holeDiameter?: number;
+  /** Counterbore for the M6 socket head, from the top face. */
+  counterboreDiameter?: number;
+  counterboreDepth?: number;
+  /** Min material around a counterbore, mm. */
+  wall?: number;
+  /** Relief circle Ø centred on the stock corner, cut from every piece (0 = none). */
+  cornerRelief?: number;
+  /** Max length covered along each stock edge, mm. */
+  maxArm?: number;
+  printer?: PrinterBed;
+  /** Segments per relief circle. */
+  segments?: number;
+}
+
+export const GAUGE_DEFAULTS: Required<GaugeOptions> = {
+  pitchX: 50,
+  pitchY: 50,
+  corner: 'bl',
+  style: 'L',
+  thickness: 12,
+  holeDiameter: 6.1,
+  counterboreDiameter: 11,
+  counterboreDepth: 6.5,
+  wall: 3,
+  cornerRelief: 6,
+  maxArm: Infinity,
+  printer: { w: 256, h: 256 },
+  segments: 32,
+};
+
+export interface GaugePiece {
+  name: string;
+  /** Counter-clockwise, grid frame (or user frame without grid). */
+  outline: Contour;
+  holes: ProfileHole[];
+  bbox: BBox;
+}
+
+export interface GaugeResult {
+  pieces: GaugePiece[];
+  /** Grid column (x) and row (y) of the jig screws; null without grid. */
+  holeColumnX: number | null;
+  holeRowY: number | null;
+  warnings: string[];
+}
+
+const EPS = 1e-6;
+const fits = (w: number, h: number, p: PrinterBed): boolean => (w <= p.w + EPS && h <= p.h + EPS) || (w <= p.h + EPS && h <= p.w + EPS);
+/** Longest piece of width `w` the printer takes. */
+const maxLen = (w: number, p: PrinterBed): number => Math.max(w <= p.w + EPS ? p.h : 0, w <= p.h + EPS ? p.w : 0);
+
+const rect = (x0: number, y0: number, x1: number, y1: number): Contour => [
+  { x: x0, y: y0 },
+  { x: x1, y: y0 },
+  { x: x1, y: y1 },
+  { x: x0, y: y1 },
+];
+
+/** Splits [s0, s1] at midpoints between holes into spans ≤ max with ≥ 2 holes; a short tail is dropped. */
+function split(s0: number, s1: number, holes: number[], max: number, warnings: string[], what: string): { a: number; b: number; holes: number[] }[] {
+  const out: { a: number; b: number; holes: number[] }[] = [];
+  let a = s0;
+  let k = 0;
+  while (k < holes.length) {
+    let end = k;
+    // Grow while the next cut (midpoint after the hole, or s1) stays within max.
+    const cutAfter = (i: number): number => (i + 1 < holes.length ? (holes[i]! + holes[i + 1]!) / 2 : s1);
+    while (end + 1 < holes.length && cutAfter(end + 1) - a <= max + EPS) end++;
+    let b = cutAfter(end);
+    if (b - a > max + EPS) b = a + max;
+    const own = holes.slice(k, end + 1).filter((h) => h <= b + EPS);
+    if (own.length < 2) {
+      warnings.push(`${what} : fin de bras raccourcie (${own.length} vis sur le dernier morceau).`);
+      break;
+    }
+    out.push({ a, b, holes: own });
+    a = b;
+    k = end + 1;
+  }
+  return out;
+}
+
+/** Grid positions (multiples of pitch) in [lo, hi]. */
+function gridIn(lo: number, hi: number, pitch: number): number[] {
+  const out: number[] = [];
+  for (let i = Math.ceil(lo / pitch - EPS); i * pitch <= hi + EPS; i++) out.push(i * pitch);
+  return out;
+}
+
+function piece(name: string, outline: Contour, holes: Vec2[], o: Required<GaugeOptions>): GaugePiece {
+  const ol = ccw(outline);
+  return {
+    name,
+    outline: ol,
+    holes: holes.map((h) => ({ x: h.x, y: h.y, d: o.holeDiameter, counterbore: { d: o.counterboreDiameter, depth: o.counterboreDepth } })),
+    bbox: bboxOf(ol),
+  };
+}
+
+/** Arc around the stock corner (sx, sy) from angle a0 to a1; a single point when r = 0. */
+function cornerArc(sx: number, sy: number, r: number, a0: number, a1: number, seg: number): Contour {
+  if (r <= 0) return [{ x: sx, y: sy }];
+  const n = Math.max(3, Math.ceil(seg / 4));
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const a = a0 + (a1 - a0) * (k / n);
+    return { x: sx + r * Math.cos(a), y: sy + r * Math.sin(a) };
+  });
+}
+
+/** L outline with an inner corner relief circle centred on (sx, sy). */
+function lOutline(x0: number, y0: number, sx: number, sy: number, cutX: number, cutY: number, relief: number, seg: number): Contour {
+  const r = relief / 2;
+  const pts: Contour = [{ x: x0, y: y0 }, { x: cutX, y: y0 }, { x: cutX, y: sy }];
+  if (r > 0) {
+    // Clockwise 270° around the corner, through the material side.
+    const n = Math.max(6, Math.ceil((seg * 3) / 4));
+    for (let k = 0; k <= n; k++) {
+      const a = -((3 * Math.PI) / 2) * (k / n);
+      pts.push({ x: sx + r * Math.cos(a), y: sy + r * Math.sin(a) });
+    }
+  } else pts.push({ x: sx, y: sy });
+  pts.push({ x: sx, y: cutY }, { x: x0, y: cutY });
+  return pts;
+}
+
+/** Mirrors a canonical (front-left) result to the requested corner. */
+function mirrorPiece(p: GaugePiece, mx: boolean, my: boolean): GaugePiece {
+  const f = (v: Vec2): Vec2 => ({ x: mx ? -v.x : v.x, y: my ? -v.y : v.y });
+  const outline = ccw(p.outline.map(f));
+  return { ...p, outline, holes: p.holes.map((h) => ({ ...h, ...f(h) })), bbox: bboxOf(outline) };
+}
+
+/** Jig for a stock on the grid: pieces outside the stock along the two edges of the reference corner. */
+export function gridGauge(stock: Rect, options: GaugeOptions = {}): GaugeResult {
+  const o = { ...GAUGE_DEFAULTS, ...Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined)) } as Required<GaugeOptions>;
+  const warnings: string[] = [];
+  const mx = o.corner === 'br' || o.corner === 'tr';
+  const my = o.corner === 'tl' || o.corner === 'tr';
+  // Canonical frame: reference corner at the front-left, stock towards +X +Y.
+  const sx = mx ? -(stock.x + stock.w) : stock.x;
+  const sy = my ? -(stock.y + stock.h) : stock.y;
+  const need = o.counterboreDiameter / 2 + o.wall;
+  if (o.counterboreDepth >= o.thickness - 1) warnings.push('Lamage presque aussi profond que le patron.');
+  const xc = Math.floor((sx - need) / o.pitchX + EPS) * o.pitchX;
+  const yc = Math.floor((sy - need) / o.pitchY + EPS) * o.pitchY;
+  const x0 = xc - need;
+  const y0 = yc - need;
+  const armY = Math.min(stock.h, o.maxArm);
+  const armX = Math.min(stock.w, o.maxArm);
+  const pieces: GaugePiece[] = [];
+  const bandX = sx - x0;
+  const bandY = sy - y0;
+
+  if (o.style === 'twoStops') {
+    const lenY = Math.min(armY, maxLen(bandX, o.printer));
+    const lenX = Math.min(armX, maxLen(bandY, o.printer));
+    const hy = gridIn(sy + need, sy + lenY - need, o.pitchY);
+    const hx = gridIn(sx + need, sx + lenX - need, o.pitchX);
+    if (hy.length < 2) warnings.push(`Butée X : ${hy.length} vis (2 minimum).`);
+    if (hx.length < 2) warnings.push(`Butée Y : ${hx.length} vis (2 minimum).`);
+    if (!fits(bandX, lenY, o.printer) || !fits(lenX, bandY, o.printer)) warnings.push('Butée trop grande pour l’imprimante.');
+    const r = Math.min(o.cornerRelief / 2, bandX, bandY, lenX, lenY);
+    const notchX = cornerArc(sx, sy, r, Math.PI, Math.PI / 2, o.segments);
+    const notchY = cornerArc(sx, sy, r, 0, -Math.PI / 2, o.segments);
+    pieces.push(piece('Butée X', [{ x: x0, y: sy }, ...notchX, { x: sx, y: sy + lenY }, { x: x0, y: sy + lenY }], hy.map((y) => ({ x: xc, y })), o));
+    pieces.push(piece('Butée Y', [{ x: sx, y: y0 }, { x: sx + lenX, y: y0 }, { x: sx + lenX, y: sy }, ...notchY], hx.map((x) => ({ x, y: yc })), o));
+  } else {
+    const colHoles = gridIn(yc, sy + armY - need, o.pitchY);
+    const rowHoles = gridIn(xc, sx + armX - need, o.pitchX);
+    // Corner piece: as far along each arm as the printer allows, cut midway between holes.
+    const cutOf = (holes: number[], start: number, end: number, max: number): { cut: number; used: number } => {
+      let used = 0;
+      let cut = start;
+      for (let k = 0; k < holes.length; k++) {
+        const c = k + 1 < holes.length ? (holes[k]! + holes[k + 1]!) / 2 : end;
+        if (c - start > max + EPS) break;
+        cut = c;
+        used = k + 1;
+      }
+      return { cut, used };
+    };
+    let cx = cutOf(rowHoles, x0, sx + armX, o.printer.w);
+    let cy = cutOf(colHoles, y0, sy + armY, o.printer.h);
+    const swapped = { x: cutOf(rowHoles, x0, sx + armX, o.printer.h), y: cutOf(colHoles, y0, sy + armY, o.printer.w) };
+    if (swapped.x.cut - x0 + swapped.y.cut - y0 > cx.cut - x0 + cy.cut - y0 + EPS) {
+      cx = swapped.x;
+      cy = swapped.y;
+    }
+    if (cx.cut <= sx + EPS || cy.cut <= sy + EPS) warnings.push('Coin du patron trop petit pour l’imprimante.');
+    const cornerHoles = [...rowHoles.slice(0, cx.used).map((x) => ({ x, y: yc })), ...colHoles.slice(1, cy.used).map((y) => ({ x: xc, y }))];
+    if (cornerHoles.length < 2) warnings.push(`Coin : ${cornerHoles.length} vis (2 minimum).`);
+    pieces.push(piece('Coin', lOutline(x0, y0, sx, sy, cx.cut, cy.cut, o.cornerRelief, o.segments), cornerHoles, o));
+    const restY = colHoles.slice(cy.used);
+    split(cy.cut, sy + armY, restY, maxLen(bandX, o.printer), warnings, 'Bras X').forEach((s, k) =>
+      pieces.push(piece(`Bras X ${k + 1}`, rect(x0, s.a, sx, s.b), s.holes.map((y) => ({ x: xc, y })), o)),
+    );
+    const restX = rowHoles.slice(cx.used);
+    split(cx.cut, sx + armX, restX, maxLen(bandY, o.printer), warnings, 'Bras Y').forEach((s, k) =>
+      pieces.push(piece(`Bras Y ${k + 1}`, rect(s.a, y0, s.b, sy), s.holes.map((x) => ({ x, y: yc })), o)),
+    );
+  }
+  const out = pieces.map((p) => (mx || my ? mirrorPiece(p, mx, my) : p));
+  return { pieces: out, holeColumnX: mx ? -xc : xc, holeRowY: my ? -yc : yc, warnings };
+}
+
+export interface FreeGaugeOptions {
+  /** Where the jig's inner corner (stock corner) sits relative to the user's reference point. */
+  offset?: Vec2;
+  corner?: GaugeCorner;
+  /** Arm length along each stock edge from the inner corner, mm. */
+  armLength?: number;
+  /** Band width behind each stock edge, mm. */
+  bandWidth?: number;
+  thickness?: number;
+  cornerRelief?: number;
+  printer?: PrinterBed;
+  segments?: number;
+}
+
+/** Without grid: one screwless L whose inner corner is at reference + offset (held by clamps or an équerre). */
+export function freeGauge(reference: Vec2, opts: FreeGaugeOptions = {}): GaugeResult {
+  const warnings: string[] = [];
+  const band = opts.bandWidth ?? 20;
+  const printer = opts.printer ?? GAUGE_DEFAULTS.printer;
+  const maxArm = Math.min(printer.w, printer.h) - band;
+  let arm = opts.armLength ?? 200;
+  if (arm > maxArm + EPS) {
+    warnings.push(`Bras ramenés à ${maxArm} mm pour l’imprimante.`);
+    arm = maxArm;
+  }
+  const off = opts.offset ?? { x: 0, y: 0 };
+  const corner = opts.corner ?? 'bl';
+  const mx = corner === 'br' || corner === 'tr';
+  const my = corner === 'tl' || corner === 'tr';
+  const c = { x: reference.x + off.x, y: reference.y + off.y };
+  // Canonical L at the origin, mirrored, then moved to c.
+  const canon = lOutline(-band, -band, 0, 0, arm, arm, opts.cornerRelief ?? GAUGE_DEFAULTS.cornerRelief, opts.segments ?? GAUGE_DEFAULTS.segments);
+  const outline = ccw(canon.map((p) => ({ x: c.x + (mx ? -p.x : p.x), y: c.y + (my ? -p.y : p.y) })));
+  return { pieces: [{ name: 'Patron', outline, holes: [], bbox: bboxOf(outline) }], holeColumnX: null, holeRowY: null, warnings };
+}
+
+/** Piece mesh, moved so its bbox min is at the origin (print bed). */
+export function pieceMesh(p: GaugePiece, thickness = GAUGE_DEFAULTS.thickness): Mesh {
+  return translateMesh(extrude({ outline: p.outline, holes: p.holes }, thickness), -p.bbox.minX, -p.bbox.minY);
+}
+
+export const pieceStl = (p: GaugePiece, thickness?: number): Uint8Array => toStl(pieceMesh(p, thickness), p.name);
+
+/** One 3MF with every piece as its own object, laid side by side 10 mm apart. */
+export function gauge3mf(pieces: GaugePiece[], thickness?: number): Uint8Array {
+  let x = 0;
+  return to3mf(
+    pieces.map((p) => {
+      const mesh = translateMesh(pieceMesh(p, thickness), x, 0);
+      x += p.bbox.maxX - p.bbox.minX + 10;
+      return { name: p.name, mesh };
+    }),
+  );
+}

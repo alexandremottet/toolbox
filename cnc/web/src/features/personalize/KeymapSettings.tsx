@@ -44,6 +44,7 @@ function useCapture(onKey: (k: Captured) => void) {
 
 const AXES: Axis[] = ['x', 'y', 'z'];
 const LIB = '__library';
+const PTS = '__pointings';
 
 const MODS = [
   ['ctrl', 'Ctrl'],
@@ -60,7 +61,7 @@ export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => v
   const [axis, setAxis] = useState<Axis>(a0?.kind === 'jog' ? a0.axis : 'x');
   const [dir, setDir] = useState<1 | -1>(a0?.kind === 'jog' || a0?.kind === 'step' ? a0.dir : 1);
   const [axes, setAxes] = useState<Axis[]>(a0?.kind === 'zero' ? a0.axes : ['x', 'y']);
-  const [projectId, setProjectId] = useState(a0?.kind === 'runTemplate' ? (a0.projectId ?? LIB) : '');
+  const [projectId, setProjectId] = useState(a0?.kind === 'runTemplate' ? (a0.scope === 'pointings' ? PTS : (a0.projectId ?? LIB)) : '');
   const [templateId, setTemplateId] = useState(a0?.kind === 'runTemplate' ? a0.templateId : '');
   const [confirm, setConfirm] = useState(initial?.confirm ?? false);
   const [picked, setKey] = useState<Captured | null>(initial ?? null);
@@ -68,9 +69,10 @@ export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => v
   const cap = useCapture(setKey);
   const key: Captured | null = fixed ? { ...fixed, ...mods } : picked;
   const spec = KEY_ACTIONS.find((k) => k.kind === kind)!;
-  const lib = projectId === LIB || (projectId === '' && data.projects.length === 0);
-  const project = lib ? undefined : (data.projects.find((p) => p.id === projectId) ?? data.projects[0]);
-  const templates = lib ? data.library : (project?.templates ?? []);
+  const pts = projectId === PTS;
+  const lib = !pts && (projectId === LIB || (projectId === '' && data.projects.length === 0));
+  const project = lib || pts ? undefined : (data.projects.find((p) => p.id === projectId) ?? data.projects[0]);
+  const templates = pts ? data.pointings : lib ? data.library : (project?.templates ?? []);
   const template = templates.find((t) => t.id === templateId) ?? templates[0];
 
   const pickKind = (k: KeyActionKind) => {
@@ -87,6 +89,7 @@ export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => v
       case 'zero':
         return axes.length ? { kind, axes } : null;
       case 'runTemplate':
+        if (template && pts) return { kind, projectId: null, templateId: template.id, scope: 'pointings' };
         return template && (lib || project) ? { kind, projectId: lib ? null : project!.id, templateId: template.id } : null;
       default:
         return { kind } as KeyAction;
@@ -140,13 +143,14 @@ export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => v
           ))}
         {kind === 'runTemplate' && (
           <>
-            <select className="tfield" aria-label="Projet" value={lib ? LIB : (project?.id ?? '')} onChange={(e) => (setProjectId(e.target.value), setTemplateId(''))}>
+            <select className="tfield" aria-label="Projet" value={pts ? PTS : lib ? LIB : (project?.id ?? '')} onChange={(e) => (setProjectId(e.target.value), setTemplateId(''))}>
               {data.projects.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
               <option value={LIB}>Bibliothèque</option>
+              <option value={PTS}>Pointages</option>
             </select>
             {templates.length === 0 ? (
               <span className="text-sm text-c-muted">Aucun modèle.</span>
