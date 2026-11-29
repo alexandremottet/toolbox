@@ -1,5 +1,7 @@
 // One standalone desktop app per web app: same Rust shell, config overridden from the app's package.json "toolbox" field.
 // Usage: pnpm app <dev|build> <id> [extra tauri args]
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { findApp, run } from './lib.mjs';
 
@@ -25,4 +27,7 @@ const config = {
   },
 };
 
-await run('pnpm', ['exec', 'tauri', cmd, '--config', JSON.stringify(config), ...extra]);
+// Passed as a file: inline JSON would be mangled by cmd.exe on Windows.
+const configFile = join(tmpdir(), `toolbox-${app.id}.tauri.json`);
+writeFileSync(configFile, JSON.stringify(config));
+await run('pnpm', ['exec', 'tauri', cmd, '--config', configFile, ...extra]);

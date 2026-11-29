@@ -32,7 +32,8 @@ export function findApp(id) {
 /** Runs a command, inheriting stdio; resolves on success, exits the process on failure. */
 export function run(cmd, args, opts = {}) {
   return new Promise((resolve) => {
-    const child = spawn(cmd, args, { stdio: 'inherit', cwd: desktopDir, ...opts });
+    // Windows: pnpm is pnpm.cmd, which Node only spawns through a shell; keep args shell-safe (no quotes/spaces).
+    const child = spawn(cmd, args, { stdio: 'inherit', cwd: desktopDir, shell: process.platform === 'win32', ...opts });
     child.on('exit', (code) => (code === 0 ? resolve() : process.exit(code ?? 1)));
   });
 }
