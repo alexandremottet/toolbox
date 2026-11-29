@@ -1,0 +1,106 @@
+# Desktop builds (Windows / macOS / Linux) of the CNC app or the all-in-one Toolbox shell.
+name: Desktop build
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "cnc = CNC seule, all = Toolbox complète"
+        type: choice
+        options: [cnc, all]
+        default: cnc
+      os:
+        description: "Systèmes à construire"
+        type: choice
+        options: [windows, all]
+        default: windows
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Manual runs default to Windows only; tags build every OS.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          ALL: ${{ github.event_name == 'push' || inputs.os == 'all' }}
+        run: |
+          win='{"os":"windows-latest","name":"windows"}'
+          if [ "$ALL" = "true" ]; then
+            echo "matrix={\"include\":[$win,{\"os\":\"macos-latest\",\"name\":\"macos\"},{\"os\":\"ubuntu-22.04\",\"name\":\"linux\"}]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "matrix={\"include\":[$win]}" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    env:
+      APP: ${{ inputs.app || 'cnc' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/shell/src-tauri
+
+      - name: Linux system libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Tests (CNC)
+        run: pnpm --filter "./cnc/*" test
+
+      - name: Build CNC app
+        if: env.APP == 'cnc'
+        run: pnpm desktop:app build cnc
+
+      - name: Build Toolbox (all apps)
+        if: env.APP == 'all'
+        run: pnpm desktop:build
+
+      # Portable Windows: bare exe + empty data folder (data then stays next to the exe).
+      - name: Windows portable zip
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem desktop/shell/src-tauri/target/release -Filter *.exe | Select-Object -First 1
+          New-Item -ItemType Directory -Force portable/data | Out-Null
+          Copy-Item $exe.FullName portable/
+          Set-Content portable/data/LISEZMOI.txt "Ce dossier rend l'app portable : ses données sont enregistrées ici."
+          Compress-Archive -Path portable/* -DestinationPath "$env:APP-windows-portable.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP }}-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            desktop/shell/src-tauri/target/release/bundle/**/*.msi
+            desktop/shell/src-tauri/target/release/bundle/**/*-setup.exe
+            desktop/shell/src-tauri/target/release/bundle/**/*.dmg
+            desktop/shell/src-tauri/target/release/bundle/**/*.deb
+            desktop/shell/src-tauri/target/release/bundle/**/*.AppImage
+            *-windows-portable.zip
