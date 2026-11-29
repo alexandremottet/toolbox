@@ -440,6 +440,13 @@ button.kkey:hover .kcap {
 .kkey[data-selected='true'] .kcap {
   box-shadow: 0 0 0 2px var(--c-accent);
 }
+.kkey[data-drop='true'] .kcap {
+  outline: 2px dashed var(--c-accent);
+  outline-offset: 1px;
+}
+.kkey[data-moving='true'] .kcap {
+  opacity: 0.5;
+}
 .kkey[data-hl='true'] .kcap {
   outline: 2px solid var(--c-fg);
   outline-offset: 1px;

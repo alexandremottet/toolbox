@@ -8,9 +8,10 @@ import { keyInfos, NEUTRAL_BOUND, resolveFill } from './keyState';
 import { isBindable, keyLabel, keyTitle, type KeyDef } from './layout';
 
 /** Side panel of the selected physical key: its bindings, a form to add one, its sticker colour. */
-export function KeyPanel({ def }: { def: KeyDef }) {
+export function KeyPanel({ def, onStartMove }: { def: KeyDef; onStartMove?: () => void }) {
   const { data, update } = useData();
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const code = def.code!;
   const own = data.settings.keymap.filter((b) => b.code === code);
   const setMap = (fn: (k: KeyBinding[]) => KeyBinding[]) => update((d) => ({ ...d, settings: { ...d.settings, keymap: fn(d.settings.keymap) } }));
@@ -50,7 +51,22 @@ export function KeyPanel({ def }: { def: KeyDef }) {
         <p className="text-sm text-c-muted">Aucune action sur cette touche.</p>
       ) : (
         <ul className="flex flex-col">
-          {own.map((b) => (
+          {own.map((b) =>
+            editing === b.id ? (
+              <li key={b.id} className="flex flex-col gap-1 py-1">
+                <AddForm
+                  fixed={{ code, label: b.label }}
+                  initial={b}
+                  onAdd={(nb) => {
+                    setMap((k) => k.map((x) => (x.id === b.id ? nb : x)));
+                    setEditing(null);
+                  }}
+                />
+                <button className="tbtn self-start" onClick={() => setEditing(null)}>
+                  Annuler
+                </button>
+              </li>
+            ) : (
             <li key={b.id} className="row flex items-center gap-2 py-1 text-sm">
               <kbd className="border border-c-line bg-c-raised px-1.5 py-0.5 font-mono text-xs">{comboLabel(b)}</kbd>
               <span className="min-w-0 flex-1 truncate">{describeAction(b.action, data)}</span>
@@ -65,12 +81,21 @@ export function KeyPanel({ def }: { def: KeyDef }) {
                 />
                 conf.
               </label>
+              <button className="tbtn" aria-label={`Modifier ${comboLabel(b)}`} onClick={() => setEditing(b.id)}>
+                Modifier
+              </button>
               <button className="tbtn-danger" aria-label={`Retirer ${comboLabel(b)} de cette touche`} onClick={() => setMap((k) => k.filter((x) => x.id !== b.id))}>
                 ×
               </button>
             </li>
-          ))}
+            ),
+          )}
         </ul>
+      )}
+      {own.length > 0 && onStartMove && (
+        <button className="tbtn self-start" onClick={onStartMove} title="Ou glissez la touche sur le clavier">
+          Déplacer vers une autre touche…
+        </button>
       )}
       {!isBindable(def) ? (
         <p className="text-xs text-c-muted">Touche modificatrice : elle ne peut pas porter d’action seule.</p>

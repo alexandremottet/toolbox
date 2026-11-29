@@ -34,7 +34,7 @@ function setup(withBinding = true) {
   if (withBinding)
     data.settings.keymap = [
       ...defaultKeymap(),
-      { id: newId(), code: 'KeyP', label: 'p', ctrl: false, shift: false, alt: false, meta: false, confirm: false, action: { kind: 'runTemplate', projectId: null, templateId: tpl.id } },
+      { id: newId(), code: 'KeyK', label: 'k', ctrl: false, shift: false, alt: false, meta: false, confirm: false, action: { kind: 'runTemplate', projectId: null, templateId: tpl.id } },
     ];
   const h = fakeLink();
   h.link.loadData = async () => ({ rev: 1, data });
@@ -46,7 +46,7 @@ describe('library template with params', () => {
     const { link, sent } = setup();
     render(<App link={link} />);
     await screen.findByText('Idle');
-    press('p');
+    press('k');
     const overlay = await screen.findByTestId('entry-overlay');
     expect(overlay).toHaveTextContent('Lancer « Pointer » — Bibliothèque');
     press('3');
@@ -68,7 +68,7 @@ describe('library template with params', () => {
     const { link } = setup();
     render(<App link={link} />);
     await screen.findByText('Idle');
-    press('p');
+    press('k');
     await screen.findByTestId('entry-overlay');
     press('1');
     press(',', { code: 'Comma' });
@@ -84,7 +84,7 @@ describe('library template with params', () => {
     const { link, sent } = setup();
     render(<App link={link} />);
     await screen.findByText('Idle');
-    press('p');
+    press('k');
     await screen.findByTestId('entry-overlay');
     press('9');
     press('9');
@@ -102,7 +102,7 @@ describe('library template with params', () => {
     const { link, sent } = setup();
     render(<App link={link} />);
     await screen.findByText('Idle');
-    press('p');
+    press('k');
     await screen.findByTestId('entry-overlay');
     sent.length = 0;
     press('ArrowRight');

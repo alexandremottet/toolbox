@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState, type DragEvent } from 'react';
 import type { CncData } from '@toolbox/cnc-core';
-import { KBD_H, KBD_W, KEYS, keyTitle } from './layout';
+import { isBindable, KBD_H, KBD_W, KEYS, keyTitle } from './layout';
 import { ActionIcon } from './icons';
 import { bindingLines, contrastText, keyFace, resolveFill, keyInfos } from './keyState';
 
@@ -13,14 +13,46 @@ interface Props {
   light?: boolean;
   /** Key codes outlined (palette row hover). */
   highlight?: ReadonlySet<string>;
+  /** Drag a bound key onto another key to swap them. */
+  onMove?: (from: string, to: string) => void;
+  /** Key being moved (dimmed). */
+  moving?: string | null;
 }
+
+const DRAG_TYPE = 'application/x-cnc-key';
 
 const bigSize = (len: number) => (len <= 3 ? 1.7 : len <= 6 ? 1.2 : 0.9);
 const U = 100 / KBD_W;
 
 /** Scaled drawing of the A1243 keyboard; bound keys show their action on their colour. */
-export function Keyboard({ data, selected, flash, onSelect, light, highlight }: Props) {
+export function Keyboard({ data, selected, flash, onSelect, light, highlight, onMove, moving }: Props) {
   const infos = useMemo(() => keyInfos(data.settings.keymap), [data.settings.keymap]);
+  const [drag, setDrag] = useState<{ from: string; over: string | null } | null>(null);
+  const dnd = (code: string, bindable: boolean, bound: boolean) =>
+    !onMove || !bindable
+      ? {}
+      : {
+          draggable: bound,
+          onDragStart: (e: DragEvent) => {
+            e.dataTransfer.setData(DRAG_TYPE, code);
+            e.dataTransfer.effectAllowed = 'move';
+            setDrag({ from: code, over: null });
+          },
+          onDragEnd: () => setDrag(null),
+          onDragOver: (e: DragEvent) => {
+            if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (drag && drag.over !== code) setDrag({ ...drag, over: code });
+          },
+          onDragLeave: () => drag?.over === code && setDrag({ ...drag, over: null }),
+          onDrop: (e: DragEvent) => {
+            const from = e.dataTransfer.getData(DRAG_TYPE);
+            e.preventDefault();
+            setDrag(null);
+            if (from && from !== code) onMove(from, code);
+          },
+        };
   return (
     <div className="kbd" data-light={light ? 'true' : undefined} style={{ aspectRatio: `${KBD_W} / ${KBD_H}` }} {...(light ? { 'aria-hidden': true } : { role: 'group', 'aria-label': 'Clavier Apple A1243 AZERTY' })}>
       {KEYS.map((d, i) => {
@@ -45,6 +77,7 @@ export function Keyboard({ data, selected, flash, onSelect, light, highlight }: 
         return (
           <Tag
             key={d.code}
+            {...(light ? {} : dnd(d.code, isBindable(d), !!info))}
             {...(light ? {} : { type: 'button' as const, onClick: () => onSelect?.(d.code!), 'data-testid': `key-${d.code}`, 'aria-label': `Touche ${keyTitle(d)} (${d.code})${info ? ` : ${label}` : ''}` })}
             className="kkey"
             style={pos}
@@ -54,6 +87,8 @@ export function Keyboard({ data, selected, flash, onSelect, light, highlight }: 
             data-conflict={info?.conflict ? 'true' : undefined}
             data-hl={highlight?.has(d.code) ? 'true' : undefined}
             data-selected={selected === d.code ? 'true' : undefined}
+            data-drop={drag && drag.over === d.code && drag.from !== d.code ? 'true' : undefined}
+            data-moving={(drag?.from ?? moving) === d.code ? 'true' : undefined}
           >
             <span className="kcap" style={fill ? { background: fill, color: fg, borderColor: 'transparent' } : undefined}>
               {info ? (

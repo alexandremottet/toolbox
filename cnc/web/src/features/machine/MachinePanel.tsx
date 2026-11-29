@@ -12,7 +12,7 @@ import {
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
 import { useLink } from '../../shared/link';
-import { isHeld, useMachine, useMachineActions } from '../../shared/machine';
+import { isHeld, runBlocker, useMachine, useMachineActions } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { NumberInput } from '../../shared/ui/NumberInput';
 
@@ -250,7 +250,7 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
   const lineCount = result && result.gcode !== '' ? result.gcode.replace(/\n$/, '').split('\n').length : 0;
   const { job, status } = m;
   const active = job.state === 'running' || job.state === 'paused';
-  const canRun = m.up && m.connected && !!result && result.errors.length === 0 && status?.state === 'Idle' && !active;
+  const canRun = !!result && result.errors.length === 0 && runBlocker(m) === null;
   const pct = job.total ? Math.round((job.acked / job.total) * 100) : 0;
   return (
     <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Travail">

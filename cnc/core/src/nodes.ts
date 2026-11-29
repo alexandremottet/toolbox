@@ -104,6 +104,16 @@ export const NODE_SPECS: Record<NodeType, NodeSpec> = {
       { key: 'z', label: 'Z', kind: 'nullableNumber', unit: 'mm', step: 0.1 },
     ],
   },
+  gridOrigin: {
+    label: 'Origine grille',
+    description: 'Origine pièce XY (G54) sur un trou de la grille, décalée de l’équerre, puis va à X0 Y0.',
+    color: '#0ea5e9',
+    fields: [
+      { key: 'holeX', label: 'Trou X', kind: 'number', step: 1 },
+      { key: 'holeY', label: 'Trou Y', kind: 'number', step: 1 },
+      { key: 'fixture', label: 'N° d’équerre (0 = aucune)', kind: 'number', min: 0, step: 1 },
+    ],
+  },
 };
 
 const DEFAULTS: { [K in NodeType]: () => NodeDataMap[K] } = {
@@ -115,6 +125,7 @@ const DEFAULTS: { [K in NodeType]: () => NodeDataMap[K] } = {
   pause: () => ({ message: '' }),
   probeZ: () => ({}),
   move: () => ({ x: null, y: null, z: null }),
+  gridOrigin: () => ({ holeX: 1, holeY: 1, fixture: 0 }),
 };
 
 export function defaultNodeData<K extends NodeType>(type: K): NodeDataMap[K] {
@@ -127,6 +138,31 @@ export function isNodeType(v: unknown): v is NodeType {
 
 export function createNode<K extends NodeType>(type: K, position: Vec2, data?: Partial<NodeDataMap[K]>): GraphNode {
   return { id: newId(), type, position: { ...position }, data: { ...defaultNodeData(type), ...data } } as GraphNode;
+}
+
+/** Short key params shown on a block. */
+export function summarize(n: Pick<GraphNode, 'type' | 'data'>): string {
+  const d = n.data as Record<string, any>;
+  switch (n.type) {
+    case 'start':
+      return `Z sécurité ${d.safeZ} mm${d.comment ? ` · ${d.comment}` : ''}`;
+    case 'holeGrid':
+      return `${d.countX}×${d.countY} · pas ${d.pitchX}×${d.pitchY} · ${d.selection}`;
+    case 'points':
+      return `${d.points.length} point${d.points.length > 1 ? 's' : ''}`;
+    case 'drill':
+      return `${d.label || 'Perçage'} · prof. ${d.depth} mm · F${d.feed}${typeof d.peck === 'string' || d.peck > 0 ? ` · débourrage ${d.peck}` : ''}`;
+    case 'spindle':
+      return d.on ? `M3 · ${d.rpm} tr/min` : 'M5 · arrêt';
+    case 'pause':
+      return d.message || 'M0';
+    case 'probeZ':
+      return 'G38.2';
+    case 'gridOrigin':
+      return `trou ${d.holeX}·${d.holeY}${d.fixture && d.fixture !== 0 ? ` · équerre n°${d.fixture}` : ''}`;
+    case 'move':
+      return (['x', 'y', 'z'] as const).map((a) => `${a.toUpperCase()}${d[a] ?? '·'}`).join(' ');
+  }
 }
 
 export function starterGraph(): TemplateGraph {

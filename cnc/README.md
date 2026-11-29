@@ -8,7 +8,7 @@ G-code templates built from blocks, a bed grid, and GRBL 1.1 control over USB, f
 
 ## Grid and origin
 
-Réglages → grille: the MPos of hole (base, base), the pitch, the sign of each axis and the index base. An équerre is a fixture with a signed offset (dx, dy). Machine → "Origine depuis la grille" with hole X, hole Y and a fixture sends `G10 L2 P1 X… Y…` (work offset G54).
+Réglages → grille: the MPos of hole (base, base), the pitch, the sign of each axis and the index base. An équerre is a fixture with a signed offset (dx, dy). Machine → "Origine depuis la grille" with hole X, hole Y and a fixture sends `G10 L2 P1 X… Y…` (work offset G54). In a template, the "Origine grille" block does the same inside the program (hole X, hole Y, fixture number, 0 = none; formulas allowed, so they can be launch params), then rapids to X0 Y0.
 
 ## USB from the browser
 
@@ -16,7 +16,7 @@ In Chrome/Edge on a computer, Web Serial drives the GRBL port directly (Machine 
 
 ## Keyboard
 
-Réglages → Clavier maps keys (physical position, AZERTY-safe; USB keypads/macro pads work) to jog, step, home, unlock, probe, zero, pause/reprise, arrêt, or "lancer un modèle". Bindings marked "confirmation" need two presses: the first shows a full-screen overlay of what will run. Stop and pause never ask.
+Réglages → Clavier maps keys (physical position, AZERTY-safe; USB keypads/macro pads work) to jog, step, home, unlock, probe, zero, pause/reprise, arrêt, "lancer un modèle", "choisir un modèle" (list of every template, ↑/↓, Enter, then params and Enter to run), "projet pas à pas" (pick a project then a template; each block runs as its own job, shown full screen, Enter for the next one; Échap stops or leaves with M5), or "origine depuis la grille" (type hole X, Enter, hole Y, Enter, pick the équerre with ↑/↓, Enter: sets G54 XY and moves there). Drag a key onto another in Personnalisation (or use "Déplacer vers une autre touche…") to swap their actions, colours and texts. Bindings marked "confirmation" need two presses: the first shows a full-screen overlay of what will run. Stop and pause never ask.
 
 ## Phone
 

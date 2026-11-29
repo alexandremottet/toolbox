@@ -13,6 +13,7 @@ import {
   keyFill,
   normalizeData,
   shortActionLabel,
+  swapKeys,
   newProject,
   newTemplate,
 } from '../src/index';
@@ -29,8 +30,8 @@ const ev = (code: string, mods: Partial<{ ctrlKey: boolean; shiftKey: boolean; a
 
 describe('keys', () => {
   it('lists every action once', () => {
-    expect(KEY_ACTIONS.map((a) => a.kind)).toEqual(['jog', 'step', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero', 'runTemplate']);
-    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['holdResume', 'stop']);
+    expect(KEY_ACTIONS.map((a) => a.kind)).toEqual(['jog', 'step', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero', 'runTemplate', 'pickTemplate', 'stepProject', 'gridOrigin']);
+    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['holdResume', 'stop', 'pickTemplate', 'stepProject', 'gridOrigin']);
   });
 
   it('has a conflict-free default keymap', () => {
@@ -97,6 +98,20 @@ describe('keys', () => {
     expect(bindingFromEvent({ ...ev('Space'), key: ' ' })?.label).toBe('Espace');
     expect(bindingFromEvent({ ...ev('ArrowUp'), key: 'ArrowUp' })?.label).toBe('↑');
     expect(bindingFromEvent({ ...ev('F5'), key: 'F5' })?.label).toBe('F5');
+  });
+});
+
+describe('swapKeys', () => {
+  it('swaps bindings and per-key prefs of two keys', () => {
+    const data = defaultData();
+    data.prefs.keyColors = { ArrowLeft: '#ff0000' };
+    data.prefs.keyLabels = { KeyQ: { text: 'Q!' } };
+    const out = swapKeys(data, { code: 'ArrowLeft', label: '←' }, { code: 'KeyQ', label: 'Q' });
+    expect(out.settings.keymap.find((b) => b.code === 'KeyQ')).toMatchObject({ label: 'Q', action: { kind: 'jog', axis: 'x', dir: -1 } });
+    expect(out.settings.keymap.some((b) => b.code === 'ArrowLeft')).toBe(false);
+    expect(out.prefs.keyColors).toEqual({ KeyQ: '#ff0000' });
+    expect(out.prefs.keyLabels).toEqual({ ArrowLeft: { text: 'Q!' } });
+    expect(out.settings.keymap).toHaveLength(data.settings.keymap.length);
   });
 });
 

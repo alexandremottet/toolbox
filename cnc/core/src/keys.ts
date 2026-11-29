@@ -20,6 +20,9 @@ export const KEY_ACTIONS: KeyActionSpec[] = [
   { kind: 'stop', label: 'Arrêt', confirmDefault: false, confirmAllowed: false },
   { kind: 'zero', label: 'Zéro pièce', confirmDefault: true, confirmAllowed: true },
   { kind: 'runTemplate', label: 'Lancer un modèle', confirmDefault: true, confirmAllowed: true },
+  { kind: 'pickTemplate', label: 'Choisir un modèle', confirmDefault: false, confirmAllowed: false },
+  { kind: 'stepProject', label: 'Projet pas à pas', confirmDefault: false, confirmAllowed: false },
+  { kind: 'gridOrigin', label: 'Origine depuis la grille', confirmDefault: false, confirmAllowed: false },
 ];
 
 export function keyActionSpec(kind: KeyActionKind): KeyActionSpec {
@@ -56,6 +59,9 @@ export function defaultKeymap(): KeyBinding[] {
     bind('Home', 'Origine', { kind: 'home' }),
     bind('Space', 'Espace', { kind: 'holdResume' }),
     bind('Escape', 'Échap', { kind: 'stop' }),
+    bind('KeyG', 'G', { kind: 'gridOrigin' }),
+    bind('KeyT', 'T', { kind: 'pickTemplate' }),
+    bind('KeyP', 'P', { kind: 'stepProject' }),
   ];
 }
 
@@ -95,6 +101,14 @@ export function findTemplate(data: CncData, projectId: Id | null, templateId: Id
   return project && template ? { template, project } : undefined;
 }
 
+/** Every template: projects first, then the library. */
+export function allTemplates(data: CncData): { template: Template; project: Project | null }[] {
+  return [
+    ...data.projects.flatMap((project) => project.templates.map((template) => ({ template, project }))),
+    ...data.library.map((template) => ({ template, project: null })),
+  ];
+}
+
 const axisName = (a: Axis): string => a.toUpperCase();
 
 export function describeAction(action: KeyAction, data: CncData, step?: number): string {
@@ -127,6 +141,8 @@ export function autoSwatchId(action: KeyAction): string {
     case 'holdResume':
       return 'safety';
     case 'runTemplate':
+    case 'pickTemplate':
+    case 'stepProject':
       return 'templates';
     default:
       return 'machine';
@@ -166,11 +182,39 @@ export function shortActionLabel(action: KeyAction, data: CncData): string {
       return 'STOP';
     case 'zero':
       return `0 ${action.axes.map((a) => a.toUpperCase()).join('')}`;
+    case 'gridOrigin':
+      return '0 grille';
+    case 'pickTemplate':
+      return 'Modèles';
+    case 'stepProject':
+      return 'Pas à pas';
     case 'runTemplate': {
       const name = findTemplate(data, action.projectId, action.templateId)?.template.name ?? '?';
       return name.length > 10 ? `${name.slice(0, 9)}…` : name;
     }
   }
+}
+
+type KeyRef = Pick<KeyBinding, 'code' | 'label'>;
+
+/** Swaps two physical keys: their bindings (every modifier combo) and their colour, swatch and text. */
+export function swapKeys(data: CncData, a: KeyRef, b: KeyRef): CncData {
+  if (a.code === b.code) return data;
+  const other = (code: string): KeyRef | undefined => (code === a.code ? b : code === b.code ? a : undefined);
+  const swapRec = <T,>(rec: Record<string, T>): Record<string, T> => {
+    const out = { ...rec };
+    delete out[a.code];
+    delete out[b.code];
+    if (rec[a.code] !== undefined) out[b.code] = rec[a.code]!;
+    if (rec[b.code] !== undefined) out[a.code] = rec[b.code]!;
+    return out;
+  };
+  const keymap = data.settings.keymap.map((k) => {
+    const to = other(k.code);
+    return to ? { ...k, code: to.code, label: to.label } : k;
+  });
+  const { keyColors, keySwatch, keyLabels } = data.prefs;
+  return { ...data, settings: { ...data.settings, keymap }, prefs: { ...data.prefs, keyColors: swapRec(keyColors), keySwatch: swapRec(keySwatch), keyLabels: swapRec(keyLabels) } };
 }
 
 const comboKey = (b: KeyBinding): string => `${b.code}|${+b.ctrl}${+b.shift}${+b.alt}${+b.meta}`;

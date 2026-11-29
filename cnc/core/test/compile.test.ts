@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compile, createNode, defaultData, defaultSettings, exampleCornerSpotGraph, formatNumber } from '../src/index';
+import { compile, compileSteps, createNode, stepGcode, defaultData, defaultSettings, exampleCornerSpotGraph, formatNumber } from '../src/index';
 import type { GraphNode, TemplateGraph } from '../src/index';
 
 const chain = (...nodes: GraphNode[]): TemplateGraph => ({
@@ -245,5 +245,39 @@ describe('compile with params', () => {
     expect(r.gcode).toBe(compile(exampleCornerSpotGraph(), defaultSettings()).gcode);
     const shifted = compile(t.graph, defaultSettings(), { params: t.params, values: { dx: 1, dy: 2 } });
     expect(shifted.holes[0]).toEqual({ x: 50, y: 100 });
+  });
+});
+
+describe('gridOrigin node', () => {
+  const graph = (data: Record<string, unknown>) => ({
+    nodes: [createNode('start', { x: 0, y: 0 }), { ...createNode('gridOrigin', { x: 1, y: 0 }), data: { holeX: 1, holeY: 1, fixture: 0, ...data } } as GraphNode],
+    edges: [] as { id: string; source: string; target: string }[],
+  });
+  const linked = (g: ReturnType<typeof graph>) => ({ ...g, edges: [{ id: 'e', source: g.nodes[0]!.id, target: g.nodes[1]!.id }] });
+
+  it('sets G54 on the hole plus fixture, then goes to X0 Y0', () => {
+    const r = compile(linked(graph({ holeX: 3, holeY: 2, fixture: 6 })), defaultSettings());
+    expect(r.errors).toEqual([]);
+    expect(r.gcode).toContain('G10 L2 P1 X-87.5 Y-37.5\nG0 X0 Y0');
+  });
+
+  it('accepts params and rejects an unknown fixture or a fractional hole', () => {
+    const p = [{ key: 'hx', label: 'Trou X', default: 2 }];
+    expect(compile(linked(graph({ holeX: 'hx' })), defaultSettings(), { params: p }).gcode).toContain('G10 L2 P1 X-50 Y0');
+    expect(compile(linked(graph({ fixture: 9 })), defaultSettings()).errors[0]?.message).toMatch(/n°9 introuvable/);
+    expect(compile(linked(graph({ holeX: 1.5 })), defaultSettings()).errors[0]?.message).toMatch(/entier/);
+  });
+});
+
+describe('compileSteps', () => {
+  it('splits the program per block in chain order, plus the footer', () => {
+    const graph = exampleCornerSpotGraph();
+    const r = compile(graph, defaultSettings());
+    const steps = compileSteps(r);
+    expect(steps.map((s) => s.nodeId)).toEqual([...graph.nodes.map((n) => n.id), null]);
+    expect(steps.flatMap((s) => s.lines).join('\n') + '\n').toBe(r.gcode);
+    expect(steps[2]!.lines).toEqual([]);
+    expect(stepGcode(steps[1]!)).toBe('M3 S10000\nG4 P2\nG4 P0\n');
+    expect(stepGcode(steps[2]!)).toBe('');
   });
 });

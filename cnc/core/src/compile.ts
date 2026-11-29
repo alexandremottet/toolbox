@@ -2,6 +2,7 @@
 import { formatNumber as f, gcodeComment } from './format';
 import { FormulaError, builtinScope, paramValues, resolveNumeric } from './formula';
 import { probeZCommands } from './grbl';
+import { setWorkOriginXYCommands, workOriginFromGrid } from './grid';
 import { NODE_SPECS } from './nodes';
 import type {
   CompileResult,
@@ -26,6 +27,12 @@ export interface CompileOptions {
 type ResolvedNode = {
   [K in NodeType]: { id: Id; type: K; position: Vec2; data: ResolvedNodeDataMap[K] };
 }[NodeType];
+
+/** Integer fields per node type, with their minimum. */
+const INT_FIELDS: Partial<Record<NodeType, [string, number][]>> = {
+  holeGrid: [['countX', 1], ['countY', 1]],
+  gridOrigin: [['holeX', -1e9], ['holeY', -1e9], ['fixture', 0]],
+};
 
 /** Resolves every numeric field; pushes `Label : message` errors on failure. */
 function resolveNode(node: GraphNode, scope: Record<string, number>, errors: Issue[]): ResolvedNode | undefined {
@@ -53,13 +60,14 @@ function resolveNode(node: GraphNode, scope: Record<string, number>, errors: Iss
       data[field.key] = pts.map((p) => ({ x: one(p.x, field.label), y: one(p.y, field.label) }));
     }
   }
-  if (ok && node.type === 'holeGrid') {
-    for (const key of ['countX', 'countY'] as const) {
+  const ints = INT_FIELDS[node.type];
+  if (ok && ints) {
+    for (const [key, min] of ints) {
       const n = data[key] as number;
       const r = Math.round(n);
-      if (Math.abs(n - r) > 1e-9 || r < 1) {
-        const label = NODE_SPECS.holeGrid.fields.find((f) => f.key === key)!.label;
-        fail(label, 'doit être un entier ≥ 1');
+      if (Math.abs(n - r) > 1e-9 || r < min) {
+        const label = NODE_SPECS[node.type].fields.find((f) => f.key === key)!.label;
+        fail(label, `doit être un entier ≥ ${min}`);
       } else data[key] = r;
     }
   }
@@ -145,7 +153,7 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
   }
   const seq = resolveErrors ? [] : walked.map((n) => resolved.get(n.id)!);
   const start = seq[0];
-  if (!start || start.type !== 'start') return { gcode: '', lineNodes: [], moves: [], holes: [], nodePoints: {}, errors, warnings };
+  if (!start || start.type !== 'start') return { gcode: '', sequence: [], lineNodes: [], moves: [], holes: [], nodePoints: {}, errors, warnings };
 
   const safeZ = Number.isFinite(start.data.safeZ) && start.data.safeZ > 0 ? start.data.safeZ : settings.safeZ;
   if (!(start.data.safeZ > 0)) warnings.push({ nodeId: start.id, message: `Z de sécurité invalide : ${f(safeZ)} mm utilisé.` });
@@ -221,6 +229,22 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
         if (z !== null) rapidZ(z);
         break;
       }
+      case 'gridOrigin': {
+        const { holeX, holeY, fixture } = node.data;
+        const fx = fixture === 0 ? undefined : settings.fixtures.find((x) => x.number === fixture);
+        if (fixture !== 0 && !fx) {
+          errors.push({ nodeId: node.id, message: `Équerre n°${fixture} introuvable (Réglages → équerres).` });
+          break;
+        }
+        toSafe();
+        const origin = workOriginFromGrid(settings, { i: holeX, j: holeY, fixtureId: fx?.id ?? null });
+        emit(gcodeComment(`Origine trou ${holeX}·${holeY}${fx ? ` + ${fx.name}` : ''}`), ...setWorkOriginXYCommands(origin));
+        // New work frame: the previous XY is meaningless, so no preview move.
+        emit('G0 X0 Y0');
+        pos.x = 0;
+        pos.y = 0;
+        break;
+      }
       case 'probeZ': {
         const p = settings.probe;
         const cmds = probeZCommands(p);
@@ -286,5 +310,27 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
   rapidZ(safeZ);
   emit('M5', 'M30');
   const ok = errors.length === 0;
-  return { gcode: ok ? lines.join('\n') + '\n' : '', lineNodes: ok ? lineNodes : [], moves, holes, nodePoints, errors, warnings };
+  return { gcode: ok ? lines.join('\n') + '\n' : '', sequence: ok ? seq.map((n) => n.id) : [], lineNodes: ok ? lineNodes : [], moves, holes, nodePoints, errors, warnings };
+}
+
+/** One block of a step-by-step run; `nodeId` null = program end. */
+export interface Step {
+  nodeId: Id | null;
+  /** Lines of this block only; empty when it moves nothing (points, grid). */
+  lines: string[];
+}
+
+/** Splits a compiled program into one step per block, plus the footer. */
+export function compileSteps(r: CompileResult): Step[] {
+  if (r.errors.length || !r.gcode) return [];
+  const all = r.gcode.replace(/\n$/, '').split('\n');
+  const steps: Step[] = r.sequence.map((nodeId) => ({ nodeId, lines: all.filter((_, k) => r.lineNodes[k] === nodeId) }));
+  const footer = all.filter((_, k) => r.lineNodes[k] === undefined);
+  if (footer.length) steps.push({ nodeId: null, lines: footer });
+  return steps;
+}
+
+/** G-code of one step; the trailing G4 P0 is acked only once motion is over, so "job done" = step done. */
+export function stepGcode(step: Step): string {
+  return step.lines.length ? [...step.lines, 'G4 P0'].join('\n') + '\n' : '';
 }

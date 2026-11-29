@@ -1,24 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  allTemplates,
   compile,
   comboLabel,
   describeAction,
   findTemplate,
+  formatNumber,
+  gotoMachineXYCommands,
   paramValues,
   homeCommands,
   jogCommand,
   matchBinding,
   probeZCommands,
+  setWorkOriginXYCommands,
+  stepGcode,
   unlockCommands,
+  workOriginFromGrid,
   zeroHereCommands,
   type CncData,
   type KeyAction,
   type KeyBinding,
+  type Project,
   type Template,
   type TemplateParam,
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
-import { isHeld, isKeyCapturing, useMachine, useMachineActions } from '../../shared/machine';
+import { isHeld, isKeyCapturing, runBlocker, useMachine, useMachineActions } from '../../shared/machine';
+import { buildStepRun, StepRunOverlay, type StepRun } from './StepRun';
 
 const CONFIRM_MS = 5000;
 const HUD_MS = 900;
@@ -60,6 +68,12 @@ function detailsOf(a: KeyAction, data: CncData, step: number): string {
       return 'Pause si le programme tourne, reprise sinon';
     case 'step':
       return 'Change le pas de jog';
+    case 'pickTemplate':
+      return 'Liste des modèles, ↑/↓ puis Entrée';
+    case 'stepProject':
+      return 'Liste des projets, puis exécution bloc par bloc';
+    case 'gridOrigin':
+      return 'Trou X, trou Y, équerre, puis origine XY et déplacement au zéro';
   }
 }
 
@@ -78,6 +92,26 @@ interface Entry {
   idx: number;
   buf: string;
   stage: 'input' | 'summary';
+  /** run = one job; step = block by block. */
+  mode: 'run' | 'step';
+  error?: string;
+}
+
+/** Arrow-key list (templates, projects); `pick` gets the chosen index. */
+interface Picker {
+  title: string;
+  items: { id: string; label: string; sub: string }[];
+  idx: number;
+  pick: (idx: number) => void;
+}
+
+/** Grid origin wizard: hole X, hole Y, then fixture (0 = none, k = fixtures[k-1]). */
+interface GridEntry {
+  stage: 'x' | 'y' | 'fixture';
+  i: number;
+  j: number;
+  fix: number;
+  buf: string;
   error?: string;
 }
 
@@ -91,11 +125,34 @@ export function KeyboardShortcuts() {
   const [hud, setHud] = useState<{ text: string; n: number } | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [entry, setEntryState] = useState<Entry | null>(null);
-  const live = useRef({ m, data, act, pending, entry });
-  live.current = { m, data, act, pending, entry };
+  const [grid, setGridState] = useState<GridEntry | null>(null);
+  const [picker, setPickerState] = useState<Picker | null>(null);
+  const [stepRun, setStepState] = useState<StepRun | null>(null);
+  const lastGrid = useRef<{ i: number; j: number; fixtureId: string | null } | null>(null);
+  const live = useRef({ m, data, act, pending, entry, grid, picker, stepRun });
+  live.current = { m, data, act, pending, entry, grid, picker, stepRun };
+  const setStep = (r: StepRun | null) => {
+    live.current.stepRun = r;
+    setStepState(r);
+  };
+  /** Leaves a step run between blocks; never leaves the spindle turning. */
+  const leaveStep = () => {
+    const { stepRun: r, m } = live.current;
+    if (!r || r.phase === 'running') return;
+    if (r.phase === 'ready' && r.idx > 0 && m.up && m.connected) m.sendLines(['M5']);
+    setStep(null);
+  };
   const setEntry = (e: Entry | null) => {
     live.current.entry = e;
     setEntryState(e);
+  };
+  const setPicker = (p: Picker | null) => {
+    live.current.picker = p;
+    setPickerState(p);
+  };
+  const setGrid = (g: GridEntry | null) => {
+    live.current.grid = g;
+    setGridState(g);
   };
 
   const say = (text: string) => setHud((h) => ({ text, n: (h?.n ?? 0) + 1 }));
@@ -166,13 +223,24 @@ export function KeyboardShortcuts() {
           }
           m.realtime('jogCancel');
           return say('Jog annulé');
+        case 'pickTemplate':
+        case 'stepProject':
+          return;
+        case 'gridOrigin': {
+          if (needs()) return;
+          const base = data.settings.grid.indexBase;
+          const last = lastGrid.current;
+          const fix = last?.fixtureId ? data.settings.fixtures.findIndex((f) => f.id === last.fixtureId) + 1 : 0;
+          return setGrid({ stage: 'x', i: last?.i ?? base, j: last?.j ?? base, fix, buf: '' });
+        }
         case 'runTemplate': {
           if (needs()) return;
           const t = findTemplate(data, a.projectId, a.templateId);
           if (!t) return say('Modèle introuvable');
           const r = compile(t.template.graph, data.settings, { params: t.template.params, values: m.runValues[t.template.id] });
           if (r.errors.length) return say('Erreurs de compilation : lancement refusé');
-          if (active || m.status?.state !== 'Idle') return say('Machine non prête (Idle requis)');
+          const blocked = runBlocker(m);
+          if (blocked) return say(blocked);
           m.send({ t: 'job.start', name: t.template.name, gcode: r.gcode });
           return say(`Lancement : ${t.template.name}`);
         }
@@ -181,10 +249,10 @@ export function KeyboardShortcuts() {
 
     const launch = (en: Entry) => {
       const { m, data } = live.current;
-      if (!(m.up && m.connected)) return 'Machine non connectée';
       const r = compile(en.template.graph, data.settings, { params: en.params, values: en.vals });
       if (r.errors.length) return 'Erreurs de compilation : lancement refusé';
-      if (m.job.state === 'running' || m.job.state === 'paused' || m.status?.state !== 'Idle') return 'Machine non prête (Idle requis)';
+      const blocked = runBlocker(m);
+      if (blocked) return blocked;
       m.setRunValues(en.template.id, en.vals);
       m.send({ t: 'job.start', name: en.template.name, gcode: r.gcode });
       say(`Lancement : ${en.template.name}`);
@@ -197,10 +265,17 @@ export function KeyboardShortcuts() {
       if (en.stage === 'summary') {
         if (e.repeat) return;
         if (e.key === 'Enter' || matchBinding(data.settings.keymap, e)?.id === en.binding.id) {
+          if (en.mode === 'step') {
+            const r = buildStepRun(en.template, en.where, data.settings, en.params, en.vals);
+            if (typeof r === 'string') return setEntry({ ...en, error: r });
+            live.current.m.setRunValues(en.template.id, en.vals);
+            setEntry(null);
+            return setStep(r);
+          }
           const err = launch(en);
           return setEntry(err ? { ...en, error: err } : null);
         }
-        if (e.key === 'Backspace' || e.key === 'ArrowUp') return setEntry({ ...en, stage: 'input', idx: en.params.length - 1, buf: '', error: undefined });
+        if ((e.key === 'Backspace' || e.key === 'ArrowUp') && en.params.length > 0) return setEntry({ ...en, stage: 'input', idx: en.params.length - 1, buf: '', error: undefined });
         return;
       }
       const go = (idx: number) => setEntry({ ...en, idx: (idx + en.params.length) % en.params.length, buf: '', error: undefined });
@@ -223,9 +298,134 @@ export function KeyboardShortcuts() {
       }
     };
 
+    const applyGrid = (g: GridEntry) => {
+      const { m, data } = live.current;
+      const blocked = runBlocker(m);
+      if (blocked) return blocked;
+      const fixtureId = data.settings.fixtures[g.fix - 1]?.id ?? null;
+      const pos = workOriginFromGrid(data.settings, { i: g.i, j: g.j, fixtureId });
+      lastGrid.current = { i: g.i, j: g.j, fixtureId };
+      m.sendLines([...setWorkOriginXYCommands(pos), ...gotoMachineXYCommands(pos)]);
+      say(`Origine trou ${g.i}·${g.j} — déplacement`);
+      return null;
+    };
+
+    const onGridKey = (e: KeyboardEvent, g: GridEntry) => {
+      const { data } = live.current;
+      if (e.key === 'Escape') return setGrid(null);
+      if (g.stage === 'fixture') {
+        const n = data.settings.fixtures.length + 1;
+        if (e.key === 'ArrowDown') return setGrid({ ...g, fix: (g.fix + 1) % n, error: undefined });
+        if (e.key === 'ArrowUp') return setGrid({ ...g, fix: (g.fix - 1 + n) % n, error: undefined });
+        if (e.key === 'Backspace') return setGrid({ ...g, stage: 'y', buf: '', error: undefined });
+        if (e.key === 'Enter' && !e.repeat) {
+          const err = applyGrid(g);
+          return setGrid(err ? { ...g, error: err } : null);
+        }
+        return;
+      }
+      if (/^[0-9]$/.test(e.key)) return setGrid({ ...g, buf: g.buf + e.key, error: undefined });
+      if (e.key === 'Backspace') {
+        if (g.buf !== '') return setGrid({ ...g, buf: g.buf.slice(0, -1), error: undefined });
+        if (g.stage === 'y') return setGrid({ ...g, stage: 'x', error: undefined });
+        return;
+      }
+      if (e.key === 'Enter' && !e.repeat) {
+        const v = g.buf === '' ? (g.stage === 'x' ? g.i : g.j) : Number(g.buf);
+        return setGrid(g.stage === 'x' ? { ...g, i: v, stage: 'y', buf: '', error: undefined } : { ...g, j: v, stage: 'fixture', buf: '', error: undefined });
+      }
+    };
+
+    /** Param entry for a template; with no params it opens straight on the summary. */
+    const openEntry = (binding: KeyBinding, template: Template, project: Project | null, mode: Entry['mode'] = 'run') => {
+      const { m } = live.current;
+      const vals = paramValues(template.params, m.runValues[template.id]);
+      setEntry({ binding, template, where: whereOf(project), params: template.params, vals, idx: 0, buf: '', stage: template.params.length ? 'input' : 'summary', mode });
+    };
+
+    const onPickerKey = (e: KeyboardEvent, p: Picker) => {
+      if (e.key === 'Escape') return setPicker(null);
+      const n = p.items.length;
+      if (e.key === 'ArrowDown') return setPicker({ ...p, idx: (p.idx + 1) % n });
+      if (e.key === 'ArrowUp') return setPicker({ ...p, idx: (p.idx - 1 + n) % n });
+      if (e.key === 'Enter' && !e.repeat) {
+        setPicker(null);
+        p.pick(p.idx);
+      }
+    };
+
+    const pickTemplate = (b: KeyBinding, data: CncData) => {
+      const items = allTemplates(data);
+      if (!items.length) return say('Aucun modèle');
+      setPicker({
+        title: 'Choisir un modèle',
+        items: items.map((it) => ({ id: it.template.id, label: it.template.name, sub: whereOf(it.project) })),
+        idx: 0,
+        pick: (k) => openEntry(b, items[k]!.template, items[k]!.project),
+      });
+    };
+
+    const pickProject = (b: KeyBinding, data: CncData) => {
+      if (!data.projects.length) return say('Aucun projet');
+      const chooseTemplate = (project: Project) => {
+        if (!project.templates.length) return say('Projet sans modèle');
+        if (project.templates.length === 1) return openEntry(b, project.templates[0]!, project, 'step');
+        setPicker({
+          title: `Modèle de « ${project.name} »`,
+          items: project.templates.map((t) => ({ id: t.id, label: t.name, sub: `${t.graph.nodes.length} blocs` })),
+          idx: 0,
+          pick: (k) => openEntry(b, project.templates[k]!, project, 'step'),
+        });
+      };
+      setPicker({
+        title: 'Projet pas à pas',
+        items: data.projects.map((p) => ({ id: p.id, label: p.name, sub: `${p.templates.length} modèle${p.templates.length > 1 ? 's' : ''}` })),
+        idx: 0,
+        pick: (k) => chooseTemplate(data.projects[k]!),
+      });
+    };
+
+    const onStepKey = (e: KeyboardEvent, r: StepRun) => {
+      const { m, data } = live.current;
+      const b = matchBinding(data.settings.keymap, e);
+      if (e.key === 'Escape' || b?.action.kind === 'stop') {
+        if (r.phase === 'running') {
+          m.send({ t: 'job.stop' });
+          return say('Arrêt du programme');
+        }
+        return leaveStep();
+      }
+      if (b?.action.kind === 'holdResume') return run(b.action);
+      if (e.key !== 'Enter' || e.repeat) return;
+      if (r.phase === 'done') return setStep(null);
+      if (r.phase !== 'ready') return;
+      const step = r.steps[r.idx]!;
+      if (!step.lines.length) return setStep({ ...r, idx: r.idx + 1, error: undefined });
+      const blocked = runBlocker(m);
+      if (blocked) return setStep({ ...r, error: blocked });
+      const jobName = `${r.template.name} · ${r.idx + 1}/${r.steps.length} ${step.title}`;
+      setStep({ ...r, phase: 'running', jobName, before: m.job, error: undefined });
+      m.send({ t: 'job.start', name: jobName, gcode: stepGcode(step) });
+    };
+
     const onKey = (e: KeyboardEvent) => {
       if (editable(e.target) || isKeyCapturing()) return;
-      const { data, pending, entry } = live.current;
+      const { data, pending, entry, grid, picker, stepRun } = live.current;
+      if (stepRun) {
+        if (MODIFIERS.has(e.key)) return;
+        e.preventDefault();
+        return onStepKey(e, stepRun);
+      }
+      if (picker) {
+        if (MODIFIERS.has(e.key)) return;
+        e.preventDefault();
+        return onPickerKey(e, picker);
+      }
+      if (grid) {
+        if (MODIFIERS.has(e.key)) return;
+        e.preventDefault();
+        return onGridKey(e, grid);
+      }
       if (entry) {
         if (MODIFIERS.has(e.key)) return;
         e.preventDefault();
@@ -244,13 +444,17 @@ export function KeyboardShortcuts() {
       if (!b) return;
       e.preventDefault();
       if (e.repeat) return;
+      if (b.action.kind === 'pickTemplate' || b.action.kind === 'stepProject') {
+        const { m } = live.current;
+        if (!(m.up && m.connected)) return say('Machine non connectée');
+        return b.action.kind === 'pickTemplate' ? pickTemplate(b, data) : pickProject(b, data);
+      }
       if (b.action.kind === 'runTemplate') {
         const t = findTemplate(data, b.action.projectId, b.action.templateId);
         if (t && t.template.params.length > 0) {
           const { m } = live.current;
           if (!(m.up && m.connected)) return say('Machine non connectée');
-          const vals = paramValues(t.template.params, m.runValues[t.template.id]);
-          return setEntry({ binding: b, template: t.template, where: whereOf(t.project), params: t.template.params, vals, idx: 0, buf: '', stage: 'input' });
+          return openEntry(b, t.template, t.project);
         }
       }
       if (b.confirm) setPending({ binding: b, at: Date.now() });
@@ -259,6 +463,18 @@ export function KeyboardShortcuts() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [m.enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A step is over when its own job (not the snapshot before it) reports done; the next one waits for Enter.
+  useEffect(() => {
+    const r = live.current.stepRun;
+    if (!r || r.phase !== 'running' || m.job === r.before || m.job.name !== r.jobName) return;
+    if (m.job.state === 'done') {
+      const idx = r.idx + 1;
+      setStep({ ...r, idx, phase: idx >= r.steps.length ? 'done' : 'ready', jobName: undefined, before: undefined });
+    } else if (m.job.state === 'error' || m.job.state === 'stopped') {
+      setStep({ ...r, phase: 'error', error: m.job.state === 'stopped' ? 'Programme arrêté' : `Erreur : ${m.job.error ?? 'inconnue'}` });
+    }
+  }, [m.job]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const body = useMemo(
     () => (pending ? { title: describeAction(pending.binding.action, data, m.step), details: detailsOf(pending.binding.action, data, m.step), combo: comboLabel(pending.binding) } : null),
@@ -271,9 +487,82 @@ export function KeyboardShortcuts() {
     return { lines: lineCount(r.gcode), errors: r.errors };
   }, [entry, data.settings]);
 
+  const gridPos = grid ? workOriginFromGrid(data.settings, { i: grid.stage === 'x' && grid.buf !== '' ? Number(grid.buf) : grid.i, j: grid.stage === 'y' && grid.buf !== '' ? Number(grid.buf) : grid.j, fixtureId: data.settings.fixtures[grid.fix - 1]?.id ?? null }) : null;
+
   if (!m.enabled) return null;
   return (
     <>
+      {stepRun && <StepRunOverlay run={stepRun} job={m.job} onClose={leaveStep} />}
+      {picker && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setPicker(null)} data-testid="picker-overlay">
+          <div role="dialog" aria-label={picker.title} className="panel w-full max-w-2xl border-2 border-c-accent p-8" onClick={(e) => e.stopPropagation()}>
+            <p className="text-center text-3xl font-bold">{picker.title}</p>
+            <ul className="mt-6 flex max-h-[60vh] flex-col gap-1 overflow-y-auto" role="listbox" aria-label={picker.title}>
+              {picker.items.map((it, k) => {
+                const sel = k === picker.idx;
+                return (
+                  <li
+                    key={it.id}
+                    role="option"
+                    aria-selected={sel}
+                    ref={sel ? (el) => el?.scrollIntoView?.({ block: 'nearest' }) : undefined}
+                    className={`flex items-baseline gap-3 border-l-4 px-3 py-1.5 ${sel ? 'border-l-c-accent bg-c-hl-soft font-bold' : 'border-l-transparent text-c-muted'}`}
+                  >
+                    <span className="min-w-0 flex-1 truncate text-xl">{it.label}</span>
+                    <span className="text-sm">{it.sub}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-6 text-center text-lg text-c-muted">↑/↓ : choisir · Entrée : valider · Échap : annuler</p>
+          </div>
+        </div>
+      )}
+      {grid && gridPos && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setGrid(null)} data-testid="grid-overlay">
+          <div role="dialog" aria-label="Origine depuis la grille" className="panel w-full max-w-2xl border-2 border-c-accent p-8" onClick={(e) => e.stopPropagation()}>
+            <p className="text-center text-3xl font-bold">Origine depuis la grille</p>
+            <ul className="mt-6 flex flex-col gap-2">
+              {(['x', 'y'] as const).map((st) => {
+                const active = grid.stage === st;
+                const val = st === 'x' ? grid.i : grid.j;
+                return (
+                  <li key={st} className={`flex items-baseline gap-3 border-l-4 px-3 py-2 ${active ? 'border-l-c-accent bg-c-hl-soft' : 'border-l-transparent'}`} aria-current={active}>
+                    <span className="flex-1 text-xl">Trou {st.toUpperCase()}</span>
+                    <span className={`min-w-28 text-right font-mono text-3xl tabular-nums ${active ? '' : 'text-c-muted'}`} data-testid={active ? 'grid-active' : undefined}>
+                      {active && grid.buf !== '' ? grid.buf : val}
+                      {active && <span className="cnc-caret">▏</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {grid.stage === 'fixture' && (
+              <ul className="mt-4 flex flex-col gap-1" aria-label="Équerre" role="listbox">
+                {[{ id: '', name: 'Sans équerre' }, ...data.settings.fixtures].map((f, k) => {
+                  const sel = k === grid.fix;
+                  return (
+                    <li key={f.id} role="option" aria-selected={sel} className={`border-l-4 px-3 py-1.5 text-xl ${sel ? 'border-l-c-accent bg-c-hl-soft font-bold' : 'border-l-transparent text-c-muted'}`}>
+                      {f.name}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <p className="mt-4 text-center font-mono text-base text-c-muted" data-testid="grid-overlay-pos">
+              MPos X{formatNumber(gridPos.x)} Y{formatNumber(gridPos.y)}
+            </p>
+            {grid.error && (
+              <p role="alert" className="mt-3 text-lg text-c-alarm">
+                {grid.error}
+              </p>
+            )}
+            <p className="mt-6 text-center text-lg text-c-muted">
+              {grid.stage === 'fixture' ? '↑/↓ : choisir l’équerre · Entrée : définir l’origine et y aller' : 'Chiffres 0-9 · Entrée : valider'} · Retour : étape précédente · Échap : annuler
+            </p>
+          </div>
+        </div>
+      )}
       {entry && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setEntry(null)} data-testid="entry-overlay">
           <div role="dialog" aria-label="Saisie des paramètres" className="panel w-full max-w-2xl border-2 border-c-accent p-8" onClick={(e) => e.stopPropagation()}>
@@ -317,7 +606,7 @@ export function KeyboardShortcuts() {
                   </p>
                 ))}
                 <p className="mt-3 text-xl">
-                  Entrée ou <kbd className="border border-c-line bg-c-raised px-2 py-0.5 font-mono font-bold">{comboLabel(entry.binding)}</kbd> pour lancer · Échap pour annuler
+                  Entrée ou <kbd className="border border-c-line bg-c-raised px-2 py-0.5 font-mono font-bold">{comboLabel(entry.binding)}</kbd> {entry.mode === 'step' ? 'pour commencer le pas à pas' : 'pour lancer'} · Échap pour annuler
                 </p>
               </div>
             )}

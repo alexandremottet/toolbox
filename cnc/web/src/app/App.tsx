@@ -1,3 +1,4 @@
+import { allTemplates } from '@toolbox/cnc-core';
 import { launcherUrl } from '@toolbox/platform';
 import { ModeIcon, useTheme } from '@toolbox/theme/react';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
@@ -45,11 +46,12 @@ function Shell({ link }: { link: Link }) {
   const [lastJob, setLastJob] = useState<string>();
 
   const jobs = useMemo<JobChoice[]>(
-    () => [
-      ...data.projects.flatMap((p) => p.templates.map((t) => ({ key: `${p.id}/${t.id}`, group: p.name, label: `${p.name} — ${t.name}`, template: t }))),
-      ...data.library.map((t) => ({ key: `library/${t.id}`, group: 'Bibliothèque', label: `Bibliothèque — ${t.name}`, template: t })),
-    ],
-    [data.projects, data.library],
+    () =>
+      allTemplates(data).map(({ template: t, project: p }) => {
+        const group = p ? p.name : 'Bibliothèque';
+        return { key: `${p ? p.id : 'library'}/${t.id}`, group, label: `${group} — ${t.name}`, template: t };
+      }),
+    [data],
   );
 
   const tabs: { id: Tab; label: string }[] = [

@@ -1,7 +1,6 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { NODE_SPECS, type NodeType } from '@toolbox/cnc-core';
+import { NODE_SPECS, summarize, type NodeType } from '@toolbox/cnc-core';
 import type { CSSProperties } from 'react';
-import { summarize } from './summary';
 
 export function BlockNode({ type, data, selected }: NodeProps) {
   const t = type as NodeType;

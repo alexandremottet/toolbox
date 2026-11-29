@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { defaultData, defaultKeymap, newId, newProject, newTemplate, type CncData } from '@toolbox/cnc-core';
+import { defaultData, defaultKeymap, exampleCornerSpotGraph, newId, newProject, newTemplate, type CncData } from '@toolbox/cnc-core';
 import { App } from '../src/app/App';
 import { fakeLink } from './helpers';
 
@@ -97,5 +97,90 @@ describe('keyboard shortcuts', () => {
     expect(root.getPropertyValue('--c-accent-fg')).toBe('#ffffff');
     fireEvent.change(screen.getByLabelText('Couleur d’accent'), { target: { value: '#facc15' } });
     expect(screen.getByTestId('app-root').style.getPropertyValue('--c-accent-fg')).toBe('#111111');
+  });
+
+  it('grid origin wizard: hole X, hole Y, fixture, then sets G54 and moves there', async () => {
+    const h = setup(false);
+    const data = await h.link.loadData!();
+    data.data!.settings.keymap = [...defaultKeymap(), { id: newId(), code: 'KeyG', label: 'G', ctrl: false, shift: false, alt: false, meta: false, confirm: false, action: { kind: 'gridOrigin' } }];
+    h.link.loadData = async () => data;
+    render(<App link={h.link} />);
+    await screen.findByText('Idle');
+    press('KeyG', 'g');
+    expect(await screen.findByTestId('grid-overlay')).toBeInTheDocument();
+    press('Digit3', '3');
+    expect(screen.getByTestId('grid-active')).toHaveTextContent('3');
+    press('Enter', 'Enter');
+    press('Digit2', '2');
+    press('Enter', 'Enter');
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Sans équerre');
+    press('ArrowDown', 'ArrowDown');
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Équerre n°6');
+    press('Enter', 'Enter');
+    expect(h.sent).toContainEqual({ t: 'send', lines: ['G10 L2 P1 X-87.5 Y-37.5', 'G53 G0 Z-1', 'G53 G0 X-87.5 Y-37.5'] });
+    expect(screen.queryByTestId('grid-overlay')).not.toBeInTheDocument();
+  });
+
+  it('template picker: list, arrows, Enter, then Enter launches', async () => {
+    const h = setup(false);
+    const loaded = await h.link.loadData!();
+    const lib = newTemplate('Biblio B');
+    loaded.data!.library.push(lib);
+    h.link.loadData = async () => loaded;
+    render(<App link={h.link} />);
+    await screen.findByText('Idle');
+    press('KeyT', 't');
+    expect(await screen.findByTestId('picker-overlay')).toBeInTheDocument();
+    expect(screen.getAllByRole('option').at(-1)).toHaveTextContent('Biblio B');
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Gabarit A');
+    press('ArrowUp', 'ArrowUp');
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Biblio B');
+    press('ArrowDown', 'ArrowDown');
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Gabarit A');
+    press('Enter', 'Enter');
+    expect(screen.queryByTestId('picker-overlay')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('entry-overlay')).toHaveTextContent('Gabarit A');
+    expect(h.sent.filter((m) => m.t === 'job.start')).toEqual([]);
+    press('Enter', 'Enter');
+    expect(h.sent.filter((m) => m.t === 'job.start')).toMatchObject([{ name: 'Gabarit A' }]);
+  });
+
+  it('step-by-step project: picks the project, runs one block per Enter, waits between blocks', async () => {
+    const h = setup(false);
+    const loaded = await h.link.loadData!();
+    loaded.data!.projects[0]!.templates[0]!.graph = exampleCornerSpotGraph();
+    h.link.loadData = async () => loaded;
+    render(<App link={h.link} />);
+    await screen.findByText('Idle');
+    press('KeyP', 'p');
+    expect(await screen.findByTestId('picker-overlay')).toHaveTextContent('Projet A');
+    press('Enter', 'Enter');
+    expect(await screen.findByTestId('entry-overlay')).toHaveTextContent('pas à pas');
+    press('Enter', 'Enter');
+    expect(await screen.findByTestId('step-title')).toHaveTextContent('Bloc 1/6 · Départ');
+    const jobs = () => h.sent.filter((m) => m.t === 'job.start') as { name: string; gcode: string }[];
+    const finish = (name: string) => act(() => h.emit({ t: 'job', job: { state: 'done', name, acked: 1, total: 1 } }));
+
+    press('Enter', 'Enter');
+    expect(jobs()).toHaveLength(1);
+    expect(jobs()[0]!.gcode).toMatch(/G21[\s\S]*G4 P0\n$/);
+    press('Enter', 'Enter');
+    expect(jobs()).toHaveLength(1);
+    finish(jobs()[0]!.name);
+    expect(screen.getByTestId('step-title')).toHaveTextContent('Bloc 2/6 · Broche');
+    expect(screen.getByTestId('step-gcode')).toHaveTextContent('M3 S10000');
+    expect(jobs()).toHaveLength(1);
+
+    press('Enter', 'Enter');
+    finish(jobs()[1]!.name);
+    expect(screen.getByTestId('step-title')).toHaveTextContent('Grille de trous');
+    press('Enter', 'Enter');
+    expect(jobs()).toHaveLength(2);
+    expect(screen.getByTestId('step-title')).toHaveTextContent('Perçage');
+
+    h.sent.length = 0;
+    press('Escape', 'Escape');
+    expect(h.sent).toContainEqual({ t: 'send', lines: ['M5'] });
+    expect(screen.queryByTestId('step-overlay')).not.toBeInTheDocument();
   });
 });

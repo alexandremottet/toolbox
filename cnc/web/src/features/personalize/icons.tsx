@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Axis, KeyAction } from '@toolbox/cnc-core';
+import { KEY_ACTIONS, type Axis, type KeyAction, type KeyActionKind } from '@toolbox/cnc-core';
 
 // Axis letters drawn as strokes (no <text>) so screen and print match.
 const LETTER: Record<Axis, (x: number, y: number) => string> = {
@@ -93,6 +93,39 @@ function body(action: KeyAction): ReactNode {
           <path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" />
         </>
       );
+    case 'pickTemplate':
+      return (
+        <>
+          <path d="M9 6h12M9 12h12M9 18h12" />
+          <path d="M2.5 9V3l4 3z" fill="currentColor" />
+          <g fill="currentColor" stroke="none">
+            <circle cx="4.5" cy="12" r="1.3" />
+            <circle cx="4.5" cy="18" r="1.3" />
+          </g>
+        </>
+      );
+    case 'stepProject':
+      return (
+        <>
+          <path d="M3 4h7v7H3zM14 13h7v7h-7z" />
+          <path d="M10 7.5h4.5a2 2 0 0 1 2 2V13" />
+          <path d="M14.5 11l2 2 2-2" />
+        </>
+      );
+    case 'gridOrigin':
+      return (
+        <>
+          <g fill="currentColor" stroke="none">
+            <circle cx="5" cy="5" r="1.5" />
+            <circle cx="12" cy="5" r="1.5" />
+            <circle cx="19" cy="5" r="1.5" />
+            <circle cx="19" cy="12" r="1.5" />
+            <circle cx="19" cy="19" r="1.5" />
+          </g>
+          <path d="M5 11v8h8" />
+          <path d="M5 15h4v4" />
+        </>
+      );
     case 'runTemplate':
       return (
         <>
@@ -129,16 +162,16 @@ export function ActionIcon({ action, className, size }: { action: KeyAction; cla
   );
 }
 
-/** One of each icon, for the picker gallery and tests. */
+/** Sample action per kind with fixed fields, for the gallery. */
+const SAMPLES: Partial<Record<KeyActionKind, KeyAction>> = {
+  zero: { kind: 'zero', axes: ['x', 'y'] },
+  runTemplate: { kind: 'runTemplate', projectId: null, templateId: '' },
+};
+
+/** One of each icon, for the picker gallery and tests; labels come from KEY_ACTIONS. */
 export const ICON_GALLERY: { label: string; action: KeyAction }[] = [
   ...(['x', 'y', 'z'] as const).flatMap((axis) => ([1, -1] as const).map((dir) => ({ label: `${axis.toUpperCase()}${dir > 0 ? '+' : '−'}`, action: { kind: 'jog', axis, dir } as KeyAction }))),
   { label: 'Pas suivant', action: { kind: 'step', dir: 1 } },
   { label: 'Pas précédent', action: { kind: 'step', dir: -1 } },
-  { label: 'Origine machine', action: { kind: 'home' } },
-  { label: 'Déverrouiller', action: { kind: 'unlock' } },
-  { label: 'Palpage Z', action: { kind: 'probe' } },
-  { label: 'Pause / reprise', action: { kind: 'holdResume' } },
-  { label: 'Arrêt', action: { kind: 'stop' } },
-  { label: 'Zéro pièce', action: { kind: 'zero', axes: ['x', 'y'] } },
-  { label: 'Lancer un modèle', action: { kind: 'runTemplate', projectId: null, templateId: '' } },
+  ...KEY_ACTIONS.filter((a) => a.kind !== 'jog' && a.kind !== 'step').map((a) => ({ label: a.label, action: SAMPLES[a.kind] ?? ({ kind: a.kind } as KeyAction) })),
 ];

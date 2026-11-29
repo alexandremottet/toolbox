@@ -52,18 +52,19 @@ const MODS = [
   ['meta', 'Cmd'],
 ] as const;
 
-/** New-binding form; with `fixed` the physical key is given and only modifiers are chosen. */
-export function AddForm({ onAdd, fixed }: { onAdd: (b: KeyBinding) => void; fixed?: Pick<KeyBinding, 'code' | 'label'> }) {
+/** Binding form; with `fixed` the physical key is given and only modifiers are chosen; with `initial` it edits that binding. */
+export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => void; fixed?: Pick<KeyBinding, 'code' | 'label'>; initial?: KeyBinding }) {
   const { data } = useData();
-  const [kind, setKind] = useState<KeyActionKind>('jog');
-  const [axis, setAxis] = useState<Axis>('x');
-  const [dir, setDir] = useState<1 | -1>(1);
-  const [axes, setAxes] = useState<Axis[]>(['x', 'y']);
-  const [projectId, setProjectId] = useState('');
-  const [templateId, setTemplateId] = useState('');
-  const [confirm, setConfirm] = useState(false);
-  const [picked, setKey] = useState<Captured | null>(null);
-  const [mods, setMods] = useState({ ctrl: false, alt: false, shift: false, meta: false });
+  const a0 = initial?.action;
+  const [kind, setKind] = useState<KeyActionKind>(a0?.kind ?? 'jog');
+  const [axis, setAxis] = useState<Axis>(a0?.kind === 'jog' ? a0.axis : 'x');
+  const [dir, setDir] = useState<1 | -1>(a0?.kind === 'jog' || a0?.kind === 'step' ? a0.dir : 1);
+  const [axes, setAxes] = useState<Axis[]>(a0?.kind === 'zero' ? a0.axes : ['x', 'y']);
+  const [projectId, setProjectId] = useState(a0?.kind === 'runTemplate' ? (a0.projectId ?? LIB) : '');
+  const [templateId, setTemplateId] = useState(a0?.kind === 'runTemplate' ? a0.templateId : '');
+  const [confirm, setConfirm] = useState(initial?.confirm ?? false);
+  const [picked, setKey] = useState<Captured | null>(initial ?? null);
+  const [mods, setMods] = useState(initial ? { ctrl: initial.ctrl, alt: initial.alt, shift: initial.shift, meta: initial.meta } : { ctrl: false, alt: false, shift: false, meta: false });
   const cap = useCapture(setKey);
   const key: Captured | null = fixed ? { ...fixed, ...mods } : picked;
   const spec = KEY_ACTIONS.find((k) => k.kind === kind)!;
@@ -184,12 +185,12 @@ export function AddForm({ onAdd, fixed }: { onAdd: (b: KeyBinding) => void; fixe
           disabled={!ready}
           onClick={() => {
             if (!key || !action) return;
-            onAdd({ id: newId(), ...key, action, confirm: spec.confirmAllowed && confirm });
+            onAdd({ id: initial?.id ?? newId(), ...key, action, confirm: spec.confirmAllowed && confirm });
             setKey(null);
             setMods({ ctrl: false, alt: false, shift: false, meta: false });
           }}
         >
-          Ajouter
+          {initial ? 'Enregistrer' : 'Ajouter'}
         </button>
       </div>
     </div>

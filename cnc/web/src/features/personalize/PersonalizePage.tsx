@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DEFAULT_HIGHLIGHT } from '@toolbox/cnc-core';
+import { DEFAULT_HIGHLIGHT, swapKeys } from '@toolbox/cnc-core';
 import { printPage } from '@toolbox/platform';
 import { useData } from '../../shared/data';
 import { setKeyCapture } from '../../shared/machine';
@@ -12,7 +12,7 @@ import { PalettePanel } from './PalettePanel';
 import { KeyPanel } from './KeyPanel';
 import { KeymapSettings } from './KeymapSettings';
 import { StickerSheet } from './StickerSheet';
-import { KEY_BY_CODE } from './layout';
+import { isBindable, KEY_BY_CODE, keyLabel, keyTitle } from './layout';
 
 const MM_MIN = 5;
 const MM_MAX = 40;
@@ -46,6 +46,18 @@ export function PersonalizePage() {
   const [includeEmpty, setIncludeEmpty] = useState(false);
   const st = data.prefs.sticker;
   const def = selected ? KEY_BY_CODE.get(selected) : undefined;
+  const [moving, setMoving] = useState<string | null>(null);
+  const movingDef = moving ? KEY_BY_CODE.get(moving) : undefined;
+
+  const moveKey = (from: string, to: string) => {
+    const a = KEY_BY_CODE.get(from);
+    const b = KEY_BY_CODE.get(to);
+    setMoving(null);
+    if (!a || !b || from === to || !isBindable(a) || !isBindable(b)) return;
+    update((d) => swapKeys(d, { code: from, label: keyLabel(a) }, { code: to, label: keyLabel(b) }));
+    setSelected(to);
+  };
+  const onKeyClick = (code: string) => (moving ? moveKey(moving, code) : setSelected(code));
 
   useIdentify(identify, (code) => {
     setSelected(code);
@@ -66,16 +78,24 @@ export function PersonalizePage() {
             Identifier les touches
           </button>
           <span className="text-xs text-c-muted">
-            {identify ? 'Appuyez sur une touche du clavier : elle est repérée ici. Les raccourcis sont suspendus.' : 'Cliquez une touche pour voir ou modifier son action et sa couleur.'}
+            {identify ? 'Appuyez sur une touche du clavier : elle est repérée ici. Les raccourcis sont suspendus.' : 'Cliquez une touche pour voir ou modifier son action et sa couleur. Glissez une touche sur une autre pour les échanger.'}
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>Affichage des touches</span>
           <DisplaySeg label="Affichage des touches" value={data.prefs.keyDisplay} onChange={(v) => v && update((d) => ({ ...d, prefs: { ...d.prefs, keyDisplay: v } }))} />
         </div>
+        {movingDef && (
+          <div className="flex flex-wrap items-center gap-2 border border-c-accent px-2 py-1 text-sm" role="status">
+            <span>Cliquez la touche de destination pour « {keyTitle(movingDef)} » (les deux touches sont échangées).</span>
+            <button className="tbtn" onClick={() => setMoving(null)}>
+              Annuler
+            </button>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <div className="min-w-[760px]">
-            <Keyboard data={data} selected={selected} flash={flash} onSelect={setSelected} highlight={hl} />
+            <Keyboard data={data} selected={selected} flash={flash} onSelect={onKeyClick} highlight={hl} onMove={moveKey} moving={moving} />
           </div>
         </div>
         <PaletteLegend data={data} />
@@ -84,7 +104,7 @@ export function PersonalizePage() {
       <PalettePanel onHighlight={setHl} />
 
       {def ? (
-        <KeyPanel key={def.code} def={def} />
+        <KeyPanel key={def.code} def={def} onStartMove={() => setMoving(def.code!)} />
       ) : (
         <section className="panel flex flex-col gap-3 p-3 pt-0" aria-label="Touche sélectionnée">
           <h2 className="panel-header -mx-3">Touche</h2>

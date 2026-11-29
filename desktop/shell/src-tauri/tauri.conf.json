@@ -10,7 +10,7 @@
     "beforeBuildCommand": "pnpm build:all"
   },
   "app": {
-    "windows": [{ "label": "main", "title": "Toolbox", "width": 1280, "height": 860, "minWidth": 800, "minHeight": 600 }],
+    "windows": [{ "label": "main", "title": "Toolbox", "width": 1280, "height": 860, "minWidth": 800, "minHeight": 600, "dragDropEnabled": false }],
     "security": { "csp": null }
   },
   "bundle": {

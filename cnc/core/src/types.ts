@@ -73,6 +73,12 @@ export type KeyAction =
   | { kind: 'holdResume' }
   | { kind: 'stop' }
   | { kind: 'zero'; axes: Axis[] }
+  /** Wizard: hole X, hole Y, fixture, then set G54 XY there and move to it. */
+  | { kind: 'gridOrigin' }
+  /** List every template, pick one with the arrows, then param entry and launch. */
+  | { kind: 'pickTemplate' }
+  /** Pick a project then a template, and run it block by block, Enter between blocks. */
+  | { kind: 'stepProject' }
   /** projectId null = global library template. */
   | { kind: 'runTemplate'; projectId: Id | null; templateId: Id };
 export type KeyActionKind = KeyAction['kind'];
@@ -143,6 +149,8 @@ export interface NodeDataMapOf<N> {
   probeZ: Record<string, never>;
   /** Work-coords move at safe Z; null axis = unchanged. */
   move: { x: N | null; y: N | null; z: N | null };
+  /** G54 XY = bed hole (holeX, holeY) + fixture by number (0 = none), then rapid to X0 Y0. */
+  gridOrigin: { holeX: N; holeY: N; fixture: N };
 }
 export type NodeDataMap = NodeDataMapOf<Numeric>;
 export type ResolvedNodeDataMap = NodeDataMapOf<number>;
@@ -221,6 +229,8 @@ export interface CompileResult {
   moves: Move[];
   /** Drilled points, for the preview. */
   holes: Vec2[];
+  /** Blocks in execution order, from Départ (empty on error). */
+  sequence: Id[];
   /** Block of each G-code line (same length as gcode lines), undefined for header/footer. */
   lineNodes: (Id | undefined)[];
   /** Points set by grid/points blocks and drilled by drill blocks. */

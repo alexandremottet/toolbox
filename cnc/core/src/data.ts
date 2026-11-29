@@ -184,6 +184,9 @@ function normalizeAction(raw: unknown): KeyAction | undefined {
     case 'probe':
     case 'holdResume':
     case 'stop':
+    case 'gridOrigin':
+    case 'pickTemplate':
+    case 'stepProject':
       return { kind: raw.kind };
     case 'zero': {
       const axes = AXES.filter((a) => arr(raw.axes).includes(a));

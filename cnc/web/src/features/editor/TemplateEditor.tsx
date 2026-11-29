@@ -13,7 +13,7 @@ import {
   type Node,
 } from '@xyflow/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { builtinScope, compile, createNode, NODE_SPECS, newId, paramValues, type GraphNode, type NodeType, type Template, type TemplateGraph, type TemplateParam } from '@toolbox/cnc-core';
+import { builtinScope, compile, createNode, NODE_SPECS, summarize, newId, paramValues, type GraphNode, type NodeType, type Template, type TemplateGraph, type TemplateParam } from '@toolbox/cnc-core';
 import { downloadText } from '@toolbox/platform';
 import { useData } from '../../shared/data';
 import { BlockNode } from './BlockNode';
@@ -21,7 +21,6 @@ import { NodeForm } from './NodeForm';
 import { GcodeView } from './GcodeView';
 import { ParamsPanel } from './ParamsPanel';
 import { Preview } from './Preview';
-import { summarize } from './summary';
 
 const nodeTypes = Object.fromEntries(Object.keys(NODE_SPECS).map((k) => [k, BlockNode]));
 const NODE_TYPES = Object.keys(NODE_SPECS).filter((k) => k !== 'start') as NodeType[];
