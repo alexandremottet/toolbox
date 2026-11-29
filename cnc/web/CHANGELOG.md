@@ -1,5 +1,11 @@
 # @toolbox/cnc
 
+## 0.2.1
+
+### Patch Changes
+
+- a240466: Fix blank window in Windows desktop build: frontendDist is now relative, Tauri no longer parses `C:\...` as a URL.
+
 ## 0.2.0
 
 ### Minor Changes
