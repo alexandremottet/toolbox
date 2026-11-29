@@ -6,6 +6,11 @@ import {
   gridCorner,
   gridHomeMissing,
   holeMachinePos,
+  homeFromGrblSettings,
+  migrateGrid,
+  normalizeData,
+  signsFromHomingMask,
+  teachGridOrigin,
   setWorkOriginXYCommands,
   workOriginFromGrid,
   zeroHereCommands,
@@ -13,7 +18,7 @@ import {
 
 describe('grid', () => {
   it('measures holes from the recorded home, counted away from the home corner', () => {
-    const s = { ...defaultSettings(), machineHome: { x: -298, y: -198 } };
+    const s = { ...defaultSettings(), machineHome: { x: -298, y: -198, measured: true } };
     s.grid = { ...s.grid, originX: 20, originY: 10 };
     expect(holeMachinePos(s.grid, 1, 1, s.machineHome)).toEqual({ x: -278, y: -188 });
     expect(workOriginFromGrid(s, { i: 5, j: 3, fixtureId: null })).toEqual({ x: -78, y: -88 });
@@ -42,5 +47,38 @@ describe('grid', () => {
     expect(zeroHereCommands(['z', 'x'])).toEqual(['G10 L20 P1 X0 Z0']);
     expect(zeroHereCommands([])).toEqual([]);
     expect(gotoMachineXYCommands({ x: -200, y: -100 })).toEqual(['G53 G0 Z-1', 'G53 G0 X-200 Y-100']);
+  });
+});
+
+describe('grid from the machine', () => {
+  it('computes the homing position from $$', () => {
+    expect(homeFromGrblSettings({ 23: 3, 27: 1, 130: 300, 131: 200 })).toEqual({ x: -299, y: -199 });
+    expect(homeFromGrblSettings({ 23: 0, 27: 2, 130: 300, 131: 200 })).toEqual({ x: -2, y: -2 });
+    expect(homeFromGrblSettings({ 23: 3, 27: 1 })).toBeUndefined();
+    expect(signsFromHomingMask(3)).toEqual({ signX: 1, signY: 1 });
+    expect(signsFromHomingMask(0)).toEqual({ signX: -1, signY: -1 });
+  });
+
+  it('follows $23 unless a corner was picked, and converts an old raw-MPos origin', () => {
+    const s = defaultSettings();
+    expect(migrateGrid(s, 0)).toEqual({ signX: -1, signY: -1 });
+    expect(migrateGrid({ ...s, grid: { ...s.grid, cornerFromMachine: false } }, 0)).toBeNull();
+    const old = normalizeData({ version: 1, settings: { grid: { originX: -280, originY: -190, signX: -1, signY: -1 } } }).settings;
+    expect(old.grid.legacyMposOrigin).toEqual({ x: -280, y: -190 });
+    expect(gridHomeMissing({ ...old, machineHome: { x: -299, y: -199, measured: true } })).toBe(true);
+    expect(migrateGrid({ ...old, machineHome: { x: -299, y: -199, measured: true } }, 3)).toEqual({
+      signX: 1,
+      signY: 1,
+      originX: 19,
+      originY: 9,
+      legacyMposOrigin: undefined,
+    });
+    expect(normalizeData({ version: 1, settings: { grid: { originX: 0, originY: 0 } } }).settings.grid.legacyMposOrigin).toBeUndefined();
+  });
+
+  it('teaches the first hole from the current position', () => {
+    const s = { ...defaultSettings(), machineHome: { x: -299, y: -199, measured: true } };
+    expect(teachGridOrigin(s, { x: -279, y: -184 })).toEqual({ originX: 20, originY: 15 });
+    expect(teachGridOrigin({ ...s, grid: { ...s.grid, reference: 'mpos' } }, { x: -279, y: -184 })).toEqual({ originX: -279, originY: -184 });
   });
 });

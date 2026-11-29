@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   alarmCode,
+  homeFromGrblSettings,
+  migrateGrid,
   isCriticalAlarm,
   jogCommand,
   jogGuard,
@@ -176,12 +178,28 @@ export function MachineProvider({ children }: { children: ReactNode }) {
   const sendLines = useCallback((lines: string[]) => lines.length && link.send({ t: 'send', lines }), [link]);
   const realtime = useCallback((cmd: Realtime) => link.send({ t: 'realtime', cmd }), [link]);
 
-  const machineHome = data.settings.machineHome;
+  const asked = useRef(false);
+  const idleJob = s.job.state === 'idle' || s.job.state === 'done' || s.job.state === 'error' || s.job.state === 'stopped';
   useEffect(() => {
-    const h = s.home;
-    if (!h || (machineHome && Math.abs(machineHome.x - h.x) < 1e-3 && Math.abs(machineHome.y - h.y) < 1e-3)) return;
-    update((d) => ({ ...d, settings: { ...d.settings, machineHome: { x: h.x, y: h.y } } }));
-  }, [s.home, machineHome, update]);
+    if (!s.connected) asked.current = false;
+    else if (s.status && idleJob && !asked.current && s.grbl[23] === undefined) {
+      asked.current = true;
+      sendLines(['$$']);
+    }
+  }, [s.connected, s.status, idleJob, s.grbl, sendLines]);
+
+  const settings = data.settings;
+  useEffect(() => {
+    const cur = settings.machineHome;
+    const measured = s.home;
+    const computed = cur?.measured ? undefined : homeFromGrblSettings(s.grbl);
+    const next = measured ? { x: measured.x, y: measured.y, measured: true } : computed ? { ...computed, measured: false } : cur;
+    const homeChanged = !!next && (!cur || cur.measured !== next.measured || Math.abs(cur.x - next.x) > 1e-3 || Math.abs(cur.y - next.y) > 1e-3);
+    const withHome = homeChanged ? { ...settings, machineHome: next } : settings;
+    const grid = migrateGrid(withHome, s.grbl[23]);
+    if (!homeChanged && !grid) return;
+    update((d) => ({ ...d, settings: { ...d.settings, ...(homeChanged ? { machineHome: next } : {}), grid: { ...d.settings.grid, ...grid } } }));
+  }, [s.home, s.grbl, settings, update]);
 
   const [lastJog, setLastJog] = useState<{ dirs: Partial<Record<Axis, 1 | -1>>; axis?: Axis }>({ dirs: {} });
   useEffect(() => {

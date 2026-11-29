@@ -254,7 +254,7 @@ describe('gridOrigin node', () => {
     edges: [] as { id: string; source: string; target: string }[],
   });
   const linked = (g: ReturnType<typeof graph>) => ({ ...g, edges: [{ id: 'e', source: g.nodes[0]!.id, target: g.nodes[1]!.id }] });
-  const homed = () => ({ ...defaultSettings(), machineHome: { x: -300, y: -200 } });
+  const homed = () => ({ ...defaultSettings(), machineHome: { x: -300, y: -200, measured: true } });
 
   it('sets G54 on the hole plus fixture, then goes to X0 Y0', () => {
     const r = compile(linked(graph({ holeX: 3, holeY: 2, fixture: 6 })), homed());

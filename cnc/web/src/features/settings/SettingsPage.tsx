@@ -36,6 +36,9 @@ export function SettingsPage() {
   const probe = (patch: Partial<MachineSettings['probe']>) => set((x) => ({ ...x, probe: { ...x.probe, ...patch } }));
   const jog = (patch: Partial<MachineSettings['jog']>) => set((x) => ({ ...x, jog: { ...x.jog, ...patch } }));
   const home = s.grid.reference === 'home';
+  const homeText = s.machineHome
+    ? `MPos X${s.machineHome.x} Y${s.machineHome.y}, ${s.machineHome.measured ? 'mesuré au dernier $H' : 'calculé depuis les réglages GRBL'}`
+    : 'lu automatiquement à la connexion de la machine';
   const fixture = (id: string, patch: Partial<Fixture>) => set((x) => ({ ...x, fixtures: x.fixtures.map((f) => (f.id === id ? { ...f, ...patch } : f)) }));
 
   const importFile = async (f: File) => {
@@ -58,7 +61,7 @@ export function SettingsPage() {
         </Row>
         <p className="-mt-2 text-xs text-c-muted">
           {s.grid.reference === 'home'
-            ? `Trous mesurés depuis la position de fin de prise d’origine (${s.machineHome ? `MPos X${s.machineHome.x} Y${s.machineHome.y}` : 'pas encore enregistrée : faites un $H'}), quelle que soit l’origine pièce G54.`
+            ? `Trous mesurés depuis le home machine (${homeText}), quelle que soit l’origine pièce G54.`
             : 'Origine en coordonnées machine brutes.'}
         </p>
         <HomeCornerPicker grid={s.grid} onChange={grid} />

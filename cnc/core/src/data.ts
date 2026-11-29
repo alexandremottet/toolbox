@@ -14,6 +14,7 @@ import type {
   MachineSettings,
   Numeric,
   KeyDisplay,
+  MachineHome,
   Swatch,
   Prefs,
   Project,
@@ -27,7 +28,7 @@ export { newId };
 
 export function defaultSettings(): MachineSettings {
   return {
-    grid: { reference: 'home', pitchX: 50, pitchY: 50, originX: 0, originY: 0, signX: 1, signY: 1, indexBase: 1, thread: 'M6' },
+    grid: { reference: 'home', pitchX: 50, pitchY: 50, originX: 0, originY: 0, signX: 1, signY: 1, cornerFromMachine: true, indexBase: 1, thread: 'M6' },
     fixtures: [{ id: newId(), number: 6, name: 'Équerre n°6', dx: 12.5, dy: 12.5 }],
     probe: { plateThickness: 20, maxTravel: 30, feedFast: 100, feedSlow: 25, retract: 5 },
     jog: { steps: [0.1, 1, 10, 50], feedXY: 2000, feedZ: 500 },
@@ -127,6 +128,20 @@ function vec2(v: unknown): Vec2 | undefined {
   return x === undefined || y === undefined ? undefined : { x, y };
 }
 
+function machineHome(v: unknown): { machineHome?: MachineHome } {
+  const p = vec2(v);
+  return p && isObj(v) ? { machineHome: { ...p, measured: v.measured === true } } : {};
+}
+
+/** Before the home reference, origin was raw MPos: kept aside (unless never set) and converted by migrateGrid. */
+function legacyOrigin(g: Record<string, unknown>): { legacyMposOrigin?: Vec2 } {
+  const kept = vec2(g.legacyMposOrigin);
+  if (kept) return { legacyMposOrigin: kept };
+  if (g.reference !== undefined) return {};
+  const old = vec2({ x: g.originX, y: g.originY });
+  return old && (old.x !== 0 || old.y !== 0) ? { legacyMposOrigin: old } : {};
+}
+
 function normalizeSettings(raw: unknown): MachineSettings {
   const d = defaultSettings();
   const r = obj(raw);
@@ -145,6 +160,7 @@ function normalizeSettings(raw: unknown): MachineSettings {
   return {
     grid: {
       reference: g.reference === 'mpos' || g.reference === 'home' ? g.reference : d.grid.reference,
+      cornerFromMachine: typeof g.cornerFromMachine === 'boolean' ? g.cornerFromMachine : d.grid.cornerFromMachine,
       pitchX: num(g.pitchX, d.grid.pitchX),
       pitchY: num(g.pitchY, d.grid.pitchY),
       originX: num(g.originX, d.grid.originX),
@@ -153,8 +169,9 @@ function normalizeSettings(raw: unknown): MachineSettings {
       signY: sign(g.signY, d.grid.signY),
       indexBase: g.indexBase === 0 || g.indexBase === 1 ? g.indexBase : d.grid.indexBase,
       thread: str(g.thread, d.grid.thread),
+      ...legacyOrigin(g),
     },
-    ...(vec2(r.machineHome) ? { machineHome: vec2(r.machineHome) } : {}),
+    ...machineHome(r.machineHome),
     fixtures,
     probe: {
       plateThickness: num(p.plateThickness, d.probe.plateThickness),

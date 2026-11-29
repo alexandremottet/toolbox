@@ -10,9 +10,55 @@ export function holeMachinePos(grid: GridSettings, i: number, j: number, home: V
   return { x: grid.originX + grid.signX * dx, y: grid.originY + grid.signY * dy };
 }
 
-/** The grid follows the homing position but none was recorded yet. */
+/** The grid follows the homing position but it is not known yet (or old data still waits for it to be converted). */
 export function gridHomeMissing(settings: MachineSettings): boolean {
-  return settings.grid.reference === 'home' && !settings.machineHome;
+  return settings.grid.reference === 'home' && (!settings.machineHome || !!settings.grid.legacyMposOrigin);
+}
+
+/**
+ * MPos where GRBL 1.1 ends homing, from `$$`: max side = −pull-off ($27), min side ($23 bit) = −max travel ($130/$131) + pull-off.
+ * Wrong on builds with HOMING_FORCE_SET_ORIGIN (MPos 0 at home); the next real homing cycle replaces it.
+ */
+export function homeFromGrblSettings(grbl: Record<number, number>): Vec2 | undefined {
+  const mask = grbl[23];
+  const pulloff = grbl[27];
+  const tx = grbl[130];
+  const ty = grbl[131];
+  if (mask === undefined || pulloff === undefined || tx === undefined || ty === undefined) return undefined;
+  const at = (bit: number, travel: number) => (mask & bit ? -Math.abs(travel) + pulloff : -pulloff);
+  return { x: at(1, tx), y: at(2, ty) };
+}
+
+/** Home on the min side of an axis ($23 bit set) means holes are counted towards +. */
+export function signsFromHomingMask(mask: number): { signX: 1 | -1; signY: 1 | -1 } {
+  return { signX: mask & 1 ? 1 : -1, signY: mask & 2 ? 1 : -1 };
+}
+
+/** Grid settings to apply now that the machine is known: signs from $23, old raw-MPos origin converted to home distances. */
+export function migrateGrid(settings: MachineSettings, homingMask: number | undefined): Partial<GridSettings> | null {
+  const g = settings.grid;
+  const patch: Partial<GridSettings> = {};
+  if (g.cornerFromMachine && homingMask !== undefined) {
+    const s = signsFromHomingMask(homingMask);
+    if (s.signX !== g.signX || s.signY !== g.signY) Object.assign(patch, s);
+  }
+  const home = settings.machineHome;
+  if (g.legacyMposOrigin && home) {
+    const signX = patch.signX ?? g.signX;
+    const signY = patch.signY ?? g.signY;
+    patch.originX = signX * (g.legacyMposOrigin.x - home.x);
+    patch.originY = signY * (g.legacyMposOrigin.y - home.y);
+    patch.legacyMposOrigin = undefined;
+  }
+  return Object.keys(patch).length ? patch : null;
+}
+
+/** Origin values that put hole (indexBase, indexBase) at machine position `mpos`. */
+export function teachGridOrigin(settings: MachineSettings, mpos: Vec2): Pick<GridSettings, 'originX' | 'originY'> {
+  const g = settings.grid;
+  if (g.reference === 'mpos') return { originX: mpos.x, originY: mpos.y };
+  const home = settings.machineHome ?? { x: 0, y: 0 };
+  return { originX: g.signX * (mpos.x - home.x), originY: g.signY * (mpos.y - home.y) };
 }
 
 /** Holes are counted away from the home corner: left/front home = +1 (X+ right, Y+ back). */

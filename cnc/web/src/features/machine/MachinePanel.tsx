@@ -6,6 +6,7 @@ import {
   gridHomeMissing,
   isCriticalAlarm,
   stuckAxes,
+  teachGridOrigin,
   paramValues,
   gotoMachineXYCommands,
   setWorkOriginXYCommands,
@@ -181,7 +182,7 @@ function Controls() {
         <p role="alert" className="border border-c-alarm bg-c-alarm/10 px-2 py-1 text-sm text-c-alarm">
           {stuck.length > 0
             ? `Fin de course ${stuck.map((a) => a.toUpperCase()).join(', ')} : seul ${freeingMoves(m.jogInput).join(', ')} est permis, le jog déverrouille la machine.`
-            : `Machine en alarme${m.alarm ? ` (${describeResponse(`ALARM:${m.alarm}`)})` : ''} : le jog déverrouille () puis bouge.`}
+            : `Machine en alarme${m.alarm ? ` (${describeResponse(`ALARM:${m.alarm}`)})` : ''} : le jog déverrouille ($X) puis bouge.`}
         </p>
       )}
       {m.limitsOff.length > 0 && (
@@ -233,7 +234,7 @@ function Controls() {
 
 function GridOrigin() {
   const m = useMachine();
-  const { data } = useData();
+  const { data, update } = useData();
   const { settings } = data;
   const base = settings.grid.indexBase;
   const [i, setI] = useState<number>(base);
@@ -267,13 +268,22 @@ function GridOrigin() {
         MPos X{fmt(pos.x)} Y{fmt(pos.y)}
       </p>
       <p className="text-xs text-c-muted">
-        {settings.grid.reference === 'home'
-          ? settings.machineHome
-            ? `Depuis le home machine (MPos X${fmt(settings.machineHome.x)} Y${fmt(settings.machineHome.y)}), quelle que soit l’origine pièce.`
-            : ''
-          : 'Depuis les MPos brutes (Réglages → grille).'}
+        {settings.grid.reference === 'mpos'
+          ? 'Depuis les MPos brutes (Réglages → grille).'
+          : settings.machineHome && !missing
+            ? `Depuis le home machine (MPos X${fmt(settings.machineHome.x)} Y${fmt(settings.machineHome.y)}, ${settings.machineHome.measured ? 'mesuré au dernier $H' : 'calculé depuis GRBL'}), quelle que soit l’origine pièce.`
+            : m.connected
+              ? 'Lecture du home machine…'
+              : 'Le home machine est lu à la connexion.'}
       </p>
-      {missing && <p className="text-sm text-c-alarm">Home machine inconnu : faites une prise d’origine () pour l’enregistrer.</p>}
+      <ConfirmButton
+        className="tbtn self-start"
+        disabled={!can || missing || !m.status}
+        question={`La broche est au-dessus du trou ${base}·${base} ?`}
+        onConfirm={() => m.status && update((d) => ({ ...d, settings: { ...d.settings, grid: { ...d.settings.grid, ...teachGridOrigin(d.settings, m.status!.mpos) } } }))}
+      >
+        Le trou {base}·{base} est ici
+      </ConfirmButton>
       <div className="flex flex-wrap gap-2">
         <button className="tbtn-accent" disabled={!can || missing} onClick={() => m.sendLines(setWorkOriginXYCommands(pos))}>
           Définir l’origine XY

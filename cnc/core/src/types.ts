@@ -27,8 +27,17 @@ export interface GridSettings {
   /** Direction holes are counted in machine space: +1 when home is on the min side (left / front). */
   signX: 1 | -1;
   signY: 1 | -1;
+  /** Signs follow the homing direction read from the machine ($23) instead of the corner picked by hand. */
+  cornerFromMachine: boolean;
+  /** Raw MPos origin of data saved before the home reference; converted once the home is known. */
+  legacyMposOrigin?: Vec2;
   indexBase: 0 | 1;
   thread: string;
+}
+
+/** `measured`: where a homing cycle ended; otherwise computed from the GRBL settings ($23, $27, $130, $131). */
+export interface MachineHome extends Vec2 {
+  measured: boolean;
 }
 
 /** Physical locating piece (équerre…) whose reference corner sits at hole + (dx, dy), machine axes. */
@@ -57,8 +66,8 @@ export interface JogSettings {
 
 export interface MachineSettings {
   grid: GridSettings;
-  /** MPos where the last homing cycle ended, kept across sessions; grid 'home' reference. */
-  machineHome?: Vec2;
+  /** MPos of the homing position, kept across sessions; grid 'home' reference. */
+  machineHome?: MachineHome;
   fixtures: Fixture[];
   probe: ProbeSettings;
   jog: JogSettings;

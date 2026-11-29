@@ -306,7 +306,7 @@ export function KeyboardShortcuts() {
       const { m, data } = live.current;
       const blocked = runBlocker(m);
       if (blocked) return blocked;
-      if (gridHomeMissing(data.settings)) return 'Home machine inconnu : faites un $H';
+      if (gridHomeMissing(data.settings)) return 'Home machine pas encore lu';
       const fixtureId = data.settings.fixtures[g.fix - 1]?.id ?? null;
       const pos = workOriginFromGrid(data.settings, { i: g.i, j: g.j, fixtureId });
       lastGrid.current = { i: g.i, j: g.j, fixtureId };

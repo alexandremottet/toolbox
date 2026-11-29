@@ -93,20 +93,31 @@ describe('machine panel', () => {
     expect(sent).toContainEqual({ t: 'send', lines: ['$21=1', '$20=1'] });
   });
 
-  it('records the homing position and uses it for the grid', async () => {
+  it('reads the machine home and corner on connect, a real homing replaces them, and the first hole is taught in one click', async () => {
     const user = userEvent.setup();
-    const { link, emit } = fakeLink();
+    const { link, sent, emit } = fakeLink();
     render(<App link={link} />);
     await user.click(await screen.findByRole('button', { name: 'Machine' }));
     await screen.findByText('Idle');
-    expect(screen.getByText(/Home machine inconnu/)).toBeInTheDocument();
+    expect(sent).toContainEqual({ t: 'send', lines: ['$$'] });
+    act(() => {
+      for (const text of ['$23=3', '$27=1', '$130=300', '$131=200']) emit({ t: 'line', dir: 'rx', text });
+    });
+    expect(await screen.findByTestId('grid-pos')).toHaveTextContent('MPos X-299.000 Y-199.000');
+    expect(screen.getByText(/calculé depuis GRBL/)).toBeInTheDocument();
     act(() => emit({ t: 'status', raw: '<Home|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
     act(() => emit({ t: 'status', raw: '<Idle|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
     expect(await screen.findByTestId('grid-pos')).toHaveTextContent('MPos X-300.000 Y-200.000');
-    expect(screen.queryByText(/Home machine inconnu/)).not.toBeInTheDocument();
+    expect(screen.getByText(/mesuré au dernier \$H/)).toBeInTheDocument();
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:-280.000,-185.000,-1.000|FS:0,0>' }));
+    await user.click(screen.getByRole('button', { name: 'Le trou 1·1 est ici' }));
+    await user.click(await screen.findByRole('button', { name: /Confirmer|Oui/ }));
+    expect(await screen.findByTestId('grid-pos')).toHaveTextContent('MPos X-280.000 Y-185.000');
     await user.click(screen.getByRole('button', { name: 'Réglages' }));
+    expect(screen.getByRole('radio', { name: 'Home avant gauche' })).toHaveAttribute('aria-checked', 'true');
     await user.click(screen.getByRole('radio', { name: 'Home avant droit' }));
     expect(screen.getByRole('radio', { name: 'Home avant droit' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('checkbox', { name: 'Coin lu sur la machine' })).not.toBeChecked();
   });
 
   it('disables jog while disconnected', async () => {

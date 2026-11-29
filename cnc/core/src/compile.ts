@@ -237,7 +237,7 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
           break;
         }
         if (gridHomeMissing(settings)) {
-          errors.push({ nodeId: node.id, message: 'Home machine inconnu : faites une prise d’origine ($H) machine connectée pour l’enregistrer.' });
+          errors.push({ nodeId: node.id, message: 'Home machine inconnu : connectez la machine une fois pour le lire.' });
           break;
         }
         toSafe();

@@ -36,7 +36,7 @@ describe('keyboard shortcuts', () => {
     const input = document.createElement('input');
     document.body.append(input);
     act(() => void fireEvent.keyDown(input, { code: 'ArrowRight', key: 'ArrowRight' }));
-    expect(sent.filter((m) => m.t !== 'ports')).toEqual([]);
+    expect(sent.filter((m) => m.t !== 'ports' && !(m.t === 'send' && m.lines[0] === '$$'))).toEqual([]);
     input.remove();
   });
 
@@ -68,7 +68,7 @@ describe('keyboard shortcuts', () => {
     await user.selectOptions(screen.getByLabelText('Action'), 'unlock');
     await user.click(screen.getByRole('button', { name: 'Assigner une touche' }));
     press('KeyU', 'u');
-    expect(sent.filter((m) => m.t !== 'ports')).toEqual([]);
+    expect(sent.filter((m) => m.t !== 'ports' && !(m.t === 'send' && m.lines[0] === '$$'))).toEqual([]);
     expect(screen.getByRole('button', { name: 'Ajouter' })).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Ajouter' }));
     expect(screen.getByRole('button', { name: /Changer la touche U/ })).toBeInTheDocument();
@@ -103,7 +103,7 @@ describe('keyboard shortcuts', () => {
     const h = setup(false);
     const data = await h.link.loadData!();
     data.data!.settings.keymap = [...defaultKeymap(), { id: newId(), code: 'KeyG', label: 'G', ctrl: false, shift: false, alt: false, meta: false, confirm: false, action: { kind: 'gridOrigin' } }];
-    data.data!.settings.machineHome = { x: -300, y: -200 };
+    data.data!.settings.machineHome = { x: -300, y: -200, measured: true };
     h.link.loadData = async () => data;
     render(<App link={h.link} />);
     await screen.findByText('Idle');
