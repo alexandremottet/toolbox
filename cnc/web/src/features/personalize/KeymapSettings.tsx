@@ -214,6 +214,7 @@ export function KeymapSettings() {
   const patch = (id: string, p: Partial<KeyBinding>) => setMap((k) => k.map((b) => (b.id === id ? { ...b, ...p } : b)));
   const kindSpec = (k: KeyActionKind) => KEY_ACTIONS.find((x) => x.kind === k);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
 
   return (
     <section className="panel flex flex-col gap-3 p-3 pt-0 md:col-span-2" aria-label="Clavier">
@@ -235,13 +236,34 @@ export function KeymapSettings() {
             {keymap.map((b) => {
               const spec = kindSpec(b.action.kind);
               const bad = conflicts.has(b.id);
+              if (editing === b.id)
+                return (
+                  <tr key={b.id}>
+                    <td colSpan={4} className="py-1">
+                      <AddForm
+                        initial={b}
+                        onAdd={(nb) => {
+                          setMap((k) => k.map((x) => (x.id === b.id ? nb : x)));
+                          setEditing(null);
+                        }}
+                      />
+                      <button className="tbtn mt-1" onClick={() => setEditing(null)}>
+                        Annuler
+                      </button>
+                    </td>
+                  </tr>
+                );
               return (
                 <tr key={b.id} className={`row ${bad ? 'bg-c-alarm/10' : ''}`} data-conflict={bad ? 'true' : undefined}>
                   <td className="py-1 pr-2">
                     <Combo b={b} onKey={(k) => patch(b.id, k)} />
                     {bad && <span className="ml-2 text-xs text-c-alarm">Conflit</span>}
                   </td>
-                  <td className="pr-2">{describeAction(b.action, data, undefined)}</td>
+                  <td className="pr-2">
+                    <button className="text-left underline decoration-dotted underline-offset-2 hover:text-c-accent" aria-label={`Modifier l’action de ${comboLabel(b)}`} onClick={() => setEditing(b.id)}>
+                      {describeAction(b.action, data, undefined)} ✎
+                    </button>
+                  </td>
                   <td className="pr-2">
                     <input
                       type="checkbox"

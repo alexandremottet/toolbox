@@ -69,7 +69,9 @@ export function KeyPanel({ def, onStartMove }: { def: KeyDef; onStartMove?: () =
             ) : (
             <li key={b.id} className="row flex items-center gap-2 py-1 text-sm">
               <kbd className="border border-c-line bg-c-raised px-1.5 py-0.5 font-mono text-xs">{comboLabel(b)}</kbd>
-              <span className="min-w-0 flex-1 truncate">{describeAction(b.action, data)}</span>
+              <button className="min-w-0 flex-1 truncate text-left underline decoration-dotted underline-offset-2 hover:text-c-accent" title="Modifier l’action" onClick={() => setEditing(b.id)}>
+                {describeAction(b.action, data)}
+              </button>
               <label className="flex items-center gap-1 text-xs text-c-muted">
                 <input
                   type="checkbox"

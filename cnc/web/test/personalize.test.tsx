@@ -32,6 +32,14 @@ describe('Personnalisation', () => {
     expect(screen.getByTestId('key-KeyK')).not.toHaveAttribute('data-bound');
   });
 
+  it('edits an action from the shortcut table', async () => {
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: 'Modifier l’action de Espace' }));
+    await user.selectOptions(screen.getByLabelText('Action'), 'probe');
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(screen.getByRole('button', { name: 'Modifier l’action de Espace' })).toHaveTextContent('Palpage Z');
+  });
+
   it('edits the action of a bound key', async () => {
     const user = await open();
     await user.click(screen.getByTestId('key-ArrowLeft'));
