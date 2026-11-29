@@ -1,14 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings, gotoMachineXYCommands, holeMachinePos, setWorkOriginXYCommands, workOriginFromGrid, zeroHereCommands } from '../src/index';
+import {
+  cornerSigns,
+  defaultSettings,
+  gotoMachineXYCommands,
+  gridCorner,
+  gridHomeMissing,
+  holeMachinePos,
+  setWorkOriginXYCommands,
+  workOriginFromGrid,
+  zeroHereCommands,
+} from '../src/index';
 
 describe('grid', () => {
-  it('computes hole and fixture positions', () => {
-    const s = defaultSettings();
-    expect(holeMachinePos(s.grid, 1, 1)).toEqual({ x: 0, y: 0 });
-    expect(holeMachinePos(s.grid, 5, 3)).toEqual({ x: -200, y: -100 });
-    expect(workOriginFromGrid(s, { i: 5, j: 3, fixtureId: null })).toEqual({ x: -200, y: -100 });
-    expect(workOriginFromGrid(s, { i: 5, j: 3, fixtureId: s.fixtures[0]!.id })).toEqual({ x: -187.5, y: -87.5 });
-    expect(holeMachinePos({ ...s.grid, indexBase: 0, signX: 1, originX: 10 }, 2, 0)).toEqual({ x: 110, y: 0 });
+  it('measures holes from the recorded home, counted away from the home corner', () => {
+    const s = { ...defaultSettings(), machineHome: { x: -298, y: -198 } };
+    s.grid = { ...s.grid, originX: 20, originY: 10 };
+    expect(holeMachinePos(s.grid, 1, 1, s.machineHome)).toEqual({ x: -278, y: -188 });
+    expect(workOriginFromGrid(s, { i: 5, j: 3, fixtureId: null })).toEqual({ x: -78, y: -88 });
+    expect(workOriginFromGrid(s, { i: 5, j: 3, fixtureId: s.fixtures[0]!.id })).toEqual({ x: -65.5, y: -75.5 });
+    s.grid = { ...s.grid, ...cornerSigns('tr') };
+    expect(workOriginFromGrid(s, { i: 2, j: 1, fixtureId: null })).toEqual({ x: -368, y: -208 });
+    expect(gridHomeMissing(s)).toBe(false);
+    expect(gridHomeMissing(defaultSettings())).toBe(true);
+  });
+
+  it('keeps raw MPos with the mpos reference', () => {
+    const g = { ...defaultSettings().grid, reference: 'mpos' as const, signX: -1 as const, signY: -1 as const };
+    expect(holeMachinePos(g, 5, 3, { x: 999, y: 999 })).toEqual({ x: -200, y: -100 });
+    expect(holeMachinePos({ ...g, indexBase: 0, signX: 1, originX: 10 }, 2, 0)).toEqual({ x: 110, y: 0 });
+  });
+
+  it('maps the home corner to axis signs and back', () => {
+    expect(cornerSigns('bl')).toEqual({ signX: 1, signY: 1 });
+    expect(cornerSigns('br')).toEqual({ signX: -1, signY: 1 });
+    expect(cornerSigns('tl')).toEqual({ signX: 1, signY: -1 });
+    for (const c of ['bl', 'br', 'tl', 'tr'] as const) expect(gridCorner(cornerSigns(c))).toBe(c);
   });
 
   it('builds origin commands', () => {

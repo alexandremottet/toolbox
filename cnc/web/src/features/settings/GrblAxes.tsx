@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { AXIS_BIT, invertAxisCommands, parseGrblSettings, type Axis } from '@toolbox/cnc-core';
+import { AXIS_BIT, invertAxisCommands, type Axis } from '@toolbox/cnc-core';
 import { useMachine } from '../../shared/machine';
 
 const AXES: Axis[] = ['x', 'y', 'z'];
@@ -7,7 +6,7 @@ const AXES: Axis[] = ['x', 'y', 'z'];
 /** Axis direction stored in GRBL's EEPROM ($3 / $23), read from the `$$` dump in the console. */
 export function GrblAxes() {
   const m = useMachine();
-  const grbl = useMemo(() => parseGrblSettings(m.lines.filter((l) => l.dir === 'rx').map((l) => l.text)), [m.lines]);
+  const { grbl } = m;
   const dir = grbl[3];
   const homing = grbl[23];
   const can = m.up && m.connected && m.job.state === 'idle';

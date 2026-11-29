@@ -254,18 +254,26 @@ describe('gridOrigin node', () => {
     edges: [] as { id: string; source: string; target: string }[],
   });
   const linked = (g: ReturnType<typeof graph>) => ({ ...g, edges: [{ id: 'e', source: g.nodes[0]!.id, target: g.nodes[1]!.id }] });
+  const homed = () => ({ ...defaultSettings(), machineHome: { x: -300, y: -200 } });
 
   it('sets G54 on the hole plus fixture, then goes to X0 Y0', () => {
-    const r = compile(linked(graph({ holeX: 3, holeY: 2, fixture: 6 })), defaultSettings());
+    const r = compile(linked(graph({ holeX: 3, holeY: 2, fixture: 6 })), homed());
     expect(r.errors).toEqual([]);
-    expect(r.gcode).toContain('G10 L2 P1 X-87.5 Y-37.5\nG0 X0 Y0');
+    expect(r.gcode).toContain('G10 L2 P1 X-187.5 Y-137.5\nG0 X0 Y0');
   });
 
   it('accepts params and rejects an unknown fixture or a fractional hole', () => {
     const p = [{ key: 'hx', label: 'Trou X', default: 2 }];
-    expect(compile(linked(graph({ holeX: 'hx' })), defaultSettings(), { params: p }).gcode).toContain('G10 L2 P1 X-50 Y0');
-    expect(compile(linked(graph({ fixture: 9 })), defaultSettings()).errors[0]?.message).toMatch(/n°9 introuvable/);
-    expect(compile(linked(graph({ holeX: 1.5 })), defaultSettings()).errors[0]?.message).toMatch(/entier/);
+    expect(compile(linked(graph({ holeX: 'hx' })), homed(), { params: p }).gcode).toContain('G10 L2 P1 X-250 Y-200');
+    expect(compile(linked(graph({ fixture: 9 })), homed()).errors[0]?.message).toMatch(/n°9 introuvable/);
+    expect(compile(linked(graph({ holeX: 1.5 })), homed()).errors[0]?.message).toMatch(/entier/);
+  });
+
+  it('needs a recorded home with the home reference, not with raw MPos', () => {
+    expect(compile(linked(graph({})), defaultSettings()).errors[0]?.message).toMatch(/Home machine inconnu/);
+    const raw = defaultSettings();
+    raw.grid = { ...raw.grid, reference: 'mpos', signX: -1, signY: -1 };
+    expect(compile(linked(graph({ holeX: 3, holeY: 2 })), raw).gcode).toContain('G10 L2 P1 X-100 Y-50');
   });
 });
 

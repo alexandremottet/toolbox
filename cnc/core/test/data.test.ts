@@ -36,7 +36,7 @@ describe('data', () => {
       ],
     });
     expect(d.settings.safeZ).toBe(8);
-    expect(d.settings.grid).toMatchObject({ pitchX: 50, signX: 1, signY: -1 });
+    expect(d.settings.grid).toMatchObject({ reference: 'home', pitchX: 50, signX: 1, signY: 1 });
     expect(d.settings.fixtures).toEqual([]);
     expect(d.settings.probe.plateThickness).toBe(20);
     expect(d.projects).toEqual([]);

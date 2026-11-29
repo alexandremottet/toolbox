@@ -103,6 +103,7 @@ describe('keyboard shortcuts', () => {
     const h = setup(false);
     const data = await h.link.loadData!();
     data.data!.settings.keymap = [...defaultKeymap(), { id: newId(), code: 'KeyG', label: 'G', ctrl: false, shift: false, alt: false, meta: false, confirm: false, action: { kind: 'gridOrigin' } }];
+    data.data!.settings.machineHome = { x: -300, y: -200 };
     h.link.loadData = async () => data;
     render(<App link={h.link} />);
     await screen.findByText('Idle');
@@ -117,7 +118,7 @@ describe('keyboard shortcuts', () => {
     press('ArrowDown', 'ArrowDown');
     expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Équerre n°6');
     press('Enter', 'Enter');
-    expect(h.sent).toContainEqual({ t: 'send', lines: ['G10 L2 P1 X-87.5 Y-37.5', 'G53 G0 Z-1', 'G53 G0 X-87.5 Y-37.5'] });
+    expect(h.sent).toContainEqual({ t: 'send', lines: ['G10 L2 P1 X-187.5 Y-137.5', 'G53 G0 Z-1', 'G53 G0 X-187.5 Y-137.5'] });
     expect(screen.queryByTestId('grid-overlay')).not.toBeInTheDocument();
   });
 

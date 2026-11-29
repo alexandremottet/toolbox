@@ -7,6 +7,7 @@ import {
   findTemplate,
   formatNumber,
   gotoMachineXYCommands,
+  gridHomeMissing,
   paramValues,
   homeCommands,
   jogCommand,
@@ -184,7 +185,10 @@ export function KeyboardShortcuts() {
       switch (a.kind) {
         case 'jog':
           if (needs()) return;
-          act.jog(a.axis, a.dir);
+          {
+            const refused = act.jog(a.axis, a.dir);
+            if (refused) return say(refused);
+          }
           return say(`${a.axis.toUpperCase()}${sign(a.dir)} ${m.step} mm`);
         case 'step':
           return say(`Pas : ${m.cycleStep(a.dir)} mm`);
@@ -302,6 +306,7 @@ export function KeyboardShortcuts() {
       const { m, data } = live.current;
       const blocked = runBlocker(m);
       if (blocked) return blocked;
+      if (gridHomeMissing(data.settings)) return 'Home machine inconnu : faites un $H';
       const fixtureId = data.settings.fixtures[g.fix - 1]?.id ?? null;
       const pos = workOriginFromGrid(data.settings, { i: g.i, j: g.j, fixtureId });
       lastGrid.current = { i: g.i, j: g.j, fixtureId };

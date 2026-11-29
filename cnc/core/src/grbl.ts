@@ -93,6 +93,93 @@ export function invertAxisCommands(axis: Axis, dirMask: number, homingMask: numb
   return [`$3=${dirMask ^ b}`, `$23=${homingMask ^ b}`, '$$'];
 }
 
+const AXES: readonly Axis[] = ['x', 'y', 'z'];
+
+/** Axes whose limit switch is pressed, from a status `Pn:` field. */
+export function limitAxes(pins: string): Axis[] {
+  const up = pins.toUpperCase();
+  return AXES.filter((a) => up.includes(a.toUpperCase()));
+}
+
+/** Code of an `ALARM:N` line, else undefined. */
+export function alarmCode(line: string): number | undefined {
+  const m = /^ALARM:(\d+)/i.exec(line.trim());
+  return m ? Number(m[1]) : undefined;
+}
+
+/** Hard / soft limit: GRBL then ignores every line until a soft reset (0x18). */
+export const isCriticalAlarm = (code: number | undefined): boolean => code === 1 || code === 2;
+
+export interface JogGuardInput {
+  state?: MachineState;
+  /** Status `Pn:` field. */
+  pins: string;
+  /** Last ALARM code since GRBL booted. */
+  alarm?: number;
+  /** Direction of the last jog sent per axis. */
+  lastJog: Partial<Record<Axis, 1 | -1>>;
+  lastAxis?: Axis;
+  /** $23 homing direction mask, when read. */
+  homingMask?: number;
+}
+
+/** Direction that drives `axis` onto its switch: the last jog on it, else the homing side ($23), else unknown. */
+export function towardSwitch(axis: Axis, input: JogGuardInput): 1 | -1 | undefined {
+  const last = input.lastJog[axis];
+  if (last) return last;
+  if (input.homingMask !== undefined) return input.homingMask & AXIS_BIT[axis] ? -1 : 1;
+  return undefined;
+}
+
+/** Axes stuck on a switch: pressed limit pins, else the last jogged axis after a hard-limit alarm. */
+export function stuckAxes(input: JogGuardInput): Axis[] {
+  const pressed = limitAxes(input.pins);
+  if (pressed.length) return pressed;
+  return input.alarm === 1 && input.lastAxis ? [input.lastAxis] : [];
+}
+
+export type JogGuard = { ok: true; recover: boolean } | { ok: false; reason: string };
+
+const dirLabel = (a: Axis, d: 1 | -1) => `${a.toUpperCase()}${d > 0 ? '+' : '−'}`;
+
+/** Freeing move for each stuck axis, e.g. "X+" ("X" when the side is unknown). */
+export function freeingMoves(input: JogGuardInput): string[] {
+  return stuckAxes(input).map((a) => {
+    const t = towardSwitch(a, input);
+    return t ? dirLabel(a, t > 0 ? -1 : 1) : a.toUpperCase();
+  });
+}
+
+/** Whether a jog may run now: on a switch only the move away from it; `recover` = unlock GRBL first (see recoveryLines). */
+export function jogGuard(axis: Axis, dir: 1 | -1, input: JogGuardInput): JogGuard {
+  const stuck = stuckAxes(input);
+  if (stuck.length) {
+    if (!stuck.includes(axis)) return { ok: false, reason: `Fin de course : dégagez d’abord ${freeingMoves(input).join(', ')}` };
+    if (towardSwitch(axis, input) === dir) return { ok: false, reason: `Fin de course ${axis.toUpperCase()} : seul ${dirLabel(axis, dir > 0 ? -1 : 1)} dégage le capteur` };
+    return { ok: true, recover: true };
+  }
+  return { ok: true, recover: input.state === 'Alarm' || isCriticalAlarm(input.alarm) };
+}
+
+/**
+ * Lines sent before a recovery jog (after the soft reset a critical alarm needs). A pressed switch re-triggers ALARM:1 as it
+ * releases, so hard ($21) and soft ($20, position no longer trusted) limits stay off until it is free; `restore` re-enables them.
+ */
+export function recoveryLines(stuck: boolean, grbl: Record<number, number>): { lines: string[]; restore: string[] } {
+  const lines: string[] = [];
+  const restore: string[] = [];
+  if (stuck) {
+    for (const n of [21, 20]) {
+      if (grbl[n] === 1) {
+        lines.push(`$${n}=0`);
+        restore.push(`$${n}=1`);
+      }
+    }
+  }
+  lines.push('$X');
+  return { lines, restore };
+}
+
 /** Two-pass Z probe at current XY (relative moves), then Z0 = plate bottom and lift above the plate. */
 export function probeZCommands(p: ProbeSettings): string[] {
   return [

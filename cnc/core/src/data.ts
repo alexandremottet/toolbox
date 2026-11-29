@@ -27,7 +27,7 @@ export { newId };
 
 export function defaultSettings(): MachineSettings {
   return {
-    grid: { pitchX: 50, pitchY: 50, originX: 0, originY: 0, signX: -1, signY: -1, indexBase: 1, thread: 'M6' },
+    grid: { reference: 'home', pitchX: 50, pitchY: 50, originX: 0, originY: 0, signX: 1, signY: 1, indexBase: 1, thread: 'M6' },
     fixtures: [{ id: newId(), number: 6, name: 'Équerre n°6', dx: 12.5, dy: 12.5 }],
     probe: { plateThickness: 20, maxTravel: 30, feedFast: 100, feedSlow: 25, retract: 5 },
     jog: { steps: [0.1, 1, 10, 50], feedXY: 2000, feedZ: 500 },
@@ -144,6 +144,7 @@ function normalizeSettings(raw: unknown): MachineSettings {
   const steps = Array.isArray(j.steps) ? j.steps.flatMap((s) => (toNum(s) === undefined ? [] : [toNum(s)!])) : d.jog.steps;
   return {
     grid: {
+      reference: g.reference === 'mpos' || g.reference === 'home' ? g.reference : d.grid.reference,
       pitchX: num(g.pitchX, d.grid.pitchX),
       pitchY: num(g.pitchY, d.grid.pitchY),
       originX: num(g.originX, d.grid.originX),
@@ -153,6 +154,7 @@ function normalizeSettings(raw: unknown): MachineSettings {
       indexBase: g.indexBase === 0 || g.indexBase === 1 ? g.indexBase : d.grid.indexBase,
       thread: str(g.thread, d.grid.thread),
     },
+    ...(vec2(r.machineHome) ? { machineHome: vec2(r.machineHome) } : {}),
     fixtures,
     probe: {
       plateThickness: num(p.plateThickness, d.probe.plateThickness),

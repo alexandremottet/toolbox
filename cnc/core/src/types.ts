@@ -8,14 +8,23 @@ export interface Vec2 {
 
 /* ---------- machine settings ---------- */
 
-/** Holes of the bed grid; machine XY of hole (i, j) = origin + sign · (index − indexBase) · pitch. */
+export type GridReference = 'home' | 'mpos';
+/** Corner of the bed where the machine homes, seen from the front (X+ right, Y+ back). */
+export type HomeCorner = 'bl' | 'br' | 'tl' | 'tr';
+
+/**
+ * Holes of the bed grid. reference 'home': MPos = home + sign · (origin + (index − indexBase) · pitch).
+ * reference 'mpos': MPos = origin + sign · (index − indexBase) · pitch.
+ */
 export interface GridSettings {
+  /** 'home': origin is the distance from the homing position (machineHome), whatever G54 is; 'mpos': origin is raw MPos. */
+  reference: GridReference;
   pitchX: number;
   pitchY: number;
-  /** Machine coords (MPos) of hole (indexBase, indexBase). */
+  /** Hole (indexBase, indexBase): distance from home ('home') or MPos ('mpos'). */
   originX: number;
   originY: number;
-  /** Direction holes are counted in machine space (GRBL usually homes to max, so −1). */
+  /** Direction holes are counted in machine space: +1 when home is on the min side (left / front). */
   signX: 1 | -1;
   signY: 1 | -1;
   indexBase: 0 | 1;
@@ -48,6 +57,8 @@ export interface JogSettings {
 
 export interface MachineSettings {
   grid: GridSettings;
+  /** MPos where the last homing cycle ended, kept across sessions; grid 'home' reference. */
+  machineHome?: Vec2;
   fixtures: Fixture[];
   probe: ProbeSettings;
   jog: JogSettings;

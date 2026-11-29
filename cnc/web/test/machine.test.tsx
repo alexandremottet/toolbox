@@ -62,6 +62,53 @@ describe('machine panel', () => {
     expect(sent).toContainEqual({ t: 'send', lines: ['$3=1', '$23=2', '$$'] });
   });
 
+  it('jogs off a hard limit: reset, limits off, unlock, then restores them once the switch is free', async () => {
+    const user = userEvent.setup();
+    const { link, sent, emit } = fakeLink();
+    render(<App link={link} />);
+    await user.click(await screen.findByRole('button', { name: 'Machine' }));
+    await screen.findByText('Idle');
+    await user.click(screen.getByRole('button', { name: 'Jog X−' }));
+    act(() => {
+      emit({ t: 'line', dir: 'rx', text: 'ALARM:1' });
+      emit({ t: 'status', raw: '<Alarm|MPos:-1.000,2.000,3.000|FS:0,0|Pn:X>' });
+    });
+    expect(await screen.findByText(/seul X\+ est permis/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Jog X−' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Jog Y+' })).toBeDisabled();
+    sent.length = 0;
+    await user.click(screen.getByRole('button', { name: 'Jog X+' }));
+    expect(sent).toEqual([{ t: 'realtime', cmd: 'reset' }]);
+    act(() => emit({ t: 'line', dir: 'rx', text: "Grbl 1.1h ['$' for help]" }));
+    expect(sent).toContainEqual({ t: 'send', lines: ['$$'] });
+    act(() => {
+      emit({ t: 'line', dir: 'rx', text: '$20=1' });
+      emit({ t: 'line', dir: 'rx', text: '$21=1' });
+    });
+    expect(sent).toContainEqual({ t: 'send', lines: ['$21=0', '$20=0', '$X', '$J=G91 G21 X1 F2000'] });
+    expect(screen.getByText(/Limites coupées/)).toBeInTheDocument();
+    act(() => emit({ t: 'status', raw: '<Jog|MPos:0.000,2.000,3.000|FS:0,0>' }));
+    expect(sent).not.toContainEqual({ t: 'send', lines: ['$21=1', '$20=1'] });
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:0.000,2.000,3.000|FS:0,0>' }));
+    expect(sent).toContainEqual({ t: 'send', lines: ['$21=1', '$20=1'] });
+  });
+
+  it('records the homing position and uses it for the grid', async () => {
+    const user = userEvent.setup();
+    const { link, emit } = fakeLink();
+    render(<App link={link} />);
+    await user.click(await screen.findByRole('button', { name: 'Machine' }));
+    await screen.findByText('Idle');
+    expect(screen.getByText(/Home machine inconnu/)).toBeInTheDocument();
+    act(() => emit({ t: 'status', raw: '<Home|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
+    expect(await screen.findByTestId('grid-pos')).toHaveTextContent('MPos X-300.000 Y-200.000');
+    expect(screen.queryByText(/Home machine inconnu/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Réglages' }));
+    await user.click(screen.getByRole('radio', { name: 'Home avant droit' }));
+    expect(screen.getByRole('radio', { name: 'Home avant droit' })).toHaveAttribute('aria-checked', 'true');
+  });
+
   it('disables jog while disconnected', async () => {
     const user = userEvent.setup();
     const { link } = fakeLink({ connected: false, lastStatus: undefined });

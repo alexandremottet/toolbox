@@ -2,7 +2,7 @@
 import { formatNumber as f, gcodeComment } from './format';
 import { FormulaError, builtinScope, paramValues, resolveNumeric } from './formula';
 import { probeZCommands } from './grbl';
-import { setWorkOriginXYCommands, workOriginFromGrid } from './grid';
+import { gridHomeMissing, setWorkOriginXYCommands, workOriginFromGrid } from './grid';
 import { NODE_SPECS } from './nodes';
 import type {
   CompileResult,
@@ -234,6 +234,10 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
         const fx = fixture === 0 ? undefined : settings.fixtures.find((x) => x.number === fixture);
         if (fixture !== 0 && !fx) {
           errors.push({ nodeId: node.id, message: `Équerre n°${fixture} introuvable (Réglages → équerres).` });
+          break;
+        }
+        if (gridHomeMissing(settings)) {
+          errors.push({ nodeId: node.id, message: 'Home machine inconnu : faites une prise d’origine ($H) machine connectée pour l’enregistrer.' });
           break;
         }
         toSafe();

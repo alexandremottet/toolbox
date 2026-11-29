@@ -6,6 +6,7 @@ import { useToast } from '../../shared/ui/Toast';
 import { NumberInput } from '../../shared/ui/NumberInput';
 import { useMachine } from '../../shared/machine';
 import { GrblAxes } from './GrblAxes';
+import { HomeCornerPicker } from './HomeCornerPicker';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -34,6 +35,7 @@ export function SettingsPage() {
   const grid = (patch: Partial<MachineSettings['grid']>) => set((x) => ({ ...x, grid: { ...x.grid, ...patch } }));
   const probe = (patch: Partial<MachineSettings['probe']>) => set((x) => ({ ...x, probe: { ...x.probe, ...patch } }));
   const jog = (patch: Partial<MachineSettings['jog']>) => set((x) => ({ ...x, jog: { ...x.jog, ...patch } }));
+  const home = s.grid.reference === 'home';
   const fixture = (id: string, patch: Partial<Fixture>) => set((x) => ({ ...x, fixtures: x.fixtures.map((f) => (f.id === id ? { ...f, ...patch } : f)) }));
 
   const importFile = async (f: File) => {
@@ -51,20 +53,17 @@ export function SettingsPage() {
         <h2 className="panel-header -mx-3">Grille du plateau</h2>
         <Num label="Pas X" value={s.grid.pitchX} step={0.1} onChange={(n) => grid({ pitchX: n })} />
         <Num label="Pas Y" value={s.grid.pitchY} step={0.1} onChange={(n) => grid({ pitchY: n })} />
-        <Num label="Origine X (MPos)" value={s.grid.originX} step={0.1} onChange={(n) => grid({ originX: n })} />
-        <Num label="Origine Y (MPos)" value={s.grid.originY} step={0.1} onChange={(n) => grid({ originY: n })} />
-        <Row label="Sens X">
-          <select className="tfield" aria-label="Sens X" value={s.grid.signX} onChange={(e) => grid({ signX: Number(e.target.value) as 1 | -1 })}>
-            <option value={1}>+1</option>
-            <option value={-1}>−1</option>
-          </select>
+        <Row label="Grille depuis le home machine">
+          <input type="checkbox" aria-label="Grille depuis le home machine" checked={home} onChange={(e) => grid({ reference: e.target.checked ? 'home' : 'mpos' })} />
         </Row>
-        <Row label="Sens Y">
-          <select className="tfield" aria-label="Sens Y" value={s.grid.signY} onChange={(e) => grid({ signY: Number(e.target.value) as 1 | -1 })}>
-            <option value={1}>+1</option>
-            <option value={-1}>−1</option>
-          </select>
-        </Row>
+        <p className="-mt-2 text-xs text-c-muted">
+          {s.grid.reference === 'home'
+            ? `Trous mesurés depuis la position de fin de prise d’origine (${s.machineHome ? `MPos X${s.machineHome.x} Y${s.machineHome.y}` : 'pas encore enregistrée : faites un $H'}), quelle que soit l’origine pièce G54.`
+            : 'Origine en coordonnées machine brutes.'}
+        </p>
+        <HomeCornerPicker grid={s.grid} onChange={grid} />
+        <Num label={home ? 'Distance home → 1er trou X' : 'Origine X (MPos)'} value={s.grid.originX} step={0.1} onChange={(n) => grid({ originX: n })} />
+        <Num label={home ? 'Distance home → 1er trou Y' : 'Origine Y (MPos)'} value={s.grid.originY} step={0.1} onChange={(n) => grid({ originY: n })} />
         <Row label="Premier index">
           <select className="tfield" aria-label="Premier index" value={s.grid.indexBase} onChange={(e) => grid({ indexBase: Number(e.target.value) as 0 | 1 })}>
             <option value={0}>0</option>

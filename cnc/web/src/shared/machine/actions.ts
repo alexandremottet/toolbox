@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { homeCommands, jogCommand, probeZCommands, unlockCommands, zeroHereCommands, type Axis } from '@toolbox/cnc-core';
+import { homeCommands, probeZCommands, unlockCommands, zeroHereCommands, type Axis } from '@toolbox/cnc-core';
 import { useData } from '../data';
 import { useMachine } from './MachineProvider';
 
@@ -7,19 +7,17 @@ import { useMachine } from './MachineProvider';
 export function useMachineActions() {
   const m = useMachine();
   const { data } = useData();
-  const { jog, probe } = data.settings;
-  const { sendLines, step } = m;
+  const { probe } = data.settings;
+  const { sendLines, jog } = m;
   return useMemo(
     () => ({
-      jog(axis: Axis, dir: 1 | -1) {
-        const cmd = jogCommand({ [axis]: dir * step }, axis === 'z' ? jog.feedZ : jog.feedXY);
-        if (cmd) sendLines([cmd]);
-      },
+      /** Returns why the jog was refused, else null. */
+      jog,
       home: () => sendLines(homeCommands()),
       unlock: () => sendLines(unlockCommands()),
       probe: () => sendLines(probeZCommands(probe)),
       zero: (axes: Axis[]) => sendLines(zeroHereCommands(axes)),
     }),
-    [sendLines, step, jog.feedXY, jog.feedZ, probe],
+    [sendLines, jog, probe],
   );
 }

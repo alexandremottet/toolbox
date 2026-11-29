@@ -8,7 +8,11 @@ G-code templates built from blocks, a bed grid, and GRBL 1.1 control over USB, f
 
 ## Grid and origin
 
-Réglages → grille: the MPos of hole (base, base), the pitch, the sign of each axis and the index base. An équerre is a fixture with a signed offset (dx, dy). Machine → "Origine depuis la grille" with hole X, hole Y and a fixture sends `G10 L2 P1 X… Y…` (work offset G54). In a template, the "Origine grille" block does the same inside the program (hole X, hole Y, fixture number, 0 = none; formulas allowed, so they can be launch params), then rapids to X0 Y0.
+Réglages → grille: the pitch, the index base, and the corner of the bed where the machine homes (click it on the square; holes are counted away from it, which gives the axis signs). With "Grille depuis le home machine" on (default), hole positions are distances from the homing position, recorded after each `$H` and kept in the data, so the grid never depends on G54; off, the origin is the raw MPos of hole (base, base). An équerre is a fixture with a signed offset (dx, dy). Machine → "Origine depuis la grille" with hole X, hole Y and a fixture sends `G10 L2 P1 X… Y…` (work offset G54). In a template, the "Origine grille" block does the same inside the program (hole X, hole Y, fixture number, 0 = none; formulas allowed, so they can be launch params), then rapids to X0 Y0.
+
+## Off a limit switch
+
+Jog works in alarm. On a pressed switch (`Pn:X`…, or the last jogged axis after `ALARM:1`) only the move away from it is allowed: the side is the last jog direction on that axis, else the homing side (`$23`). The jog soft-resets GRBL if the alarm needs it, turns hard and soft limits off (`$21=0`, `$20=0`) while the switch is pressed, unlocks (`$X`), jogs, and turns them back on once the machine is Idle with no switch pressed ("Réactiver maintenant" does it by hand).
 
 ## USB from the browser
 

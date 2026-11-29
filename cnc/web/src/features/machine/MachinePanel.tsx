@@ -2,6 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   compile,
   describeResponse,
+  freeingMoves,
+  gridHomeMissing,
+  isCriticalAlarm,
+  stuckAxes,
   paramValues,
   gotoMachineXYCommands,
   setWorkOriginXYCommands,
@@ -135,11 +139,24 @@ function Controls() {
   const { jog } = data.settings;
   const { step, setStep } = m;
   const can = m.up && m.connected;
-  const pad = (label: string, axis: Axis, dir: 1 | -1) => (
-    <button className={bigBtn} disabled={!can} aria-label={`Jog ${label}`} onClick={() => act.jog(axis, dir)}>
-      {label}
-    </button>
-  );
+  const [refused, setRefused] = useState('');
+  const pad = (label: string, axis: Axis, dir: 1 | -1) => {
+    const g = m.jogCheck(axis, dir);
+    const freeing = g.ok && g.recover && stuck.includes(axis);
+    return (
+      <button
+        className={`${bigBtn} ${freeing ? '!border-c-accent !text-c-accent' : ''}`}
+        disabled={!can || !g.ok}
+        title={g.ok ? undefined : g.reason}
+        aria-label={`Jog ${label}`}
+        onClick={() => setRefused(act.jog(axis, dir) ?? '')}
+      >
+        {label}
+      </button>
+    );
+  };
+  const stuck = stuckAxes(m.jogInput);
+  const alarm = m.status?.state === 'Alarm' || isCriticalAlarm(m.alarm);
   return (
     <section className="panel flex flex-col gap-3 p-2" aria-label="Pilotage">
       <div className="flex flex-wrap items-center gap-2">
@@ -160,6 +177,22 @@ function Controls() {
           Déverrouiller ($X)
         </button>
       </div>
+      {can && (stuck.length > 0 || alarm) && (
+        <p role="alert" className="border border-c-alarm bg-c-alarm/10 px-2 py-1 text-sm text-c-alarm">
+          {stuck.length > 0
+            ? `Fin de course ${stuck.map((a) => a.toUpperCase()).join(', ')} : seul ${freeingMoves(m.jogInput).join(', ')} est permis, le jog déverrouille la machine.`
+            : `Machine en alarme${m.alarm ? ` (${describeResponse(`ALARM:${m.alarm}`)})` : ''} : le jog déverrouille () puis bouge.`}
+        </p>
+      )}
+      {m.limitsOff.length > 0 && (
+        <p className="flex flex-wrap items-center gap-2 border border-c-line px-2 py-1 text-xs text-c-muted">
+          Limites coupées pour dégager le capteur ({m.limitsOff.join(' ')} au relâchement).
+          <button className="tbtn ml-auto" disabled={!can} onClick={m.restoreLimits}>
+            Réactiver maintenant
+          </button>
+        </p>
+      )}
+      {refused && <p className="text-sm text-c-alarm">{refused}</p>}
       <div className="flex items-center justify-center gap-6">
         <div className="grid grid-cols-3 gap-1">
           <span />
@@ -208,6 +241,7 @@ function GridOrigin() {
   const [fixtureId, setFixtureId] = useState('');
   const can = m.up && m.connected;
   const pos = workOriginFromGrid(settings, { i, j, fixtureId: fixtureId || null });
+  const missing = gridHomeMissing(settings);
   return (
     <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Origine depuis la grille">
       <h2 className="panel-header -mx-2">Origine depuis la grille</h2>
@@ -232,11 +266,19 @@ function GridOrigin() {
       <p className="font-mono text-sm" data-testid="grid-pos">
         MPos X{fmt(pos.x)} Y{fmt(pos.y)}
       </p>
+      <p className="text-xs text-c-muted">
+        {settings.grid.reference === 'home'
+          ? settings.machineHome
+            ? `Depuis le home machine (MPos X${fmt(settings.machineHome.x)} Y${fmt(settings.machineHome.y)}), quelle que soit l’origine pièce.`
+            : ''
+          : 'Depuis les MPos brutes (Réglages → grille).'}
+      </p>
+      {missing && <p className="text-sm text-c-alarm">Home machine inconnu : faites une prise d’origine () pour l’enregistrer.</p>}
       <div className="flex flex-wrap gap-2">
-        <button className="tbtn-accent" disabled={!can} onClick={() => m.sendLines(setWorkOriginXYCommands(pos))}>
+        <button className="tbtn-accent" disabled={!can || missing} onClick={() => m.sendLines(setWorkOriginXYCommands(pos))}>
           Définir l’origine XY
         </button>
-        <button className="tbtn" disabled={!can} onClick={() => m.sendLines(gotoMachineXYCommands(pos))}>
+        <button className="tbtn" disabled={!can || missing} onClick={() => m.sendLines(gotoMachineXYCommands(pos))}>
           Aller à
         </button>
       </div>
