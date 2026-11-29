@@ -1,5 +1,14 @@
 ---
 '@toolbox/b-analysis': minor
+'@toolbox/b-analysis-analyzer': minor
+'@toolbox/b-analysis-cli': minor
+'@toolbox/b-analysis-collector': minor
+'@toolbox/b-analysis-core': minor
+'@toolbox/b-analysis-fmp': minor
+'@toolbox/b-analysis-methods': minor
+'@toolbox/b-analysis-quant': minor
+'@toolbox/b-analysis-store': minor
+'@toolbox/b-analysis-ui': minor
 '@toolbox/desktop': minor
 ---
 

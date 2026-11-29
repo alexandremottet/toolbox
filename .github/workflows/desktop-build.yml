@@ -1,11 +1,13 @@
-# Desktop builds (Windows / macOS / Linux) of the CNC app or the all-in-one Toolbox shell.
+# Desktop builds (Windows / macOS / Linux), manual only.
+# Run from a release tag ("Use workflow from" → @toolbox/cnc@x.y.z): the app comes from the tag and the files go to its GitHub Release.
+# Run from a branch: the "app" input is used and the files stay as workflow artifacts.
 name: Desktop build
 
 on:
   workflow_dispatch:
     inputs:
       app:
-        description: "cnc = CNC seule, all = Toolbox complète"
+        description: "Depuis une branche : cnc = CNC seule, all = Toolbox complète (ignoré depuis un tag)"
         type: choice
         options: [cnc, all]
         default: cnc
@@ -14,23 +16,39 @@ on:
         type: choice
         options: [windows, all]
         default: windows
-  push:
-    tags: ["v*"]
 
 concurrency:
   group: desktop-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # Manual runs default to Windows only; tags build every OS.
+  # App from the tag (@toolbox/desktop = all) or from the input; Windows only unless os = all.
   plan:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      app: ${{ steps.app.outputs.app }}
     steps:
+      - uses: actions/checkout@v4
+
+      - id: app
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
+          INPUT: ${{ inputs.app }}
+        run: |
+          if [ "$REF_TYPE" != "tag" ]; then echo "app=$INPUT" >> "$GITHUB_OUTPUT"; exit 0; fi
+          node --input-type=module -e "
+            import { apps } from './desktop/shell/scripts/lib.mjs';
+            const pkg = process.env.TAG.replace(/@[^@]+$/, '');
+            const app = pkg === '@toolbox/desktop' ? 'all' : apps.find((a) => a.package === pkg)?.id;
+            if (!app) { console.error('Tag sans app de bureau : ' + process.env.TAG); process.exit(1); }
+            console.log('app=' + app);
+          " >> "$GITHUB_OUTPUT"
+
       - id: m
         env:
-          ALL: ${{ github.event_name == 'push' || inputs.os == 'all' }}
+          ALL: ${{ inputs.os == 'all' }}
         run: |
           win='{"os":"windows-latest","name":"windows"}'
           if [ "$ALL" = "true" ]; then
@@ -39,14 +57,36 @@ jobs:
             echo "matrix={\"include\":[$win]}" >> "$GITHUB_OUTPUT"
           fi
 
-  build:
+  # Tests on Linux, so the time-limited Windows runner only builds.
+  test:
     needs: plan
+    runs-on: ubuntu-latest
+    env:
+      APP: ${{ needs.plan.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Tests
+        run: |
+          if [ "$APP" = "all" ]; then pnpm test; else pnpm --filter "./$APP/*" test; fi
+
+  build:
+    needs: [plan, test]
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     env:
-      APP: ${{ inputs.app || 'cnc' }}
+      APP: ${{ needs.plan.outputs.app }}
     steps:
       - uses: actions/checkout@v4
 
@@ -71,12 +111,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Tests (CNC)
-        run: pnpm --filter "./cnc/*" test
-
-      - name: Build CNC app
-        if: env.APP == 'cnc'
-        run: pnpm desktop:app build cnc
+      - name: Build app
+        if: env.APP != 'all'
+        run: pnpm desktop:app build ${{ env.APP }}
 
       - name: Build Toolbox (all apps)
         if: env.APP == 'all'
@@ -104,3 +141,27 @@ jobs:
             desktop/shell/src-tauri/target/release/bundle/**/*.deb
             desktop/shell/src-tauri/target/release/bundle/**/*.AppImage
             *-windows-portable.zip
+
+
+  # Run from a tag: attach the files to that tag's GitHub Release (created by the Release workflow, or here if missing).
+  publish:
+    needs: build
+    if: ${{ !cancelled() && github.ref_type == 'tag' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          mapfile -t files < <(find dist -type f \( -name '*.msi' -o -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' -o -name '*-portable.zip' \))
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::Aucun fichier à publier"; exit 1; fi
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || gh release create "$TAG" --repo "$REPO" --title "$TAG" --notes "$TAG" --verify-tag
+          gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
