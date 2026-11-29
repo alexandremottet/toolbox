@@ -1,5 +1,11 @@
 # @toolbox/desktop
 
+## 0.3.0
+
+### Minor Changes
+
+- c83d92c: add jog options
+
 ## 0.2.1
 
 ### Patch Changes
