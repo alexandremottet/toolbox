@@ -64,7 +64,7 @@ export function GaugePanel({ project, result, onChange }: Props) {
           ))}
           {result.holeColumnX !== null && (
             <p className="text-xs text-c-muted">
-              Vis du patron : colonne X = {result.holeColumnX} mm, rangée Y = {result.holeRowY} mm (grille, trou de référence en 0, 0).
+              Vis du patron : colonne X = {result.holeColumnX} mm, rangée Y = {result.holeRowY} mm (plan). Leur croisement est l’origine des programmes.
             </p>
           )}
           <button className="tbtn-accent self-start" onClick={() => downloadBytes(`${base}-patron.3mf`, gauge3mf(result.pieces, g.thickness), 'model/3mf')}>

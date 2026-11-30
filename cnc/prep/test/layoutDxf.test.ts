@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDxf } from '@toolbox/cnc-stock';
-import { derive, layoutDxf, placeMarks } from '../src/shared/prep';
+import { derive, layoutDxf, placeMarks, pointingAnchor } from '../src/shared/prep';
 import { seededProject } from './helpers';
 
 describe('layout DXF', () => {
@@ -15,12 +15,13 @@ describe('layout DXF', () => {
     expect(m!.label).toBe('Plaque #1  X120 Y-10 R90');
   });
 
-  it('flags a part without a known origin and exports stock + part', () => {
+  it('flags a part without a known origin and exports stock + part from the jig corner hole', () => {
     const p = seededProject();
     const d = derive(p);
+    expect(pointingAnchor(p, d.stock)).toEqual({ x: -100, y: -100 });
     expect(placeMarks(p, d)[0]!.label).toContain('(coin boite)');
     const r = parseDxf(layoutDxf(p, d));
-    expect(r.bbox).toEqual({ minX: -60, minY: -60, maxX: 160, maxY: 110 });
+    expect(r.bbox).toEqual({ minX: 40, minY: 40, maxX: 260, maxY: 210 });
     expect(r.contours.length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -1,6 +1,7 @@
 import { type PointingMeta, type Template, type TemplateOrigin, compile, defaultSettings, exportProgramFile, exportProjectFile, paramValues, parseProgramFile, type Project } from '@toolbox/cnc-core';
 import { type Rect, type Vec2, pointingTemplate } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../data';
+import { gaugeFor } from './derive';
 import type { Screw } from '@toolbox/cnc-stock';
 
 /** Preview settings: defaultSettings alone has no known machine home, which the compiler rejects. */
@@ -22,14 +23,25 @@ export const screwsSignature = (screws: Screw[]): string =>
     .sort()
     .join(';');
 
-export function buildPointing(project: PrepProject, screws: Vec2[]): Template {
+/** Work origin of the grid programs: the hole at the jig corner (jig screw column × row), present or not; plan (0, 0) otherwise. */
+export function pointingAnchor(project: PrepProject, stock: Rect | null): Vec2 {
+  const g = project.stockMode === 'grid' ? gaugeFor(project, stock) : null;
+  return g && g.holeColumnX !== null && g.holeRowY !== null ? { x: g.holeColumnX, y: g.holeRowY } : { x: 0, y: 0 };
+}
+
+const from = (o: Vec2) => (v: Vec2): Vec2 => ({ x: v.x - o.x, y: v.y - o.y });
+
+/** Screws and jig anchor the stored program was built from. */
+export const pointingKey = (screws: Screw[], anchor: Vec2): string => `${screwsSignature(screws)}@${anchor.x},${anchor.y}`;
+
+export function buildPointing(project: PrepProject, screws: Vec2[], anchor: Vec2): Template {
   const p = project.pointing;
-  return pointingTemplate(screws, {
+  return pointingTemplate(screws.map(from(anchor)), {
     name: 'Pointage vis brut',
     thickness: project.params.thickness,
     depth: p.depth,
     drillDiameter: p.drillDiameter,
-    referenceHole: { i: p.refI, j: p.refJ },
+    origin: 'current',
   });
 }
 
@@ -45,11 +57,12 @@ const originOf = (p: PrepProject, generatedAt: number, sourceKey: string): Templ
 /** Pointing program file for the CNC app: kind 'pointing', origin and meta (stock, screws, reference hole). */
 export function pointingProgramFile(p: PrepProject, t: Template, screws: Vec2[], stock: Rect | null): string {
   const pt = p.pointing;
+  const rel = from(pointingAnchor(p, stock));
   const meta: PointingMeta = {
     refHole: { i: pt.refI, j: pt.refJ },
     thickness: p.params.thickness,
-    stock: stock ? { x: stock.x, y: stock.y, w: stock.w, h: stock.h } : { x: 0, y: 0, w: 0, h: 0 },
-    screws: screws.map((s) => ({ x: s.x, y: s.y })),
+    stock: stock ? { ...rel(stock), w: stock.w, h: stock.h } : { x: 0, y: 0, w: 0, h: 0 },
+    screws: screws.map(rel),
     pitch: p.params.pitch,
   };
   return exportProgramFile({ ...t, kind: 'pointing', origin: originOf(p, pt.generatedAt || t.updatedAt, pt.sourceKey) }, meta);

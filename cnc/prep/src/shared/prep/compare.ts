@@ -2,7 +2,7 @@ import { newId } from '@toolbox/cnc-core';
 import { type Job, type JobComparison, type Screw, type SharedDrilling, type SharedMode, compareJobs, sharedDrilling } from '@toolbox/cnc-stock';
 import { defaultFixing, type PrepProject, type StockParams } from '../data';
 import { derive, fixingOptions, screwKey } from './derive';
-import { buildPointing, screwsSignature } from './program';
+import { buildPointing, pointingAnchor, pointingKey } from './program';
 
 /** Grid job of a project: placed instances, its stock and the screws derive chose. */
 export function jobOf(p: PrepProject): Job {
@@ -45,7 +45,7 @@ export function sameGauge(a: PrepProject, b: PrepProject, c: JobComparison): boo
 }
 
 /** Writes the screw set so derive yields exactly it; pointing marked stale, or replaced by `pointing`. */
-export function withScrews(p: PrepProject, screws: Screw[], otherId: string, pointing: PrepProject['templates'][number] | null): PrepProject {
+export function withScrews(p: PrepProject, screws: Screw[], otherId: string, pointing: PrepProject['templates'][number] | null, key = ''): PrepProject {
   const keys = new Set(screws.map(screwKey));
   const q: PrepProject = { ...p, fixing: p.fixing.kind === 'none' ? defaultFixing() : p.fixing, sharedWith: { projectId: otherId, sameDrilling: true } };
   const next: PrepProject =
@@ -56,12 +56,14 @@ export function withScrews(p: PrepProject, screws: Screw[], otherId: string, poi
   return {
     ...next,
     templates: [...next.templates.filter((t) => t.id !== next.pointing.templateId), pointing],
-    pointing: { ...next.pointing, templateId: pointing.id, sourceKey: screwsSignature(screws) },
+    pointing: { ...next.pointing, templateId: pointing.id, sourceKey: key },
   };
 }
 
 /** Both projects get the shared screws; with `program`, one pointing program built from A, a copy in each. */
 export function applyShared(a: PrepProject, b: PrepProject, screws: Screw[], program: boolean): [PrepProject, PrepProject] {
-  const t = program ? buildPointing(a, screws) : null;
-  return [withScrews(a, screws, b.id, t), withScrews(b, screws, a.id, t && { ...t, id: newId() })];
+  const anchor = pointingAnchor(a, derive(a).stock);
+  const t = program ? buildPointing(a, screws, anchor) : null;
+  const key = pointingKey(screws, anchor);
+  return [withScrews(a, screws, b.id, t, key), withScrews(b, screws, a.id, t && { ...t, id: newId() }, key)];
 }

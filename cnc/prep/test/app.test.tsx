@@ -151,6 +151,7 @@ describe('prep app', () => {
     const [ncName, nc] = vi.mocked(dl.downloadText).mock.calls[0]!;
     expect(ncName).toMatch(/pointage\.nc$/);
     expect(nc).toContain('M0');
+    expect(nc).not.toMatch(/G10|G92/);
     await user.click(screen.getByRole('button', { name: '6 Programmes' }));
     await user.click(screen.getByRole('button', { name: 'Exporter vers CNC' }));
     const [name, text] = vi.mocked(dl.downloadText).mock.calls[1]!;
@@ -159,7 +160,7 @@ describe('prep app', () => {
     expect(proj.id).toBe('proj1');
     expect(proj.name).toBe('Test prépa');
     expect(proj.templates).toHaveLength(1);
-    expect(proj.templates[0]!.params.map((p) => p.key)).toEqual(expect.arrayContaining(['holeX', 'holeY']));
+    expect(proj.templates[0]!.params.map((p) => p.key)).toEqual(['depth']);
   });
 
   it('opens the embedded template editor', async () => {

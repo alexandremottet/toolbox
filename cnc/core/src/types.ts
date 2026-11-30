@@ -241,7 +241,7 @@ export interface Template {
   importedAt?: number;
 }
 
-/** Stock and screws a pointing program was generated for (prep grid coordinates). */
+/** Stock and screws a pointing program was generated for, in mm from the reference hole (jig corner hole). */
 export interface PointingMeta {
   refHole: { i: number; j: number };
   thickness: number;

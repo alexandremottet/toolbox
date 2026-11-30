@@ -2,8 +2,10 @@ import { PROGRAM_FILE_EXT } from '@toolbox/cnc-core';
 import type { Screw } from '@toolbox/cnc-stock';
 import { MAX_OVERSHOOT, clampDepth, type Rect } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../../shared/data';
-import { buildPointing, compileNc, pointingProgramFile, screwsSignature } from '../../shared/prep';
+import { buildPointing, compileNc, pointingAnchor, pointingKey, pointingProgramFile } from '../../shared/prep';
 import { ConfirmButton, Field, Section, downloadText, safeName } from '../../shared/ui';
+
+const sign = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
 interface Props {
   project: PrepProject;
@@ -16,13 +18,18 @@ interface Props {
 export function PointingPanel({ project, screws, stock, onChange, onEdit }: Props) {
   const pt = project.pointing;
   const tpl = project.templates.find((t) => t.id === pt.templateId);
-  const sig = screwsSignature(screws);
+  const anchor = pointingAnchor(project, stock);
+  const sig = pointingKey(screws, anchor);
+  const pitch = project.params.pitch;
+  const holes = screws
+    .map((s) => ({ i: Math.round((s.x - anchor.x) / pitch), j: Math.round((s.y - anchor.y) / pitch) }))
+    .sort((a, b) => a.j - b.j || a.i - b.i);
   const stale = !!tpl && pt.sourceKey !== sig;
   const maxDepth = project.params.thickness + MAX_OVERSHOOT;
   const setP = (patch: Partial<typeof pt>) => onChange((p) => ({ ...p, pointing: { ...p.pointing, ...patch } }));
 
   const generate = () => {
-    const t = buildPointing(project, screws);
+    const t = buildPointing(project, screws, anchor);
     onChange((p) => ({
       ...p,
       templates: [...p.templates.filter((x) => x.id !== p.pointing.templateId), t],
@@ -60,9 +67,15 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
           hint={`Pointage puis perçage à la main. Max ${maxDepth} mm (épaisseur + ${MAX_OVERSHOOT} mm, pas de martyr)`}
         />
         <Field label="Ø perçage" value={pt.drillDiameter} min={0.5} onChange={(n) => setP({ drillDiameter: n })} />
-        <Field label="Trou de référence i (holeX)" unit="" value={pt.refI} step={1} onChange={(n) => setP({ refI: Math.round(n) })} />
-        <Field label="Trou de référence j (holeY)" unit="" value={pt.refJ} step={1} onChange={(n) => setP({ refJ: Math.round(n) })} />
-        <p className="text-xs text-c-muted">Le trou (0, 0) du plan est le trou de référence. Dans l’appli CNC, saisir holeX = {pt.refI} et holeY = {pt.refJ} au lancement.</p>
+        <Field label="Trou de l’angle du patron, colonne" unit="" value={pt.refI} step={1} onChange={(n) => setP({ refI: Math.round(n) })} />
+        <Field label="Trou de l’angle du patron, rangée" unit="" value={pt.refJ} step={1} onChange={(n) => setP({ refJ: Math.round(n) })} />
+        <p className="text-xs text-c-muted">
+          Origine (cercle rouge) : le trou à l’angle du patron, au croisement de sa colonne et de sa rangée de vis, patron posé ou non. Dans l’appli CNC : aller sur le trou {pt.refI}·{pt.refJ}, y définir
+          l’origine pièce X Y (Z sur le dessus du brut), puis lancer le pointage. Le programme ne touche pas à l’origine.
+        </p>
+        <p className="text-xs" data-testid="pointing-holes">
+          Vis, en trous depuis l’origine : {holes.map((h) => `${sign(h.i)}·${sign(h.j)}`).join('  ')}
+        </p>
         {tpl ? (
           <ConfirmButton className="tbtn self-start" question="Remplacer le programme (modifications perdues) ?" onConfirm={generate}>
             Régénérer le programme de pointage
@@ -72,7 +85,7 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
             Générer le programme de pointage
           </button>
         )}
-        {stale && <p className="text-xs text-c-warn" role="alert">Les vis ont changé depuis la génération du programme.</p>}
+        {stale && <p className="text-xs text-c-warn" role="alert">Les vis ou le patron ont changé depuis la génération du programme.</p>}
       </Section>
       {tpl && (
         <Section title="Programme généré">

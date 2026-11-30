@@ -13,6 +13,8 @@ export interface PointingOptions {
   /** Reference hole indices as machine settings count them (template params holeX / holeY defaults). */
   referenceHole?: { i: number; j: number };
   probeZ?: boolean;
+  /** 'grid': the program sets G54 on hole (holeX, holeY); 'current': it keeps the work origin set by hand on the reference hole. */
+  origin?: 'grid' | 'current';
   drillDiameter?: number;
   rpm?: number;
   spinUp?: number;
@@ -52,22 +54,27 @@ export const DEFAULT_POINTING_DEPTH = 2;
 export const clampDepth = (v: number | undefined, thickness: number): number =>
   Math.min(thickness + MAX_OVERSHOOT, Math.max(0.1, v ?? DEFAULT_POINTING_DEPTH));
 
-/** start → [probeZ] → gridOrigin(holeX, holeY, 0) → M3 → points (mm from ref hole) → drill `depth` from the stock top → M5 → M0. */
+/** start → [probeZ] → [gridOrigin(holeX, holeY, 0)] → M3 → points (mm from ref hole) → drill `depth` from the stock top → M5 → M0. */
 export function pointingTemplate(screws: Vec2[], opts: PointingOptions): Template {
   const depth = clampDepth(opts.depth, opts.thickness);
   const ref = opts.referenceHole ?? { i: 1, j: 1 };
   const dia = opts.drillDiameter ?? 6.5;
+  const grid = (opts.origin ?? 'grid') === 'grid';
   const params: TemplateParam[] = [
-    { key: 'holeX', label: 'Trou de référence X', default: ref.i },
-    { key: 'holeY', label: 'Trou de référence Y', default: ref.j },
+    ...(grid
+      ? [
+          { key: 'holeX', label: 'Trou de référence X', default: ref.i },
+          { key: 'holeY', label: 'Trou de référence Y', default: ref.j },
+        ]
+      : []),
     { key: 'depth', label: 'Profondeur depuis le haut du brut (mm)', default: depth, min: 0.1 },
   ];
   const at = (k: number): Vec2 => ({ x: k * 260, y: 0 });
   let k = 0;
   const nodes: GraphNode[] = [createNode('start', at(k++), { safeZ: opts.safeZ ?? 5, comment: opts.name ?? 'Pointage vis brut' })];
   if (opts.probeZ) nodes.push(createNode('probeZ', at(k++)));
+  if (grid) nodes.push(createNode('gridOrigin', at(k++), { holeX: 'holeX', holeY: 'holeY', fixture: 0 }));
   nodes.push(
-    createNode('gridOrigin', at(k++), { holeX: 'holeX', holeY: 'holeY', fixture: 0 }),
     createNode('spindle', at(k++), { on: true, rpm: opts.rpm ?? 12000, spinUp: opts.spinUp ?? 3 }),
     createNode('points', at(k++), { points: orderPoints(screws).map((p) => ({ x: round(p.x), y: round(p.y) })) }),
     createNode('drill', at(k++), {

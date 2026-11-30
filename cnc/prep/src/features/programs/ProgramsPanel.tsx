@@ -103,7 +103,7 @@ export function ProgramsPanel({ project, onChange, onEdit }: Props) {
         <p className="text-xs text-c-muted">Crée un fichier projet à importer dans l’appli CNC (Projets, Importer un projet…).</p>
         {hasPointing && (
           <p className="text-xs text-c-muted">
-            Au lancement du pointage, saisir holeX = {project.pointing.refI} et holeY = {project.pointing.refJ} (trou de référence).
+            Avant le pointage, définir l’origine pièce X Y sur le trou {project.pointing.refI}·{project.pointing.refJ} (angle du patron).
           </p>
         )}
         <button className="tbtn-accent self-start" disabled={project.templates.length === 0} onClick={() => downloadText(`${base}.cncproj.json`, cncProjectFile(project), 'application/json')}>

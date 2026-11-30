@@ -35,6 +35,8 @@ interface Props {
   /** Stock draggable by its edge; snap = Shift held or the magnet toggle on. */
   onMoveStock?: (dx: number, dy: number, snap: boolean) => void;
   gauge: GaugePiece[];
+  /** Work origin drawn as the red ring (grid mode). */
+  origin?: { x: number; y: number };
   /** Bumped by the parent to refit the view. */
   fitKey: string;
 }
@@ -198,7 +200,7 @@ export function PrepCanvas(p: Props) {
                   </g>
                 );
               })}
-              <circle cx={0} cy={0} r={4} fill="none" stroke="var(--c-alarm)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+              <circle cx={p.origin?.x ?? 0} cy={p.origin?.y ?? 0} r={4} fill="none" stroke="var(--c-alarm)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
             </>
           )}
           {p.stock && (
