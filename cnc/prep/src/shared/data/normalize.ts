@@ -118,7 +118,7 @@ function pointingParams(raw: unknown, templateIds: Set<string>): PointingParams 
   const d = defaultPointingParams();
   const tid = id(r.templateId);
   return {
-    overshoot: num(r.overshoot, d.overshoot, 0, 1),
+    depth: num(r.depth, d.depth, 0.1, 501),
     drillDiameter: num(r.drillDiameter, d.drillDiameter, 0.5, 50),
     refI: Math.round(num(r.refI, d.refI, -1000, 1000)),
     refJ: Math.round(num(r.refJ, d.refJ, -1000, 1000)),

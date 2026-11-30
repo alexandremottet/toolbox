@@ -1,6 +1,6 @@
 import { compile, defaultSettings, type MachineSettings } from '@toolbox/cnc-core';
 import { describe, expect, it } from 'vitest';
-import { MAX_OVERSHOOT, pointingTemplate } from '../src';
+import { DEFAULT_POINTING_DEPTH, MAX_OVERSHOOT, pointingTemplate } from '../src';
 
 const screws = [
   { x: 0, y: 50 },
@@ -15,7 +15,7 @@ describe('pointingTemplate', () => {
   it('block chain and params', () => {
     const seq = t.graph.nodes.map((n) => n.type);
     expect(seq).toEqual(['start', 'gridOrigin', 'spindle', 'points', 'drill', 'spindle', 'pause']);
-    expect(t.params.map((p) => p.key)).toEqual(['holeX', 'holeY', 'thickness']);
+    expect(t.params.map((p) => p.key)).toEqual(['holeX', 'holeY', 'depth']);
     expect(t.graph.edges).toHaveLength(seq.length - 1);
     const withProbe = pointingTemplate(screws, { thickness: 20, probeZ: true });
     expect(withProbe.graph.nodes[1]!.type).toBe('probeZ');
@@ -27,16 +27,16 @@ describe('pointingTemplate', () => {
     expect(r.errors.map((e) => e.message)).toEqual(['Home machine inconnu : connectez la machine une fois pour le lire.']);
   });
 
-  it('compiles with a machine home: depth = thickness + overshoot', () => {
+  it('compiles with a machine home: depth from the stock top', () => {
     const s: MachineSettings = { ...defaultSettings(), machineHome: { x: -800, y: -600, measured: false } };
     const r = compile(t.graph, s, { params: t.params });
     expect(r.errors).toEqual([]);
     expect(r.gcode).toContain('G10 L2 P1 X-800 Y-600');
-    expect(r.gcode).toContain('Z-20.5');
+    expect(r.gcode).toContain(`Z-${DEFAULT_POINTING_DEPTH}`);
     expect(r.gcode).toContain('(MSG, Visser les vis M6)');
     expect(r.holes).toHaveLength(4);
-    const thin = compile(t.graph, s, { params: t.params, values: { thickness: 8, holeX: 2, holeY: 3 } });
-    expect(thin.gcode).toContain('Z-8.5');
+    const thin = compile(t.graph, s, { params: t.params, values: { depth: 3.5, holeX: 2, holeY: 3 } });
+    expect(thin.gcode).toContain('Z-3.5');
     expect(thin.gcode).toContain('G10 L2 P1 X-750 Y-500');
   });
 
@@ -46,9 +46,9 @@ describe('pointingTemplate', () => {
     expect(r.errors).toEqual([]);
   });
 
-  it('overshoot clamped to 1 mm', () => {
-    const deep = pointingTemplate(screws, { thickness: 20, overshoot: 5 });
-    const drill = deep.graph.nodes.find((n) => n.type === 'drill')!;
-    expect((drill.data as { depth: string }).depth).toBe(`thickness + ${MAX_OVERSHOOT}`);
+  it('depth clamped to thickness + 1 mm', () => {
+    const deep = pointingTemplate(screws, { thickness: 20, depth: 30 });
+    expect(deep.params.find((p) => p.key === 'depth')!.default).toBe(20 + MAX_OVERSHOOT);
+    expect((deep.graph.nodes.find((n) => n.type === 'drill')!.data as { depth: string }).depth).toBe('depth');
   });
 });

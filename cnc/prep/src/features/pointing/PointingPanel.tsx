@@ -1,6 +1,6 @@
 import { PROGRAM_FILE_EXT } from '@toolbox/cnc-core';
 import type { Screw } from '@toolbox/cnc-stock';
-import { MAX_OVERSHOOT, type Rect } from '@toolbox/cnc-stock';
+import { MAX_OVERSHOOT, clampDepth, type Rect } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../../shared/data';
 import { buildPointing, compileNc, pointingProgramFile, screwsSignature } from '../../shared/prep';
 import { ConfirmButton, Field, Section, downloadText, safeName } from '../../shared/ui';
@@ -18,6 +18,7 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
   const tpl = project.templates.find((t) => t.id === pt.templateId);
   const sig = screwsSignature(screws);
   const stale = !!tpl && pt.sourceKey !== sig;
+  const maxDepth = project.params.thickness + MAX_OVERSHOOT;
   const setP = (patch: Partial<typeof pt>) => onChange((p) => ({ ...p, pointing: { ...p.pointing, ...patch } }));
 
   const generate = () => {
@@ -49,7 +50,15 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
       <Section title="Programme de pointage">
         <p className="text-sm" data-testid="pointing-count">{screws.length} vis à percer.</p>
         <p className="text-xs text-c-muted">Clique une vis sur le plan pour l’enlever ou la remettre (pointillé = non percée).</p>
-        <Field label="Sortie sous le brut" value={pt.overshoot} min={0} max={MAX_OVERSHOOT} step={0.1} onChange={(n) => setP({ overshoot: Math.min(MAX_OVERSHOOT, Math.max(0, n)) })} hint="Pas de martyr : 1 mm maximum" />
+        <Field
+          label="Profondeur depuis le haut du brut"
+          value={pt.depth}
+          min={0.1}
+          max={maxDepth}
+          step={0.1}
+          onChange={(n) => setP({ depth: clampDepth(n, project.params.thickness) })}
+          hint={`Pointage puis perçage à la main. Max ${maxDepth} mm (épaisseur + ${MAX_OVERSHOOT} mm, pas de martyr)`}
+        />
         <Field label="Ø perçage" value={pt.drillDiameter} min={0.5} onChange={(n) => setP({ drillDiameter: n })} />
         <Field label="Trou de référence i (holeX)" unit="" value={pt.refI} step={1} onChange={(n) => setP({ refI: Math.round(n) })} />
         <Field label="Trou de référence j (holeY)" unit="" value={pt.refJ} step={1} onChange={(n) => setP({ refJ: Math.round(n) })} />

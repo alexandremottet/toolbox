@@ -1,4 +1,5 @@
 import { newId } from '@toolbox/cnc-core';
+import { DEFAULT_POINTING_DEPTH } from '@toolbox/cnc-stock';
 import type { Fixing, GaugeParams, PointingParams, PrepData, PrepProject, StockParams } from './types';
 
 export const defaultStockParams = (): StockParams => ({
@@ -35,7 +36,7 @@ export const defaultGaugeParams = (): GaugeParams => ({
   cornerRelief: 6,
 });
 
-export const defaultPointingParams = (): PointingParams => ({ overshoot: 0.5, drillDiameter: 6.5, refI: 1, refJ: 1, templateId: null, sourceKey: '', generatedAt: 0 });
+export const defaultPointingParams = (): PointingParams => ({ depth: DEFAULT_POINTING_DEPTH, drillDiameter: 6.5, refI: 1, refJ: 1, templateId: null, sourceKey: '', generatedAt: 0 });
 
 export const defaultFixing = (): Fixing => ({ kind: 'full', minTotal: 1, variantId: '', label: '' });
 

@@ -27,7 +27,7 @@ export function buildPointing(project: PrepProject, screws: Vec2[]): Template {
   return pointingTemplate(screws, {
     name: 'Pointage vis brut',
     thickness: project.params.thickness,
-    overshoot: p.overshoot,
+    depth: p.depth,
     drillDiameter: p.drillDiameter,
     referenceHole: { i: p.refI, j: p.refJ },
   });

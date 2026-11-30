@@ -6,10 +6,10 @@ export const MAX_OVERSHOOT = 1;
 
 export interface PointingOptions {
   name?: string;
-  /** Stock thickness, mm (default of the `thickness` template param). */
+  /** Stock thickness, mm: bounds the depth. */
   thickness: number;
-  /** Depth past the stock bottom, clamped to [0, MAX_OVERSHOOT]. */
-  overshoot?: number;
+  /** Depth from the stock top (default of the `depth` template param), clamped to [0.1, thickness + MAX_OVERSHOOT]. */
+  depth?: number;
   /** Reference hole indices as machine settings count them (template params holeX / holeY defaults). */
   referenceHole?: { i: number; j: number };
   probeZ?: boolean;
@@ -47,17 +47,20 @@ export function orderPoints(points: Vec2[]): Vec2[] {
   return out;
 }
 
-export const clampOvershoot = (v: number | undefined): number => Math.min(MAX_OVERSHOOT, Math.max(0, v ?? 0.5));
+export const DEFAULT_POINTING_DEPTH = 2;
 
-/** start → [probeZ] → gridOrigin(holeX, holeY, 0) → M3 → points (mm from ref hole) → drill thickness + overshoot → M5 → M0. */
+export const clampDepth = (v: number | undefined, thickness: number): number =>
+  Math.min(thickness + MAX_OVERSHOOT, Math.max(0.1, v ?? DEFAULT_POINTING_DEPTH));
+
+/** start → [probeZ] → gridOrigin(holeX, holeY, 0) → M3 → points (mm from ref hole) → drill `depth` from the stock top → M5 → M0. */
 export function pointingTemplate(screws: Vec2[], opts: PointingOptions): Template {
-  const overshoot = clampOvershoot(opts.overshoot);
+  const depth = clampDepth(opts.depth, opts.thickness);
   const ref = opts.referenceHole ?? { i: 1, j: 1 };
   const dia = opts.drillDiameter ?? 6.5;
   const params: TemplateParam[] = [
     { key: 'holeX', label: 'Trou de référence X', default: ref.i },
     { key: 'holeY', label: 'Trou de référence Y', default: ref.j },
-    { key: 'thickness', label: 'Épaisseur du brut (mm)', default: opts.thickness, min: 0.1 },
+    { key: 'depth', label: 'Profondeur depuis le haut du brut (mm)', default: depth, min: 0.1 },
   ];
   const at = (k: number): Vec2 => ({ x: k * 260, y: 0 });
   let k = 0;
@@ -68,8 +71,8 @@ export function pointingTemplate(screws: Vec2[], opts: PointingOptions): Templat
     createNode('spindle', at(k++), { on: true, rpm: opts.rpm ?? 12000, spinUp: opts.spinUp ?? 3 }),
     createNode('points', at(k++), { points: orderPoints(screws).map((p) => ({ x: round(p.x), y: round(p.y) })) }),
     createNode('drill', at(k++), {
-      label: `Perçage Ø${dia} vis M6 (sortie ${overshoot} mm, max ${MAX_OVERSHOOT} : pas de martyr)`,
-      depth: `thickness + ${overshoot}`,
+      label: `Pointage Ø${dia} vis M6 (depuis le haut du brut)`,
+      depth: 'depth',
       feed: opts.feed ?? 200,
       retract: opts.retract ?? 2,
       peck: opts.peck ?? 3,
@@ -79,7 +82,7 @@ export function pointingTemplate(screws: Vec2[], opts: PointingOptions): Templat
     createNode('pause', at(k++), { message: opts.pauseMessage ?? 'Visser les vis M6' }),
   );
   const edges: GraphEdge[] = nodes.slice(1).map((n, i) => ({ id: id(), source: nodes[i]!.id, target: n.id }));
-  return { id: id(), name: opts.name ?? 'Pointage vis brut', description: `${screws.length} vis, Ø${dia}, épaisseur + ${overshoot} mm`, graph: { nodes, edges }, params, updatedAt: Date.now() };
+  return { id: id(), name: opts.name ?? 'Pointage vis brut', description: `${screws.length} vis, Ø${dia}, profondeur ${depth} mm`, graph: { nodes, edges }, params, updatedAt: Date.now() };
 }
 
 const round = (v: number): number => Math.round(v * 1000) / 1000;

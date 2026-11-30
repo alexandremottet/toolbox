@@ -75,7 +75,8 @@ export interface GaugeParams {
 }
 
 export interface PointingParams {
-  overshoot: number;
+  /** Drill depth from the stock top, mm. */
+  depth: number;
   drillDiameter: number;
   /** Reference hole index as the CNC app counts it (holeX / holeY). */
   refI: number;
