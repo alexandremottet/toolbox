@@ -1,0 +1,13 @@
+# @toolbox/cnc-editor
+
+## 0.8.0
+
+### Minor Changes
+
+- 622193a: Add Prépa CNC: stock, locating jig (3MF) and pointing program prep, sharing programs with the CNC app.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies [622193a]
+  - @toolbox/cnc-core@0.8.0
