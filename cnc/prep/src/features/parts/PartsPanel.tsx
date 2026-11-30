@@ -49,7 +49,8 @@ export function PartsPanel({ project, onChange }: Props) {
       if (!r.contours.length) return toast('Aucun contour fermé dans ce DXF.');
       const id = newId();
       const sp = partFromContours(r.contours, baseName(file.name) || 'Pièce', id);
-      addPart({ id, name: sp.name, kind: 'dxf', contours: sp.contours, quantity: 1, info: { units: unitsText(r.units), ignored: r.ignored, openChains: r.open.length } });
+      const b = bboxOfContours(r.contours);
+      addPart({ id, name: sp.name, kind: 'dxf', contours: sp.contours, quantity: 1, info: { units: unitsText(r.units), ignored: r.ignored, openChains: r.open.length }, origin: { x: b.minX, y: b.minY } });
     } catch {
       toast('DXF illisible.');
     }

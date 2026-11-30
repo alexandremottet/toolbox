@@ -49,6 +49,7 @@ function part(raw: unknown): PrepPart | undefined {
   const cs = contours(raw.contours);
   if (!pid || !cs.length) return undefined;
   const inf = info(raw.info);
+  const o = isObj(raw.origin) ? { x: fin(raw.origin.x), y: fin(raw.origin.y) } : null;
   return {
     id: pid,
     name: str(raw.name, 'Pièce'),
@@ -56,6 +57,7 @@ function part(raw: unknown): PrepPart | undefined {
     contours: cs,
     quantity: Math.round(num(raw.quantity, 1, 0, 10_000)),
     ...(inf ? { info: inf } : {}),
+    ...(o && o.x !== undefined && o.y !== undefined ? { origin: { x: o.x, y: o.y } } : {}),
   };
 }
 

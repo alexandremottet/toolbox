@@ -1,7 +1,7 @@
 import type { GaugeResult } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../shared/data';
-import type { Derived } from '../shared/prep';
-import { Section } from '../shared/ui';
+import { type Derived, layoutDxf } from '../shared/prep';
+import { Section, downloadText, safeName } from '../shared/ui';
 
 interface Props {
   project: PrepProject;
@@ -84,6 +84,17 @@ export function DetailsPanel({ project, d, gauge, busy, message }: Props) {
         )}
         {tooBig && <p className="text-xs text-c-warn">Le brut dépasse la course machine ({project.params.maxW} × {project.params.maxH} mm).</p>}
       </Section>
+      {d.stock && (
+        <Section title="Export CAO / FAO">
+          <button className="tbtn self-start" onClick={() => downloadText(`${safeName(project.name)}-agencement.dxf`, layoutDxf(project, d), 'application/dxf')}>
+            DXF de l’agencement
+          </button>
+          <p className="text-xs text-c-muted">
+            Brut, vis, pièces et un repère par pièce, en mm. {grid ? `X0 Y0 = trou de référence (${project.pointing.refI}, ${project.pointing.refJ}), le même que le pointage.` : 'X0 Y0 = origine du plan.'} Le
+            repère est l’origine du DXF de la pièce : tourner le corps de R autour de son origine, puis le déplacer en X, Y.
+          </p>
+        </Section>
+      )}
       {(grid || project.layoutMode === 'manual') && (
         <Section title={project.layoutMode === 'manual' ? 'Alertes' : 'Contrôle des vis'}>
           {grid && project.fixing.kind !== 'full' && project.layoutMode !== 'manual' && (

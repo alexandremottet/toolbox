@@ -1,0 +1,60 @@
+// Layout DXF for the CAD/CAM side: stock, screws, placed parts and a placing mark per instance, in plan (work) coordinates.
+import { type DxfLayer, type Vec2, transform, writeDxf } from '@toolbox/cnc-stock';
+import type { PrepProject } from '../data';
+import type { Derived } from './derive';
+
+const f = (v: number): string => String(Math.round(v * 1000) / 1000 || 0);
+const cross = (c: Vec2, r: number): [Vec2, Vec2][] => [
+  [{ x: c.x - r, y: c.y }, { x: c.x + r, y: c.y }],
+  [{ x: c.x, y: c.y - r }, { x: c.x, y: c.y + r }],
+];
+
+/** Where the part's DXF origin lands and the label to place the real body: rotate R about its origin, then move it to (X, Y). */
+export function placeMarks(project: PrepProject, d: Pick<Derived, 'instances' | 'instanceIds'>): { at: Vec2; rotation: number; label: string }[] {
+  const count = new Map<string, number>();
+  return d.instances.map((inst, k) => {
+    const partId = project.instances.find((i) => i.id === d.instanceIds[k])?.partId;
+    const o = project.parts.find((p) => p.id === partId)?.origin;
+    const at = transform({ x: -(o?.x ?? 0), y: -(o?.y ?? 0) }, inst.rotation, inst);
+    const n = (count.get(inst.part.name) ?? 0) + 1;
+    count.set(inst.part.name, n);
+    return { at, rotation: inst.rotation, label: `${inst.part.name} #${n}  X${f(at.x)} Y${f(at.y)} R${f(inst.rotation)}${o ? '' : ' (coin boite)'}` };
+  });
+}
+
+export function layoutDxf(project: PrepProject, d: Derived): string {
+  const p = project.params;
+  const grid = project.stockMode === 'grid';
+  const marks = placeMarks(project, d);
+  const s = d.stock;
+  const layers: DxfLayer[] = [
+    {
+      name: 'ORIGINE',
+      color: 1,
+      lines: cross({ x: 0, y: 0 }, 10),
+      texts: [{ at: { x: 2, y: 2 }, height: 4, text: grid ? `X0 Y0 = trou ref (${project.pointing.refI}, ${project.pointing.refJ})` : 'X0 Y0 = origine du plan' }],
+    },
+    {
+      name: 'BRUT',
+      color: 7,
+      contours: s ? [[{ x: s.x, y: s.y }, { x: s.x + s.w, y: s.y }, { x: s.x + s.w, y: s.y + s.h }, { x: s.x, y: s.y + s.h }]] : [],
+      texts: s ? [{ at: { x: s.x + 2, y: s.y - 6 }, height: 4, text: `Brut ${f(s.w)} x ${f(s.h)} x ${f(p.thickness)}` }] : [],
+    },
+    { name: 'PIECES', color: 3, contours: d.instances.flatMap((i) => i.part.contours.map((c) => c.map((q) => transform(q, i.rotation, i)))) },
+    {
+      name: 'VIS',
+      color: 5,
+      circles: grid ? d.chosen.flatMap((v) => [{ c: v, d: p.headDiameter }, { c: v, d: project.pointing.drillDiameter }]) : [],
+    },
+    {
+      name: 'REPERES',
+      color: 6,
+      lines: marks.flatMap((m) => {
+        const a = (m.rotation * Math.PI) / 180;
+        return [...cross(m.at, 3), [m.at, { x: m.at.x + 15 * Math.cos(a), y: m.at.y + 15 * Math.sin(a) }] as [Vec2, Vec2]];
+      }),
+      texts: marks.map((m) => ({ at: { x: m.at.x + 2, y: m.at.y + 2 }, height: 3, text: m.label })),
+    },
+  ];
+  return writeDxf(layers);
+}

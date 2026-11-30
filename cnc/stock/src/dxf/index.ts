@@ -314,3 +314,5 @@ export function parseDxf(text: string, opts: DxfOptions = {}): DxfResult {
   const contours = [...closedRaw, ...joined.closed].map((c) => cleanContour(toMm(c))).filter((c) => c.length >= 3);
   return { contours, open: joined.open.map(toMm), bbox: bboxOfContours(contours), units: { code, scale, known }, ignored };
 }
+
+export * from './write';

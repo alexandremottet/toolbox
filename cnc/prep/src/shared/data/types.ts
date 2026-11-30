@@ -16,6 +16,8 @@ export interface PrepPart {
   contours: Contour[];
   quantity: number;
   info?: PartInfo;
+  /** DXF coordinates of the part frame origin (bbox min corner); unknown for parts imported before. */
+  origin?: { x: number; y: number };
 }
 
 export interface PrepInstance {
