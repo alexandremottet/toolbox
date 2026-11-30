@@ -126,6 +126,20 @@ describe('pointings on the keyboard', () => {
     expect(last).toHaveTextContent('Pointages');
   });
 
+  it('goes to the stock corner of the chosen pointing', async () => {
+    const h = setup();
+    const user = userEvent.setup();
+    render(<App link={h.link} />);
+    await screen.findByText('Idle');
+    await user.click(screen.getByRole('button', { name: 'Machine' }));
+    const job = screen.getByRole('region', { name: 'Travail' });
+    await user.selectOptions(within(job).getByLabelText('Modèle à exécuter'), within(job).getByRole('option', { name: /Pointage plaque/ }));
+    expect(job).toHaveTextContent('Coin du brut : X-60 Y-60');
+    await user.click(within(job).getByRole('button', { name: 'Aller au coin du brut' }));
+    await user.click(screen.getByRole('button', { name: 'Oui' }));
+    expect(JSON.stringify(h.sent)).toContain('X-60 Y-60');
+  });
+
   it('a pointings binding opens its param entry', async () => {
     const h = setup();
     render(<App link={h.link} />);

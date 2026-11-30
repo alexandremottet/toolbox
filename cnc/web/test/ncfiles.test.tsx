@@ -1,0 +1,82 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { App } from '../src/app/App';
+import { fakeLink } from './helpers';
+
+const op = `(op)
+(T14 D=4 CR=0 - fraise deux tailles)
+G90 G94
+G17
+G21
+T14
+S10000 M3
+G54
+G0 X10 Y0
+Z5
+G1 Z-1 F300
+X20
+G0 Z5
+M5
+M30
+`;
+const nc = (name: string, text: string) => new File([text], name, { type: 'text/plain' });
+const rows = () => screen.queryAllByTestId('nc-row');
+
+async function openNc() {
+  const h = fakeLink();
+  const user = userEvent.setup();
+  render(<App link={h.link} />);
+  await screen.findByText('Idle');
+  await user.click(screen.getByRole('button', { name: 'Fichiers .nc' }));
+  return { ...h, user, upload: (...f: File[]) => user.upload(screen.getByLabelText('Choisir des fichiers G-code'), f) };
+}
+
+describe('.nc files', () => {
+  it('imports, lists details and checks, replaces by name, deletes', async () => {
+    const { user, upload } = await openNc();
+    expect(screen.getByText('Aucun fichier.')).toBeInTheDocument();
+    await upload(nc('b_2_Contour.nc', op), nc('a_1_Creux.nc', `${op}G10 L2 P1 X0 Y0\n`), nc('setup.nc', '(x)\n(***THIS FILE DOES NOT CONTAIN NC CODE***)\n'));
+    expect(await screen.findByText('3 fichiers importés')).toBeInTheDocument();
+    expect(rows().map((r) => r.querySelector('.font-medium')!.textContent)).toEqual(['a_1_Creux.nc', 'b_2_Contour.nc', 'setup.nc']);
+    expect(rows()[1]).toHaveTextContent('T14 Ø4 · 13 lignes');
+    expect(rows()[1]).toHaveTextContent('Z -1…5');
+    expect(rows()[0]).toHaveTextContent('G10 modifie l’origine pièce');
+    expect(rows()[2]).toHaveTextContent('ne contient pas de G-code');
+    expect(within(rows()[2]!).getByRole('button', { name: 'Préparer le lancement' })).toBeDisabled();
+
+    await upload(nc('b_2_Contour.nc', `${op}G0 X0\n`));
+    expect(await screen.findByText('b_2_Contour.nc importé')).toBeInTheDocument();
+    expect(rows()).toHaveLength(3);
+    expect(rows()[1]).toHaveTextContent('14 lignes');
+
+    await user.click(within(rows()[2]!).getByRole('button', { name: 'Supprimer' }));
+    await user.click(screen.getByRole('button', { name: 'Oui' }));
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('takes tool diameters from a Fusion setup sheet imported alongside', async () => {
+    const { upload } = await openNc();
+    await upload(nc('op.nc', op.replace('(T14 D=4 CR=0 - fraise deux tailles)\n', '')), nc('setup.nc', '(T14 D=4 CR=0 - fraise)\n(***THIS FILE DOES NOT CONTAIN NC CODE***)\n'));
+    await screen.findByText('2 fichiers importés');
+    expect(rows()[0]).toHaveTextContent('op.nc');
+    expect(rows()[0]).toHaveTextContent('T14 Ø4');
+  });
+
+  it('runs a file from the machine panel, after confirming its alerts', async () => {
+    const { user, upload, sent } = await openNc();
+    await upload(nc('a_1_Creux.nc', `${op}G10 L2 P1 X0 Y0\n`));
+    await user.click(within(await screen.findByTestId('nc-row')).getByRole('button', { name: 'Préparer le lancement' }));
+    const job = await screen.findByRole('region', { name: 'Travail' });
+    expect(within(job).getByLabelText('Modèle à exécuter')).toHaveDisplayValue('a_1_Creux.nc');
+    expect(await within(job).findByText(/14 lignes de G-code/)).toBeInTheDocument();
+    expect(job).toHaveTextContent('G10 modifie l’origine pièce');
+    await user.click(within(job).getByRole('button', { name: 'Lancer' }));
+    expect(within(job).getByText('Lancer malgré l’alerte ?')).toBeInTheDocument();
+    await user.click(within(job).getByRole('button', { name: 'Oui' }));
+    await waitFor(() => expect(sent.some((m) => m.t === 'job.start')).toBe(true));
+    const start = sent.find((m) => m.t === 'job.start') as { name: string; gcode: string };
+    expect(start.name).toBe('a_1_Creux.nc');
+    expect(start.gcode).toContain('G1 Z-1 F300');
+  });
+});

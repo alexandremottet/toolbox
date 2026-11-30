@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { TemplateEditor } from '../features/editor';
 import { KeyboardShortcuts } from '../features/keyboard';
 import { LibraryPage } from '../features/library';
+import { NcFilesPage } from '../features/ncfiles';
 import { ConnIndicator, JobGuard, MachinePanel, StatusBar, type JobChoice } from '../features/machine';
 import { PersonalizePage } from '../features/personalize';
 import { PhoneAccess } from '../features/phone';
@@ -14,11 +15,12 @@ import { SettingsPage } from '../features/settings';
 import { DataProvider, useData } from '../shared/data';
 import { createLink, LinkProvider, type Link } from '../shared/link';
 import { MachineProvider } from '../shared/machine';
+import { NcProvider, useNc } from '../shared/nc';
 import { ToastProvider } from '../shared/ui/Toast';
 import { accentVars } from '../shared/ui/color';
 
 const LAUNCHER = launcherUrl();
-type Tab = 'projects' | 'library' | 'pointings' | 'machine' | 'settings' | 'personalize' | 'phone';
+type Tab = 'projects' | 'library' | 'pointings' | 'ncfiles' | 'machine' | 'settings' | 'personalize' | 'phone';
 interface Editing {
   scope: string;
   templateId: string;
@@ -38,6 +40,7 @@ function useNarrow(): boolean {
 
 function Shell({ link }: { link: Link }) {
   const { data } = useData();
+  const { files } = useNc();
   const hl = data.prefs.highlight;
   const narrow = useNarrow();
   const { mode, cycleMode } = useTheme();
@@ -48,18 +51,19 @@ function Shell({ link }: { link: Link }) {
 
   const jobs = useMemo<JobChoice[]>(
     () =>
-      allTemplates(data).map((f) => {
+      allTemplates(data).map((f): JobChoice => {
         const group = templateGroup(f);
         const scope = f.project ? f.project.id : f.pointing ? 'pointings' : 'library';
         return { key: `${scope}/${f.template.id}`, group, label: `${group} — ${f.template.name}`, template: f.template };
-      }),
-    [data],
+      }).concat(files.filter((f) => !f.noCode).map((f) => ({ key: `nc/${f.id}`, group: 'Fichiers .nc', label: f.name, nc: f }))),
+    [data, files],
   );
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'projects', label: 'Projets' },
     { id: 'library', label: 'Bibliothèque' },
     { id: 'pointings', label: 'Pointages' },
+    { id: 'ncfiles', label: 'Fichiers .nc' },
     { id: 'machine', label: narrow ? 'Pendant' : 'Machine' },
     { id: 'settings', label: 'Réglages' },
     { id: 'personalize', label: 'Personnalisation' },
@@ -122,6 +126,13 @@ function Shell({ link }: { link: Link }) {
               <LibraryPage onOpenTemplate={(t) => open('library', t)} />
             ) : tab === 'pointings' ? (
               <PointingsPage onOpenTemplate={(t) => open('pointings', t)} />
+            ) : tab === 'ncfiles' ? (
+              <NcFilesPage
+                onRun={(id) => {
+                  setLastJob(`nc/${id}`);
+                  setTab('machine');
+                }}
+              />
             ) : tab === 'machine' ? (
               <MachinePanel jobs={jobs} initialJobKey={lastJob} />
             ) : tab === 'settings' ? (
@@ -146,9 +157,11 @@ export function App({ link }: { link?: Link }) {
     <ToastProvider>
       <LinkProvider link={l}>
         <DataProvider>
-          <MachineProvider>
-            <Shell link={l} />
-          </MachineProvider>
+          <NcProvider>
+            <MachineProvider>
+              <Shell link={l} />
+            </MachineProvider>
+          </NcProvider>
         </DataProvider>
       </LinkProvider>
     </ToastProvider>

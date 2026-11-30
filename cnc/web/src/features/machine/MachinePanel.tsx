@@ -8,9 +8,12 @@ import {
   teachGridOrigin,
   paramValues,
   gotoMachineXYCommands,
+  segmentsDone,
   setWorkOriginXYCommands,
   setHereCommands,
   workOriginFromGrid,
+  formatNumber,
+  type PointingMeta,
   type Template,
   type TemplateParam,
   type Axis,
@@ -19,6 +22,8 @@ import { useData } from '../../shared/data';
 import { useLink } from '../../shared/link';
 import { isHeld, runBlocker, useMachine, useMachineActions } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
+import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcProgram, type NcFile } from '../../shared/nc';
+import { NcViewer } from '../../shared/viewer';
 import { NumberInput, OptNumberInput } from '@toolbox/cnc-editor';
 
 export interface JobChoice {
@@ -26,7 +31,9 @@ export interface JobChoice {
   /** Option group (project name or Bibliothèque). */
   group: string;
   label: string;
-  template: Template;
+  template?: Template;
+  /** Imported G-code file, run as is. */
+  nc?: NcFile;
 }
 
 const NO_PARAMS: TemplateParam[] = [];
@@ -382,24 +389,47 @@ function GridOrigin() {
   );
 }
 
+/** Stock corner nearest the work origin, from the pointing meta (work coordinates once the origin is on the jig corner hole). */
+function stockCorner(meta: PointingMeta): { x: number; y: number } {
+  const xs = [meta.stock.x, meta.stock.x + meta.stock.w];
+  const ys = [meta.stock.y, meta.stock.y + meta.stock.h];
+  const near = (v: number[]) => (Math.abs(v[0]!) <= Math.abs(v[1]!) ? v[0]! : v[1]!);
+  return { x: near(xs), y: near(ys) };
+}
+
 function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
   const m = useMachine();
+  const act = useMachineActions();
   const { data } = useData();
   const [key, setKey] = useState(initialKey ?? jobs[0]?.key ?? '');
   const choice = jobs.find((j) => j.key === key) ?? jobs[0];
-  const params = choice?.template.params ?? NO_PARAMS;
-  const stored = choice ? m.runValues[choice.template.id] : undefined;
+  const template = choice?.template;
+  const nc = choice?.nc;
+  const loaded = useNcProgram(nc?.id);
+  const { files } = useNc();
+  const tools = nc ? toolsOf(nc, files) : [];
+  const prog = loaded && loaded !== 'loading' ? loaded : null;
+  const params = template?.params ?? NO_PARAMS;
+  const stored = template ? m.runValues[template.id] : undefined;
   const shown = paramValues(params, stored);
   const typed = (k: string) => stored?.[k] ?? shown[k] ?? 0;
   const result = useMemo(
-    () => (choice ? compile(choice.template.graph, data.settings, { params, values: stored }) : null),
-    [choice, data.settings, params, stored],
+    () => (template ? compile(template.graph, data.settings, { params, values: stored }) : null),
+    [template, data.settings, params, stored],
   );
-  const lineCount = result && result.gcode !== '' ? result.gcode.replace(/\n$/, '').split('\n').length : 0;
+  const gcode = template ? (result?.gcode ?? '') : (prog?.text ?? '');
+  const lineCount = template ? (gcode !== '' ? gcode.replace(/\n$/, '').split('\n').length : 0) : (prog?.analysis.lineCount ?? 0);
   const { job, status } = m;
   const active = job.state === 'running' || job.state === 'paused';
-  const canRun = !!result && result.errors.length === 0 && runBlocker(m) === null;
+  const ready = template ? !!result && result.errors.length === 0 : !!prog && !prog.analysis.noCode;
+  const canRun = ready && runBlocker(m) === null;
   const pct = job.total ? Math.round((job.acked / job.total) * 100) : 0;
+  const runName = template?.name ?? nc?.name ?? '';
+  const dangers = prog?.analysis.issues.filter((i) => i.level === 'danger') ?? [];
+  const mine = !!prog && job.name === runName && job.state !== 'idle';
+  const live = mine ? { done: segmentsDone(prog.analysis.path, job.acked), tool: status && m.connected ? status.wpos : null } : null;
+  const meta = template?.kind === 'pointing' ? data.pointingMeta[template.id] : undefined;
+  const corner = meta && meta.stock.w > 0 ? stockCorner(meta) : null;
   return (
     <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Travail">
       <h2 className="panel-header -mx-2">Programme</h2>
@@ -434,7 +464,7 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
                   value={v}
                   min={p.min}
                   max={p.max}
-                  onChange={(n) => choice && m.setRunValues(choice.template.id, { ...shown, ...stored, [p.key]: n })}
+                  onChange={(n) => template && m.setRunValues(template.id, { ...shown, ...stored, [p.key]: n })}
                 />
                 {(p.min !== undefined || p.max !== undefined) && (
                   <span className={`text-xs ${out ? 'text-c-alarm' : 'text-c-muted'}`}>
@@ -447,7 +477,25 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
           })}
         </div>
       )}
-      {result && <p className="font-mono text-xs text-c-muted">{lineCount} lignes de G-code</p>}
+      {corner && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>
+            Coin du brut : X{formatNumber(corner.x)} Y{formatNumber(corner.y)} depuis l’origine (trou d’angle du patron)
+          </span>
+          <ConfirmButton disabled={!m.up || !m.connected || active} question={`Lever Z puis aller au coin du brut (X${formatNumber(corner.x)} Y${formatNumber(corner.y)}) ?`} onConfirm={() => act.goto(corner)}>
+            Aller au coin du brut
+          </ConfirmButton>
+        </div>
+      )}
+      {nc && (
+        <p className="text-xs text-c-muted">
+          {[toolsLabel(tools), nc.lineCount ? `≈ ${formatDuration(nc.seconds)}` : null].filter(Boolean).join(' · ')}. Le fichier part de l’origine pièce posée : définir X Y (et Z) avant de lancer.
+        </p>
+      )}
+      {nc && loaded === 'loading' && <p className="text-sm text-c-muted">Chargement du fichier…</p>}
+      {nc && loaded === null && <p className="text-sm text-c-alarm">Fichier introuvable sur cet appareil : réimportez-le.</p>}
+      {prog && <IssueList issues={prog.analysis.issues} />}
+      {(result || prog) && <p className="font-mono text-xs text-c-muted">{lineCount} lignes de G-code</p>}
       {result && result.errors.map((i, k) => <p key={k} className="text-sm text-c-alarm">Erreur : {i.message}</p>)}
       {result && result.errors.length > 0 && <p className="text-sm text-c-alarm">Exécution impossible tant que le modèle a des erreurs.</p>}
       {m.connected && status && status.state !== 'Idle' && !active && <p className="text-xs text-c-muted">La machine doit être à l’arrêt (Idle).</p>}
@@ -455,8 +503,8 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
         <ConfirmButton
           className="tbtn-accent"
           disabled={!canRun}
-          question="Lancer le programme ?"
-          onConfirm={() => choice && result && m.send({ t: 'job.start', name: choice.template.name, gcode: result.gcode })}
+          question={dangers.length ? `Lancer malgré ${dangers.length === 1 ? 'l’alerte' : `les ${dangers.length} alertes`} ?` : 'Lancer le programme ?'}
+          onConfirm={() => ready && m.send({ t: 'job.start', name: runName, gcode })}
         >
           Lancer
         </ConfirmButton>
@@ -481,6 +529,7 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
           </p>
         </div>
       )}
+      {prog && prog.analysis.path.count > 0 && <NcViewer path={prog.analysis.path} toolDiameter={tools[0]?.diameter ?? 3} live={live} />}
     </section>
   );
 }
