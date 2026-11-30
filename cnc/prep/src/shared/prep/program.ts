@@ -29,6 +29,16 @@ export function pointingAnchor(project: PrepProject, stock: Rect | null): Vec2 {
   return g && g.holeColumnX !== null && g.holeRowY !== null ? { x: g.holeColumnX, y: g.holeRowY } : { x: 0, y: 0 };
 }
 
+/** Stock corner the jig locates, from the pointing origin (work coordinates once the origin is set on the jig corner hole). */
+export function stockCornerFromAnchor(project: PrepProject, stock: Rect | null): Vec2 | null {
+  if (!stock) return null;
+  const a = pointingAnchor(project, stock);
+  const c = project.gauge.corner;
+  const x = c === 'bl' || c === 'tl' ? stock.x : stock.x + stock.w;
+  const y = c === 'bl' || c === 'br' ? stock.y : stock.y + stock.h;
+  return { x: x - a.x, y: y - a.y };
+}
+
 const from = (o: Vec2) => (v: Vec2): Vec2 => ({ x: v.x - o.x, y: v.y - o.y });
 
 /** Screws and jig anchor the stored program was built from. */

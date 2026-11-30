@@ -2,9 +2,10 @@ import { PROGRAM_FILE_EXT } from '@toolbox/cnc-core';
 import type { Screw } from '@toolbox/cnc-stock';
 import { MAX_OVERSHOOT, clampDepth, type Rect } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../../shared/data';
-import { buildPointing, compileNc, pointingAnchor, pointingKey, pointingProgramFile } from '../../shared/prep';
+import { buildPointing, compileNc, pointingAnchor, pointingKey, pointingProgramFile, stockCornerFromAnchor } from '../../shared/prep';
 import { ConfirmButton, Field, Section, downloadText, safeName } from '../../shared/ui';
 
+const fmt = (n: number): string => String(Math.round(n * 100) / 100);
 const sign = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
 interface Props {
@@ -21,6 +22,7 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
   const anchor = pointingAnchor(project, stock);
   const sig = pointingKey(screws, anchor);
   const pitch = project.params.pitch;
+  const corner = stockCornerFromAnchor(project, stock);
   const holes = screws
     .map((s) => ({ i: Math.round((s.x - anchor.x) / pitch), j: Math.round((s.y - anchor.y) / pitch) }))
     .sort((a, b) => a.j - b.j || a.i - b.i);
@@ -73,6 +75,11 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
           Origine (cercle rouge) : le trou à l’angle du patron, au croisement de sa colonne et de sa rangée de vis, patron posé ou non. Dans l’appli CNC : aller sur le trou {pt.refI}·{pt.refJ}, y définir
           l’origine pièce X Y (Z sur le dessus du brut), puis lancer le pointage. Le programme ne touche pas à l’origine.
         </p>
+        {corner && (
+          <p className="text-xs" data-testid="stock-corner">
+            Coin du brut (angle du patron) : X{fmt(corner.x)} Y{fmt(corner.y)} depuis l’origine. Dans l’appli CNC, « Aller à » X{fmt(corner.x)} Y{fmt(corner.y)} pour le voir.
+          </p>
+        )}
         <p className="text-xs" data-testid="pointing-holes">
           Vis, en trous depuis l’origine : {holes.map((h) => `${sign(h.i)}·${sign(h.j)}`).join('  ')}
         </p>

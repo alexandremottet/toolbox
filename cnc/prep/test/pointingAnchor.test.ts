@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseProgramFile } from '@toolbox/cnc-core';
-import { buildPointing, derive, pointingAnchor, pointingProgramFile } from '../src/shared/prep';
+import { buildPointing, derive, pointingAnchor, pointingProgramFile, stockCornerFromAnchor } from '../src/shared/prep';
 import { seededProject } from './helpers';
 
 describe('pointing origin', () => {
@@ -15,6 +15,11 @@ describe('pointing origin', () => {
     expect(meta!.stock.x).toBe(d.stock!.x - a.x);
     expect(meta!.screws[0]).toEqual({ x: d.chosen[0]!.x - a.x, y: d.chosen[0]!.y - a.y });
     expect(t.graph.nodes.map((n) => n.type)).not.toContain('gridOrigin');
+  });
+
+  it('stock corner from the origin', () => {
+    const p = seededProject();
+    expect(stockCornerFromAnchor(p, derive(p).stock)).toEqual({ x: 40, y: 40 });
   });
 
   it('follows the jig corner', () => {
