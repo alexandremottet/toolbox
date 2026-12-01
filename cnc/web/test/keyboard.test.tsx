@@ -1,7 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { defaultData, defaultKeymap, exampleCornerSpotGraph, newId, newProject, newTemplate, type CncData } from '@toolbox/cnc-core';
+import { defaultData, defaultKeymap, exampleCornerSpotGraph, gotoWorkCommands, gotoWorkZeroCommands, newId, newProject, newTemplate, type CncData, type KeyBinding } from '@toolbox/cnc-core';
 import { App } from '../src/app/App';
 import { fakeLink } from './helpers';
 
@@ -27,6 +27,53 @@ describe('keyboard shortcuts', () => {
     press('ArrowRight', 'ArrowRight');
     expect(sent).toContainEqual({ t: 'send', lines: ['$J=G91 G21 X1 F2000'] });
     expect(await screen.findByTestId('hud')).toHaveTextContent('X+ 1 mm');
+  });
+
+  it('runs the panel-only machine actions from a key', async () => {
+    const { link, sent } = setup(false);
+    const k = (code: string, action: KeyBinding['action'], confirm = false): KeyBinding => ({ id: newId(), code, label: code, ctrl: false, shift: false, alt: false, meta: false, confirm, action });
+    const data = (await link.loadData!())!;
+    data.data!.settings.keymap = [
+      k('KeyA', { kind: 'gotoZero', axes: ['x', 'y'] }),
+      k('KeyB', { kind: 'goto', to: { x: 10, z: 5 } }, true),
+      k('KeyC', { kind: 'setWork', values: { z: 5 } }),
+      k('KeyD', { kind: 'jogCancel' }),
+    ];
+    link.loadData = async () => data;
+    render(<App link={link} />);
+    await screen.findByText('Idle');
+    press('KeyA', 'a');
+    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkZeroCommands(['x', 'y']) });
+    expect(await screen.findByTestId('hud')).toHaveTextContent('Aller au zéro pièce X Y');
+    press('KeyB', 'b');
+    expect(await screen.findByTestId('confirm-overlay')).toHaveTextContent('Aller à X10 Z5 (pièce)');
+    press('KeyB', 'b');
+    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkCommands({ x: 10, z: 5 }) });
+    press('KeyC', 'c');
+    expect(sent).toContainEqual({ t: 'send', lines: ['G10 L20 P1 Z5'] });
+    press('KeyD', 'd');
+    expect(sent).toContainEqual({ t: 'realtime', cmd: 'jogCancel' });
+  });
+
+  it('picks the axes at the press of the key, starting on the last choice', async () => {
+    const { link, sent } = setup(false);
+    const data = (await link.loadData!())!;
+    data.data!.settings.keymap = [{ id: 'k0', code: 'KeyZ', label: 'Z', ctrl: false, shift: false, alt: false, meta: false, confirm: true, action: { kind: 'gotoZero', axes: 'ask' } }];
+    link.loadData = async () => data;
+    render(<App link={link} />);
+    await screen.findByText('Idle');
+    press('KeyZ', 'z');
+    const list = await screen.findByRole('listbox', { name: 'Aller au zéro pièce' });
+    expect(within(list).getAllByRole('option').map((o) => o.querySelector('span')?.textContent)).toEqual(['X', 'Y', 'Z', 'XY', 'XZ', 'YZ', 'XYZ']);
+    for (let k = 0; k < 4; k++) press('ArrowDown', 'ArrowDown');
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent(/^XZ/);
+    press('Enter', 'Enter');
+    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkZeroCommands(['x', 'z']) });
+    expect(screen.queryByTestId('confirm-overlay')).not.toBeInTheDocument();
+    press('KeyZ', 'z');
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent(/^XZ/);
+    press('Escape', 'Escape');
+    expect(screen.queryByTestId('picker-overlay')).not.toBeInTheDocument();
   });
 
   it('is ignored while typing in a field', async () => {
@@ -119,7 +166,7 @@ describe('keyboard shortcuts', () => {
     expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Équerre n°6');
     press('Enter', 'Enter');
     expect(h.sent).toContainEqual({ t: 'send', lines: ['G10 L2 P1 X-187.5 Y-137.5', 'G53 G0 Z-1', 'G53 G0 X-187.5 Y-137.5'] });
-    expect(screen.queryByTestId('grid-overlay')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('grid-overlay')).not.toBeInTheDocument());
   });
 
   it('template picker: list, arrows, Enter, then Enter launches', async () => {

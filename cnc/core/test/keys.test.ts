@@ -11,6 +11,9 @@ import {
   matchBinding,
   autoSwatchId,
   keyFill,
+  actionChoices,
+  findProgram,
+  normalizeAction,
   normalizeData,
   shortActionLabel,
   swapKeys,
@@ -30,8 +33,42 @@ const ev = (code: string, mods: Partial<{ ctrlKey: boolean; shiftKey: boolean; a
 
 describe('keys', () => {
   it('lists every action once', () => {
-    expect(KEY_ACTIONS.map((a) => a.kind)).toEqual(['jog', 'step', 'jogMode', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero', 'runTemplate', 'pickTemplate', 'stepProject', 'gridOrigin']);
-    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['jogMode', 'holdResume', 'stop', 'pickTemplate', 'stepProject', 'gridOrigin']);
+    expect(KEY_ACTIONS.map((a) => a.kind)).toEqual([
+      'jog', 'step', 'jogMode', 'jogCancel', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero',
+      'setWork', 'gotoZero', 'goto', 'gridHole', 'runTemplate', 'pickTemplate', 'runProgram', 'pickProgram', 'stepProject', 'gridOrigin',
+    ]);
+    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['jogMode', 'jogCancel', 'holdResume', 'stop', 'pickTemplate', 'pickProgram', 'stepProject', 'gridOrigin']);
+    expect(KEY_ACTIONS.filter((a) => a.wizard).map((a) => a.kind)).toEqual(['stepProject', 'gridOrigin']);
+  });
+
+  it('keeps every sample through normalization', () => {
+    for (const a of KEY_ACTIONS.filter((x) => x.kind !== 'runTemplate' && x.kind !== 'runProgram')) expect(normalizeAction(JSON.parse(JSON.stringify(a.sample)))).toEqual(a.sample);
+  });
+
+  it('normalizes the parameterized machine actions', () => {
+    expect(normalizeAction({ kind: 'goto', to: { x: 10, y: 'a', z: Infinity } })).toEqual({ kind: 'goto', to: { x: 10 } });
+    expect(normalizeAction({ kind: 'goto', to: {} })).toBeUndefined();
+    expect(normalizeAction({ kind: 'setWork', values: { z: 5 } })).toEqual({ kind: 'setWork', values: { z: 5 } });
+    expect(normalizeAction({ kind: 'gotoZero', axes: ['z', 'x', 'q'] })).toEqual({ kind: 'gotoZero', axes: ['x', 'z'] });
+    expect(normalizeAction({ kind: 'gridHole', i: 2, j: 3, fixtureId: '', mode: 'nope' })).toEqual({ kind: 'gridHole', i: 2, j: 3, fixtureId: null, mode: 'both' });
+    expect(normalizeAction({ kind: 'gridHole', i: 1.5, j: 3 })).toBeUndefined();
+    expect(normalizeAction({ kind: 'toString' })).toBeUndefined();
+    expect(normalizeAction({ kind: 'zero', axes: 'ask' })).toEqual({ kind: 'zero', axes: 'ask' });
+    expect(normalizeAction({ kind: 'runProgram', fileId: 'f1', name: 'a.nc' })).toEqual({ kind: 'runProgram', fileId: 'f1', name: 'a.nc' });
+  });
+
+  it('lists choices at the press of a key', () => {
+    const data = defaultData();
+    const programs = [{ id: 'f1', name: 'cadre.nc', lineCount: 120, seconds: 600, dangers: 1, noCode: false }];
+    const env = { data, programs };
+    expect(actionChoices({ kind: 'gotoZero', axes: ['x'] }, env)).toBeNull();
+    const axes = actionChoices({ kind: 'gotoZero', axes: 'ask' }, env)!;
+    expect(axes.items.map((c) => c.label)).toEqual(['X', 'Y', 'Z', 'XY', 'XZ', 'YZ', 'XYZ']);
+    expect(axes.items[4]!.action).toEqual({ kind: 'gotoZero', axes: ['x', 'z'] });
+    const files = actionChoices({ kind: 'pickProgram' }, env)!;
+    expect(files.items).toEqual([{ id: 'f1', label: 'cadre.nc', sub: '120 lignes · ≈ 10 min · ⚠ 1 alerte', action: { kind: 'runProgram', fileId: 'f1', name: 'cadre.nc' } }]);
+    expect(actionChoices({ kind: 'pickProgram' }, { data, programs: [] })!.items).toEqual([]);
+    expect(findProgram(programs, { fileId: 'old', name: 'cadre.nc' })?.id).toBe('f1');
   });
 
   it('has a conflict-free default keymap', () => {

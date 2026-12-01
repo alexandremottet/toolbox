@@ -100,16 +100,32 @@ export type KeyAction =
   /** Hold when running, resume when held. */
   | { kind: 'holdResume' }
   | { kind: 'stop' }
-  | { kind: 'zero'; axes: Axis[] }
+  /** 'ask': the axes are picked from a list at each press. */
+  | { kind: 'zero'; axes: Axis[] | 'ask' }
+  /** Cancels the jog in progress (never a running program). */
+  | { kind: 'jogCancel' }
+  /** The current position takes these work coordinates (G10 L20); an absent axis is untouched. */
+  | { kind: 'setWork'; values: Partial<Record<Axis, number>> }
+  /** Rapid to work zero on these axes, Z lifted first when X or Y moves. */
+  | { kind: 'gotoZero'; axes: Axis[] | 'ask' }
+  /** Rapid to fixed work coordinates; an absent axis does not move. */
+  | { kind: 'goto'; to: Partial<Record<Axis, number>> }
+  /** Grid hole i·j (with a fixture or not): set the XY work origin there, rapid to it, or both. */
+  | { kind: 'gridHole'; i: number; j: number; fixtureId: Id | null; mode: GridHoleMode }
   /** Wizard: hole X, hole Y, fixture, then set G54 XY there and move to it. */
   | { kind: 'gridOrigin' }
   /** List every template, pick one with the arrows, then param entry and launch. */
   | { kind: 'pickTemplate' }
+  /** Imported .nc file; `name` is kept to label the key and to find the file again. */
+  | { kind: 'runProgram'; fileId: Id; name: string }
+  /** List every imported .nc file, pick one with the arrows and launch it. */
+  | { kind: 'pickProgram' }
   /** Pick a project then a template, and run it block by block, Enter between blocks. */
   | { kind: 'stepProject' }
   /** projectId null = global library template, or the pointings when scope is 'pointings'. */
   | { kind: 'runTemplate'; projectId: Id | null; templateId: Id; scope?: 'pointings' };
 export type KeyActionKind = KeyAction['kind'];
+export type GridHoleMode = 'set' | 'goto' | 'both';
 
 export interface KeyBinding {
   id: Id;

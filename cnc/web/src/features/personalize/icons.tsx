@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KEY_ACTIONS, type Axis, type KeyAction, type KeyActionKind } from '@toolbox/cnc-core';
+import { KEY_ACTIONS, type Axis, type KeyAction } from '@toolbox/cnc-core';
 
 // Axis letters drawn as strokes (no <text>) so screen and print match.
 const LETTER: Record<Axis, (x: number, y: number) => string> = {
@@ -100,6 +100,69 @@ function body(action: KeyAction): ReactNode {
           <path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" />
         </>
       );
+    case 'jogCancel':
+      return (
+        <>
+          <path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z" />
+          <path d="M8.5 12h7M12.5 9l3 3-3 3" />
+          <path d="M8.5 8.5l7 7" />
+        </>
+      );
+    case 'setWork':
+      return (
+        <>
+          <circle cx="9" cy="12" r="6" />
+          <path d="M9 3v3M9 18v3M0.5 12H3M15 12h0.5" />
+          <path d="M17.5 9.5h5M17.5 14.5h5" />
+        </>
+      );
+    case 'gotoZero':
+      return (
+        <>
+          <circle cx="16" cy="12" r="5.5" />
+          <circle cx="16" cy="12" r="1.5" />
+          <path d="M1.5 12h7M6 9l3 3-3 3" />
+        </>
+      );
+    case 'goto':
+      return (
+        <>
+          <path d="M3 21L17 7M10 7h7v7" />
+          <circle cx="19.5" cy="4.5" r="2" fill="currentColor" stroke="none" />
+        </>
+      );
+    case 'gridHole':
+      return (
+        <>
+          <g fill="currentColor" stroke="none">
+            <circle cx="4" cy="4" r="1.5" />
+            <circle cx="12" cy="4" r="1.5" />
+            <circle cx="20" cy="4" r="1.5" />
+            <circle cx="4" cy="12" r="1.5" />
+            <circle cx="20" cy="12" r="1.5" />
+            <circle cx="4" cy="20" r="1.5" />
+            <circle cx="12" cy="20" r="1.5" />
+            <circle cx="20" cy="20" r="1.5" />
+          </g>
+          <circle cx="12" cy="12" r="3.5" />
+        </>
+      );
+    case 'runProgram':
+      return (
+        <>
+          <path d="M4 2h10l5 5v15H4z" />
+          <path d="M14 2v5h5" />
+          <path d="M9 11l5 3.5L9 18z" fill="currentColor" fillOpacity="0.15" />
+        </>
+      );
+    case 'pickProgram':
+      return (
+        <>
+          <path d="M9 3h9l4 4v14H9z" />
+          <path d="M12.5 10h6M12.5 14h6M12.5 18h6" />
+          <path d="M2 9V3l4 3z" fill="currentColor" />
+        </>
+      );
     case 'pickTemplate':
       return (
         <>
@@ -169,16 +232,10 @@ export function ActionIcon({ action, className, size }: { action: KeyAction; cla
   );
 }
 
-/** Sample action per kind with fixed fields, for the gallery. */
-const SAMPLES: Partial<Record<KeyActionKind, KeyAction>> = {
-  zero: { kind: 'zero', axes: ['x', 'y'] },
-  runTemplate: { kind: 'runTemplate', projectId: null, templateId: '' },
-};
-
-/** One of each icon, for the picker gallery and tests; labels come from KEY_ACTIONS. */
+/** One of each icon, for the picker gallery and tests; labels and samples come from the action registry. */
 export const ICON_GALLERY: { label: string; action: KeyAction }[] = [
   ...(['x', 'y', 'z'] as const).flatMap((axis) => ([1, -1] as const).map((dir) => ({ label: `${axis.toUpperCase()}${dir > 0 ? '+' : '−'}`, action: { kind: 'jog', axis, dir } as KeyAction }))),
   { label: 'Pas suivant', action: { kind: 'step', dir: 1 } },
   { label: 'Pas précédent', action: { kind: 'step', dir: -1 } },
-  ...KEY_ACTIONS.filter((a) => a.kind !== 'jog' && a.kind !== 'step').map((a) => ({ label: a.label, action: SAMPLES[a.kind] ?? ({ kind: a.kind } as KeyAction) })),
+  ...KEY_ACTIONS.filter((a) => a.kind !== 'jog' && a.kind !== 'step').map((a) => ({ label: a.label, action: a.sample })),
 ];

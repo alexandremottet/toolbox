@@ -7,10 +7,7 @@ import {
   limitAxes,
   teachGridOrigin,
   paramValues,
-  gotoMachineXYCommands,
   segmentsDone,
-  setWorkOriginXYCommands,
-  setHereCommands,
   workOriginFromGrid,
   formatNumber,
   type PointingMeta,
@@ -20,7 +17,7 @@ import {
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
 import { useLink } from '../../shared/link';
-import { isHeld, runBlocker, useMachine, useMachineActions } from '../../shared/machine';
+import { isHeld, runBlocker, useMachine, useRunAction } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcProgram, type NcFile } from '../../shared/nc';
 import { NcViewer } from '../../shared/viewer';
@@ -141,6 +138,7 @@ function WposValue({ axis, value, canSet, onSet }: { axis: Axis; value: number; 
 
 function Dro() {
   const m = useMachine();
+  const run = useRunAction();
   const { status, home: measured } = m;
   const { data } = useData();
   const home = measured ?? data.settings.machineHome;
@@ -170,7 +168,7 @@ function Dro() {
           <div key={a} className="contents">
             <span className="text-2xl font-bold uppercase text-c-accent">{a}</span>
             {status && !fromHome ? (
-              <WposValue axis={a} value={status.wpos[a]} canSet={canSet} onSet={(n) => m.sendLines(setHereCommands({ [a]: n }))} />
+              <WposValue axis={a} value={status.wpos[a]} canSet={canSet} onSet={(n) => run({ kind: 'setWork', values: { [a]: n } })} />
             ) : (
               <span className="text-right text-4xl leading-tight">{big(a)}</span>
             )}
@@ -193,7 +191,7 @@ function Dro() {
 function Controls() {
   const m = useMachine();
   const { data } = useData();
-  const act = useMachineActions();
+  const run = useRunAction();
   const { jog } = data.settings;
   const { step, setStep } = m;
   const can = m.up && m.connected;
@@ -203,8 +201,8 @@ function Controls() {
       className={bigBtn}
       disabled={!can}
       aria-label={`Jog ${label}`}
-      onClick={continuous ? undefined : () => act.jog(axis, dir)}
-      onPointerDown={continuous ? () => m.jogStart(axis, dir) : undefined}
+      onClick={continuous ? undefined : () => run({ kind: 'jog', axis, dir })}
+      onPointerDown={continuous ? () => run({ kind: 'jog', axis, dir }) : undefined}
       onPointerUp={continuous ? m.jogStop : undefined}
       onPointerLeave={continuous ? m.jogStop : undefined}
       onPointerCancel={continuous ? m.jogStop : undefined}
@@ -227,13 +225,13 @@ function Controls() {
             ))}
           </select>
         </label>
-        <button className="tbtn" aria-pressed={continuous} onClick={() => m.toggleJogMode()}>
+        <button className="tbtn" aria-pressed={continuous} onClick={() => run({ kind: 'jogMode' })}>
           {continuous ? 'Jog continu' : 'Jog pas à pas'}
         </button>
-        <button className="tbtn ml-auto" disabled={!can} onClick={act.home}>
+        <button className="tbtn ml-auto" disabled={!can} onClick={() => run({ kind: 'home' })}>
           Origine machine ($H)
         </button>
-        <button className={alarm ? 'tbtn-accent' : 'tbtn'} disabled={!can} onClick={act.unlock}>
+        <button className={alarm ? 'tbtn-accent' : 'tbtn'} disabled={!can} onClick={() => run({ kind: 'unlock' })}>
           Effacer l’alarme
         </button>
       </div>
@@ -250,7 +248,7 @@ function Controls() {
           {pad('Y+', 'y', 1)}
           <span />
           {pad('X−', 'x', -1)}
-          <button className={`${bigBtn} !text-c-alarm`} disabled={!can} aria-label="Annuler le jog" onClick={() => m.realtime('jogCancel')}>
+          <button className={`${bigBtn} !text-c-alarm`} disabled={!can} aria-label="Annuler le jog" onClick={() => run({ kind: 'jogCancel' })}>
             Stop
           </button>
           {pad('X+', 'x', 1)}
@@ -266,33 +264,33 @@ function Controls() {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-c-muted">Zéro ici</span>
         {(['x', 'y', 'z'] as const).map((a) => (
-          <button key={a} className="tbtn uppercase" disabled={!can} onClick={() => act.zero([a])}>
+          <button key={a} className="tbtn uppercase" disabled={!can} onClick={() => run({ kind: 'zero', axes: [a] })}>
             {a}0
           </button>
         ))}
-        <button className="tbtn" disabled={!can} onClick={() => act.zero(['x', 'y'])}>
+        <button className="tbtn" disabled={!can} onClick={() => run({ kind: 'zero', axes: ['x', 'y'] })}>
           XY0
         </button>
         <span className="ml-auto" />
-        <ConfirmButton disabled={!can} question="Poser le palpeur sur la plaque, lancer ?" onConfirm={act.probe}>
+        <ConfirmButton disabled={!can} question="Poser le palpeur sur la plaque, lancer ?" onConfirm={() => run({ kind: 'probe' })}>
           Palpage Z
         </ConfirmButton>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-c-muted">Aller au zéro</span>
         {(['x', 'y', 'z'] as const).map((a) => (
-          <button key={a} className="tbtn uppercase" disabled={!can} aria-label={`Aller à ${a.toUpperCase()}0`} onClick={() => act.gotoZero([a])}>
+          <button key={a} className="tbtn uppercase" disabled={!can} aria-label={`Aller à ${a.toUpperCase()}0`} onClick={() => run({ kind: 'gotoZero', axes: [a] })}>
             {a}
           </button>
         ))}
-        <button className="tbtn" disabled={!can} aria-label="Aller à X0 Y0" onClick={() => act.gotoZero(['x', 'y'])}>
+        <button className="tbtn" disabled={!can} aria-label="Aller à X0 Y0" onClick={() => run({ kind: 'gotoZero', axes: ['x', 'y'] })}>
           XY
         </button>
-        <ConfirmButton disabled={!can} question="Lever Z, aller à X0 Y0 puis descendre à Z0 ?" onConfirm={() => act.gotoZero(['x', 'y', 'z'])}>
+        <ConfirmButton disabled={!can} question="Lever Z, aller à X0 Y0 puis descendre à Z0 ?" onConfirm={() => run({ kind: 'gotoZero', axes: ['x', 'y', 'z'] })}>
           XYZ
         </ConfirmButton>
       </div>
-      <GotoForm can={can} onGo={act.goto} />
+      <GotoForm can={can} onGo={(to) => run({ kind: 'goto', to })} />
     </section>
   );
 }
@@ -327,6 +325,7 @@ function GotoForm({ can, onGo }: { can: boolean; onGo: (to: Partial<Record<Axis,
 
 function GridOrigin() {
   const m = useMachine();
+  const run = useRunAction();
   const { data, update } = useData();
   const { settings } = data;
   const base = settings.grid.indexBase;
@@ -336,6 +335,8 @@ function GridOrigin() {
   const can = m.up && m.connected;
   const pos = workOriginFromGrid(settings, { i, j, fixtureId: fixtureId || null });
   const missing = gridHomeMissing(settings);
+  const hole = (mode: 'set' | 'goto') => run({ kind: 'gridHole', i, j, fixtureId: fixtureId || null, mode });
+  const blocked = runBlocker(m) !== null;
   return (
     <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Origine depuis la grille">
       <h2 className="panel-header -mx-2">Origine depuis la grille</h2>
@@ -378,10 +379,10 @@ function GridOrigin() {
         Le trou {base}·{base} est ici
       </ConfirmButton>
       <div className="flex flex-wrap gap-2">
-        <button className="tbtn-accent" disabled={!can || missing} onClick={() => m.sendLines(setWorkOriginXYCommands(pos))}>
+        <button className="tbtn-accent" disabled={blocked || missing} onClick={() => hole('set')}>
           Définir l’origine XY
         </button>
-        <button className="tbtn" disabled={!can || missing} onClick={() => m.sendLines(gotoMachineXYCommands(pos))}>
+        <button className="tbtn" disabled={blocked || missing} onClick={() => hole('goto')}>
           Aller à
         </button>
       </div>
@@ -399,7 +400,7 @@ function stockCorner(meta: PointingMeta): { x: number; y: number } {
 
 function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
   const m = useMachine();
-  const act = useMachineActions();
+  const run = useRunAction();
   const { data } = useData();
   const [key, setKey] = useState(initialKey ?? jobs[0]?.key ?? '');
   const choice = jobs.find((j) => j.key === key) ?? jobs[0];
@@ -482,7 +483,7 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
           <span>
             Coin du brut : X{formatNumber(corner.x)} Y{formatNumber(corner.y)} depuis l’origine (trou d’angle du patron)
           </span>
-          <ConfirmButton disabled={!m.up || !m.connected || active} question={`Lever Z puis aller au coin du brut (X${formatNumber(corner.x)} Y${formatNumber(corner.y)}) ?`} onConfirm={() => act.goto(corner)}>
+          <ConfirmButton disabled={!m.up || !m.connected || active} question={`Lever Z puis aller au coin du brut (X${formatNumber(corner.x)} Y${formatNumber(corner.y)}) ?`} onConfirm={() => run({ kind: 'goto', to: corner })}>
             Aller au coin du brut
           </ConfirmButton>
         </div>
@@ -508,13 +509,13 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
         >
           Lancer
         </ConfirmButton>
-        <button className="tbtn" disabled={!m.up || job.state !== 'running' || isHeld(m)} onClick={() => m.realtime('hold')}>
+        <button className="tbtn" disabled={!m.up || job.state !== 'running' || isHeld(m)} onClick={() => run({ kind: 'holdResume' })}>
           Pause
         </button>
-        <button className="tbtn" disabled={!m.up || !isHeld(m)} onClick={() => m.realtime('resume')}>
+        <button className="tbtn" disabled={!m.up || !isHeld(m)} onClick={() => run({ kind: 'holdResume' })}>
           Reprendre
         </button>
-        <button className="tbtn-danger" disabled={!m.up || !active} onClick={() => m.send({ t: 'job.stop' })}>
+        <button className="tbtn-danger" disabled={!m.up || !active} onClick={() => run({ kind: 'stop' })}>
           Stop
         </button>
       </div>

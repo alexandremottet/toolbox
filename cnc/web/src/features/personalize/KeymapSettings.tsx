@@ -4,17 +4,21 @@ import {
   comboLabel,
   defaultKeymap,
   describeAction,
+  GRID_HOLE_MODE_LABEL,
   KEY_ACTIONS,
   keymapConflicts,
   newId,
   type Axis,
+  type GridHoleMode,
   type KeyAction,
   type KeyActionKind,
   type KeyBinding,
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
 import { setKeyCapture } from '../../shared/machine';
+import { useNc } from '../../shared/nc';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
+import { NumberInput, OptNumberInput } from '@toolbox/cnc-editor';
 
 type Captured = Pick<KeyBinding, 'code' | 'label' | 'ctrl' | 'shift' | 'alt' | 'meta'>;
 
@@ -60,7 +64,15 @@ export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => v
   const [kind, setKind] = useState<KeyActionKind>(a0?.kind ?? 'jog');
   const [axis, setAxis] = useState<Axis>(a0?.kind === 'jog' ? a0.axis : 'x');
   const [dir, setDir] = useState<1 | -1>(a0?.kind === 'jog' || a0?.kind === 'step' ? a0.dir : 1);
-  const [axes, setAxes] = useState<Axis[]>(a0?.kind === 'zero' ? a0.axes : ['x', 'y']);
+  const axes0: Axis[] | 'ask' = a0?.kind === 'zero' || a0?.kind === 'gotoZero' ? a0.axes : ['x', 'y'];
+  const [axes, setAxes] = useState<Axis[]>(axes0 === 'ask' ? ['x', 'y'] : axes0);
+  const [ask, setAsk] = useState(axes0 === 'ask');
+  const { files } = useNc();
+  const [fileId, setFileId] = useState(a0?.kind === 'runProgram' ? (files.find((f) => f.id === a0.fileId || f.name === a0.name)?.id ?? '') : '');
+  const file = files.find((f) => f.id === fileId) ?? files[0];
+  const [coords, setCoords] = useState<Partial<Record<Axis, number>>>(a0?.kind === 'goto' ? a0.to : a0?.kind === 'setWork' ? a0.values : {});
+  const g0 = a0?.kind === 'gridHole' ? a0 : { i: data.settings.grid.indexBase, j: data.settings.grid.indexBase, fixtureId: null, mode: 'both' as GridHoleMode };
+  const [hole, setHole] = useState({ i: g0.i, j: g0.j, fixtureId: g0.fixtureId ?? '', mode: g0.mode });
   const [projectId, setProjectId] = useState(a0?.kind === 'runTemplate' ? (a0.scope === 'pointings' ? PTS : (a0.projectId ?? LIB)) : '');
   const [templateId, setTemplateId] = useState(a0?.kind === 'runTemplate' ? a0.templateId : '');
   const [confirm, setConfirm] = useState(initial?.confirm ?? false);
@@ -87,7 +99,17 @@ export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => v
       case 'step':
         return { kind, dir };
       case 'zero':
+      case 'gotoZero':
+        if (ask) return { kind, axes: 'ask' };
         return axes.length ? { kind, axes } : null;
+      case 'runProgram':
+        return file ? { kind, fileId: file.id, name: file.name } : null;
+      case 'goto':
+        return AXES.some((a) => coords[a] !== undefined) ? { kind, to: coords } : null;
+      case 'setWork':
+        return AXES.some((a) => coords[a] !== undefined) ? { kind, values: coords } : null;
+      case 'gridHole':
+        return { kind, i: hole.i, j: hole.j, fixtureId: hole.fixtureId || null, mode: hole.mode };
       case 'runTemplate':
         if (template && pts) return { kind, projectId: null, templateId: template.id, scope: 'pointings' };
         return template && (lib || project) ? { kind, projectId: lib ? null : project!.id, templateId: template.id } : null;
@@ -128,13 +150,72 @@ export function AddForm({ onAdd, fixed, initial }: { onAdd: (b: KeyBinding) => v
             <option value={-1}>Pas précédent</option>
           </select>
         )}
-        {kind === 'zero' &&
+        {(kind === 'goto' || kind === 'setWork') &&
+          AXES.map((a) => (
+            <label key={a} className="flex items-center gap-1 text-sm uppercase">
+              {a}
+              <OptNumberInput
+                className="tfield w-20 text-right"
+                label={`${kind === 'goto' ? 'Aller à' : 'Coordonnée'} ${a.toUpperCase()}`}
+                value={coords[a]}
+                step={1}
+                onChange={(n) => setCoords({ ...coords, [a]: n })}
+              />
+            </label>
+          ))}
+        {kind === 'gridHole' && (
+          <>
+            <label className="flex items-center gap-1 text-sm">
+              Trou X
+              <NumberInput className="tfield w-16" label="Indice trou X" value={hole.i} step={1} onChange={(i) => setHole({ ...hole, i })} />
+            </label>
+            <label className="flex items-center gap-1 text-sm">
+              Trou Y
+              <NumberInput className="tfield w-16" label="Indice trou Y" value={hole.j} step={1} onChange={(j) => setHole({ ...hole, j })} />
+            </label>
+            <select className="tfield" aria-label="Équerre" value={hole.fixtureId} onChange={(e) => setHole({ ...hole, fixtureId: e.target.value })}>
+              <option value="">Sans équerre</option>
+              {data.settings.fixtures.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+            <select className="tfield" aria-label="Effet" value={hole.mode} onChange={(e) => setHole({ ...hole, mode: e.target.value as GridHoleMode })}>
+              {(Object.keys(GRID_HOLE_MODE_LABEL) as GridHoleMode[]).map((m) => (
+                <option key={m} value={m}>
+                  {GRID_HOLE_MODE_LABEL[m]}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+        {kind === 'runProgram' &&
+          (files.length === 0 ? (
+            <span className="text-sm text-c-muted">Aucun programme importé.</span>
+          ) : (
+            <select className="tfield" aria-label="Programme" value={file?.id ?? ''} onChange={(e) => setFileId(e.target.value)}>
+              {files.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          ))}
+        {(kind === 'zero' || kind === 'gotoZero') && (
+          <label className="flex items-center gap-1 text-sm">
+            <input type="checkbox" className="accent-c-accent" checked={ask} onChange={(e) => setAsk(e.target.checked)} />
+            Choisir à l’appui
+          </label>
+        )}
+        {(kind === 'zero' || kind === 'gotoZero') &&
+          !ask &&
           AXES.map((a) => (
             <label key={a} className="flex items-center gap-1 text-sm uppercase">
               <input
                 type="checkbox"
                 className="accent-c-accent"
-                aria-label={`Zéro ${a.toUpperCase()}`}
+                aria-label={`${kind === 'zero' ? 'Zéro' : 'Aller au zéro'} ${a.toUpperCase()}`}
                 checked={axes.includes(a)}
                 onChange={(e) => setAxes(AXES.filter((x) => (x === a ? e.target.checked : axes.includes(x))))}
               />

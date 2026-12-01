@@ -1,23 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  allTemplates,
+  actionChoices,
+  actionDetails,
+  keyActionSpec,
+  type ActionEnv,
   compile,
   comboLabel,
   describeAction,
   findTemplate,
   templateGroup,
   formatNumber,
-  gotoMachineXYCommands,
-  gridHomeMissing,
   paramValues,
-  homeCommands,
-  jogCommand,
   matchBinding,
-  probeZCommands,
-  setWorkOriginXYCommands,
   stepGcode,
   workOriginFromGrid,
-  zeroHereCommands,
   type CncData,
   type KeyAction,
   type KeyBinding,
@@ -26,7 +22,8 @@ import {
   type TemplateParam,
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
-import { isHeld, isKeyCapturing, runBlocker, useMachine, useMachineActions } from '../../shared/machine';
+import { programRefs, useNc } from '../../shared/nc';
+import { isKeyCapturing, runBlocker, useMachine, useRunAction } from '../../shared/machine';
 import { buildStepRun, StepRunOverlay, type StepRun } from './StepRun';
 
 const CONFIRM_MS = 5000;
@@ -38,46 +35,7 @@ const editable = (t: EventTarget | null) => {
   return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
 };
 
-const sign = (d: 1 | -1) => (d > 0 ? '+' : '−');
-
 const lineCount = (gcode: string) => (gcode === '' ? 0 : gcode.replace(/\n$/, '').split('\n').length);
-
-/** Details shown in the confirmation overlay. */
-function detailsOf(a: KeyAction, data: CncData, step: number): string {
-  const { jog, probe } = data.settings;
-  switch (a.kind) {
-    case 'runTemplate': {
-      const t = findTemplate(data, a.projectId, a.templateId, a.scope);
-      if (!t) return 'Modèle introuvable';
-      const r = compile(t.template.graph, data.settings, { params: t.template.params });
-      return `Modèle « ${t.template.name} » · ${t.project ? `projet « ${t.project.name} »` : templateGroup(t)} · ${lineCount(r.gcode)} lignes de G-code${r.errors.length ? ` · ${r.errors.length} erreur(s)` : ''}`;
-    }
-    case 'jog':
-      return jogCommand({ [a.axis]: a.dir * step }, a.axis === 'z' ? jog.feedZ : jog.feedXY);
-    case 'home':
-      return homeCommands().join(' ; ');
-    case 'unlock':
-      return 'reset si alarme ; $X';
-    case 'probe':
-      return probeZCommands(probe).join(' ; ');
-    case 'zero':
-      return zeroHereCommands(a.axes).join(' ; ');
-    case 'stop':
-      return 'Arrête le programme, ou annule le jog en cours';
-    case 'holdResume':
-      return 'Pause si le programme tourne, reprise sinon';
-    case 'step':
-      return 'Change le pas de jog';
-    case 'jogMode':
-      return data.settings.jog.continuous ? 'Passe en jog pas à pas' : 'Passe en jog continu (tant que la touche est appuyée)';
-    case 'pickTemplate':
-      return 'Liste des modèles, ↑/↓ puis Entrée';
-    case 'stepProject':
-      return 'Liste des projets, puis exécution bloc par bloc';
-    case 'gridOrigin':
-      return 'Trou X, trou Y, équerre, puis origine XY et déplacement au zéro';
-  }
-}
 
 interface Pending {
   binding: KeyBinding;
@@ -123,7 +81,10 @@ const inRange = (p: TemplateParam, n: number) => (p.min === undefined || n >= p.
 export function KeyboardShortcuts() {
   const m = useMachine();
   const { data } = useData();
-  const act = useMachineActions();
+  const { files } = useNc();
+  const env: ActionEnv = useMemo(() => ({ data, programs: programRefs(files) }), [data, files]);
+  const exec = useRunAction();
+  const lastChoice = useRef(new Map<string, string>());
   const [hud, setHud] = useState<{ text: string; n: number } | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [entry, setEntryState] = useState<Entry | null>(null);
@@ -148,8 +109,8 @@ export function KeyboardShortcuts() {
     }
     return { message };
   }, [jobActive, m.status?.state, m.lines]);
-  const live = useRef({ m, data, act, pending, entry, grid, picker, stepRun, programPause });
-  live.current = { m, data, act, pending, entry, grid, picker, stepRun, programPause };
+  const live = useRef({ m, data, env, exec, pending, entry, grid, picker, stepRun, programPause });
+  live.current = { m, data, env, exec, pending, entry, grid, picker, stepRun, programPause };
   const setStep = (r: StepRun | null) => {
     live.current.stepRun = r;
     setStepState(r);
@@ -191,81 +152,56 @@ export function KeyboardShortcuts() {
   useEffect(() => {
     if (!m.enabled) return;
     const run = (a: KeyAction) => {
-      const { m, data, act } = live.current;
-      const can = m.up && m.connected;
-      const running = m.job.state === 'running';
-      const active = running || m.job.state === 'paused';
-      const needs = () => {
-        if (can) return false;
-        say('Machine non connectée');
-        return true;
-      };
-      switch (a.kind) {
-        case 'jog':
-          if (needs()) return;
-          m.jogStart(a.axis, a.dir);
-          return say(`${a.axis.toUpperCase()}${sign(a.dir)} ${data.settings.jog.continuous ? 'continu' : `${m.step} mm`}`);
-        case 'step':
-          return say(`Pas : ${m.cycleStep(a.dir)} mm`);
-        case 'jogMode':
-          return say(m.toggleJogMode() ? 'Jog continu' : 'Jog pas à pas');
-        case 'home':
-          if (needs()) return;
-          act.home();
-          return say('Origine machine ($H)');
-        case 'unlock':
-          if (needs()) return;
-          act.unlock();
-          return say('Effacer l’alarme');
-        case 'probe':
-          if (needs()) return;
-          act.probe();
-          return say('Palpage Z');
-        case 'zero':
-          if (needs()) return;
-          act.zero(a.axes);
-          return say(`Zéro ${a.axes.map((x) => x.toUpperCase()).join('')}`);
-        case 'holdResume':
-          if (!m.up) return say('Liaison perdue');
-          if (isHeld(m)) {
-            m.realtime('resume');
-            return say('Reprise');
-          }
-          if (running) {
-            m.realtime('hold');
-            return say('Pause');
-          }
-          return say('Rien à mettre en pause');
-        case 'stop':
-          if (!m.up) return say('Liaison perdue');
-          if (active) {
-            m.send({ t: 'job.stop' });
-            return say('Arrêt du programme');
-          }
-          m.realtime('jogCancel');
-          return say('Jog annulé');
-        case 'pickTemplate':
-        case 'stepProject':
-          return;
-        case 'gridOrigin': {
-          if (needs()) return;
-          const base = data.settings.grid.indexBase;
-          const last = lastGrid.current;
-          const fix = last?.fixtureId ? data.settings.fixtures.findIndex((f) => f.id === last.fixtureId) + 1 : 0;
-          return setGrid({ stage: 'x', i: last?.i ?? base, j: last?.j ?? base, fix, buf: '' });
-        }
-        case 'runTemplate': {
-          if (needs()) return;
-          const t = findTemplate(data, a.projectId, a.templateId, a.scope);
-          if (!t) return say('Modèle introuvable');
-          const r = compile(t.template.graph, data.settings, { params: t.template.params, values: m.runValues[t.template.id] });
-          if (r.errors.length) return say('Erreurs de compilation : lancement refusé');
-          const blocked = runBlocker(m);
-          if (blocked) return say(blocked);
-          m.send({ t: 'job.start', name: t.template.name, gcode: r.gcode });
-          return say(`Lancement : ${t.template.name}`);
-        }
+      const { m, data, exec } = live.current;
+      if (a.kind === 'gridOrigin') {
+        if (!(m.up && m.connected)) return say('Machine non connectée');
+        const base = data.settings.grid.indexBase;
+        const last = lastGrid.current;
+        const fix = last?.fixtureId ? data.settings.fixtures.findIndex((f) => f.id === last.fixtureId) + 1 : 0;
+        return setGrid({ stage: 'x', i: last?.i ?? base, j: last?.j ?? base, fix, buf: '' });
       }
+      void exec(a).then((r) => r.text && say(r.text));
+    };
+
+    /** False (and said) when the action needs the machine and it is not connected. */
+    const ready = (a: KeyAction) => {
+      const { m } = live.current;
+      if (keyActionSpec(a.kind).needs !== 'machine' || (m.up && m.connected)) return true;
+      say('Machine non connectée');
+      return false;
+    };
+
+    /** Runs what was picked in a list: templates go through param entry, programs through the confirmation. */
+    const dispatch = (b: KeyBinding, a: KeyAction) => {
+      const { data } = live.current;
+      if (a.kind === 'runTemplate') {
+        const t = findTemplate(data, a.projectId, a.templateId, a.scope);
+        return t ? openEntry(b, t.template, templateGroup(t)) : say('Modèle introuvable');
+      }
+      if (a.kind === 'runProgram') return setPending({ binding: { ...b, action: a }, at: Date.now() });
+      run(a);
+    };
+
+    const openList = (b: KeyBinding) => {
+      const list = actionChoices(b.action, live.current.env);
+      if (!list) return false;
+      if (!ready(b.action)) return true;
+      if (!list.items.length) {
+        say(list.empty);
+        return true;
+      }
+      const idx = Math.max(0, list.items.findIndex((c) => c.id === lastChoice.current.get(b.id)));
+      setPicker({
+        title: list.title,
+        items: list.items.map(({ id, label, sub }) => ({ id, label, sub })),
+        idx,
+        pick: (k) => {
+          const c = list.items[k]!;
+          lastChoice.current.set(b.id, c.id);
+          dispatch(b, c.action);
+        },
+      });
+      return true;
     };
 
     const launch = (en: Entry) => {
@@ -319,15 +255,12 @@ export function KeyboardShortcuts() {
       }
     };
 
-    const applyGrid = (g: GridEntry) => {
-      const { m, data } = live.current;
-      const blocked = runBlocker(m);
-      if (blocked) return blocked;
-      if (gridHomeMissing(data.settings)) return 'Home machine pas encore lu';
+    const applyGrid = async (g: GridEntry) => {
+      const { data, exec } = live.current;
       const fixtureId = data.settings.fixtures[g.fix - 1]?.id ?? null;
-      const pos = workOriginFromGrid(data.settings, { i: g.i, j: g.j, fixtureId });
+      const r = await exec({ kind: 'gridHole', i: g.i, j: g.j, fixtureId, mode: 'both' });
+      if (!r.ok) return r.text;
       lastGrid.current = { i: g.i, j: g.j, fixtureId };
-      m.sendLines([...setWorkOriginXYCommands(pos), ...gotoMachineXYCommands(pos)]);
       say(`Origine trou ${g.i}·${g.j} — déplacement`);
       return null;
     };
@@ -341,8 +274,7 @@ export function KeyboardShortcuts() {
         if (e.key === 'ArrowUp') return setGrid({ ...g, fix: (g.fix - 1 + n) % n, error: undefined });
         if (e.key === 'Backspace') return setGrid({ ...g, stage: 'y', buf: '', error: undefined });
         if (e.key === 'Enter' && !e.repeat) {
-          const err = applyGrid(g);
-          return setGrid(err ? { ...g, error: err } : null);
+          return void applyGrid(g).then((err) => setGrid(err ? { ...g, error: err } : null));
         }
         return;
       }
@@ -374,17 +306,6 @@ export function KeyboardShortcuts() {
         setPicker(null);
         p.pick(p.idx);
       }
-    };
-
-    const pickTemplate = (b: KeyBinding, data: CncData) => {
-      const items = allTemplates(data);
-      if (!items.length) return say('Aucun modèle');
-      setPicker({
-        title: 'Choisir un modèle',
-        items: items.map((it) => ({ id: it.template.id, label: it.template.name, sub: templateGroup(it) })),
-        idx: 0,
-        pick: (k) => openEntry(b, items[k]!.template, templateGroup(items[k]!)),
-      });
     };
 
     const pickProject = (b: KeyBinding, data: CncData) => {
@@ -464,18 +385,15 @@ export function KeyboardShortcuts() {
         if (e.repeat) return;
         const b = e.key === 'Escape' ? undefined : matchBinding(data.settings.keymap, e);
         setPending(null);
-        if (b && b.id === pending.binding.id) run(b.action);
+        if (b && b.id === pending.binding.id) run(pending.binding.action);
         return;
       }
       const b = matchBinding(data.settings.keymap, e);
       if (!b) return;
       e.preventDefault();
       if (e.repeat) return;
-      if (b.action.kind === 'pickTemplate' || b.action.kind === 'stepProject') {
-        const { m } = live.current;
-        if (!(m.up && m.connected)) return say('Machine non connectée');
-        return b.action.kind === 'pickTemplate' ? pickTemplate(b, data) : pickProject(b, data);
-      }
+      if (b.action.kind === 'stepProject') return ready(b.action) && pickProject(b, data);
+      if (openList(b)) return;
       if (b.action.kind === 'runTemplate') {
         const t = findTemplate(data, b.action.projectId, b.action.templateId, b.action.scope);
         if (t && t.template.params.length > 0) {
@@ -512,8 +430,8 @@ export function KeyboardShortcuts() {
   }, [m.job]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const body = useMemo(
-    () => (pending ? { title: describeAction(pending.binding.action, data, m.step), details: detailsOf(pending.binding.action, data, m.step), combo: comboLabel(pending.binding) } : null),
-    [pending, data, m.step],
+    () => (pending ? { title: describeAction(pending.binding.action, data, m.step), details: actionDetails(pending.binding.action, env, m.step), combo: comboLabel(pending.binding) } : null),
+    [pending, data, env, m.step],
   );
 
   const summary = useMemo(() => {

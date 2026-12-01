@@ -6,6 +6,7 @@ export * from './nodes';
 export * from './compile';
 export * from './grid';
 export * from './grbl';
+export * from './actions';
 export * from './keys';
 export * from './streamer';
 export * from './gcode';

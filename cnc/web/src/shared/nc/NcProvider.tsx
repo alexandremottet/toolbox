@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { del, get, set } from 'idb-keyval';
-import { analyzeGcode, newId, type GcodeAnalysis, type GcodeIssue, type GcodeTool, type Vec3 } from '@toolbox/cnc-core';
+import { analyzeGcode, formatSeconds, newId, type ProgramRef, type GcodeAnalysis, type GcodeIssue, type GcodeTool, type Vec3 } from '@toolbox/cnc-core';
 
 /** Imported .nc file as listed; its text lives apart (several MB) and stays on this device. */
 export interface NcFile {
@@ -155,12 +155,11 @@ export function useNcProgram(id: string | undefined): { text: string; analysis: 
   return state?.id === id ? state.v : 'loading';
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
+export const formatDuration = formatSeconds;
 
-export function formatDuration(seconds: number): string {
-  const m = Math.round(seconds / 60);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${pad(m % 60)}`;
-}
+/** Files as the machine actions see them. */
+export const programRefs = (files: NcFile[]): ProgramRef[] =>
+  files.map((f) => ({ id: f.id, name: f.name, lineCount: f.lineCount, seconds: f.seconds, dangers: f.issues.filter((i) => i.level === 'danger').length, noCode: f.noCode }));
 
 /** Tools of a file, with the diameters a Fusion setup sheet imported alongside gives (op files name only T). */
 export function toolsOf(file: NcFile, files: NcFile[]): GcodeTool[] {

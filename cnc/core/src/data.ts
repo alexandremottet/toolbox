@@ -2,14 +2,13 @@
 import { FORMULA_MAX_LENGTH, isParamKey, parseNumberLiteral } from './formula';
 import { newId } from './id';
 import { NODE_SPECS, defaultNodeData, exampleCornerSpotGraph, isNodeType, starterGraph } from './nodes';
-import { defaultKeymap, keyActionSpec } from './keys';
+import { keyActionSpec, normalizeAction } from './actions';
+import { defaultKeymap } from './keys';
 import type {
-  Axis,
   CncData,
   Fixture,
   GraphEdge,
   GraphNode,
-  KeyAction,
   KeyBinding,
   MachineSettings,
   Numeric,
@@ -198,43 +197,6 @@ function normalizeSettings(raw: unknown): MachineSettings {
     baud: num(r.baud, d.baud),
     keymap: Array.isArray(r.keymap) ? withJogModeKey(r.keymap.flatMap((b) => normalizeBinding(b) ?? []), j.continuous === undefined) : d.keymap,
   };
-}
-
-const AXES: readonly Axis[] = ['x', 'y', 'z'];
-const isAxis = (v: unknown): v is Axis => (AXES as readonly unknown[]).includes(v);
-const isDir = (v: unknown): v is 1 | -1 => v === 1 || v === -1;
-
-function normalizeAction(raw: unknown): KeyAction | undefined {
-  if (!isObj(raw)) return undefined;
-  switch (raw.kind) {
-    case 'jog':
-      return isAxis(raw.axis) && isDir(raw.dir) ? { kind: 'jog', axis: raw.axis, dir: raw.dir } : undefined;
-    case 'step':
-      return isDir(raw.dir) ? { kind: 'step', dir: raw.dir } : undefined;
-    case 'jogMode':
-    case 'home':
-    case 'unlock':
-    case 'probe':
-    case 'holdResume':
-    case 'stop':
-    case 'gridOrigin':
-    case 'pickTemplate':
-    case 'stepProject':
-      return { kind: raw.kind };
-    case 'zero': {
-      const axes = AXES.filter((a) => arr(raw.axes).includes(a));
-      return axes.length ? { kind: 'zero', axes } : undefined;
-    }
-    case 'runTemplate': {
-      const projectId = raw.projectId === null ? null : id(raw.projectId);
-      const templateId = id(raw.templateId);
-      if (projectId === undefined || !templateId) return undefined;
-      if (raw.scope === 'pointings') return projectId === null ? { kind: 'runTemplate', projectId, templateId, scope: 'pointings' } : undefined;
-      return { kind: 'runTemplate', projectId, templateId };
-    }
-    default:
-      return undefined;
-  }
 }
 
 function normalizeBinding(raw: unknown): KeyBinding | undefined {

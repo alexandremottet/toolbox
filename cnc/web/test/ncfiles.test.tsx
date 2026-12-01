@@ -1,4 +1,5 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { defaultData } from '@toolbox/cnc-core';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../src/app/App';
@@ -78,5 +79,29 @@ describe('.nc files', () => {
     const start = sent.find((m) => m.t === 'job.start') as { name: string; gcode: string };
     expect(start.name).toBe('a_1_Creux.nc');
     expect(start.gcode).toContain('G1 Z-1 F300');
+  });
+
+  it('picks a program from the keyboard, confirms, and streams it', async () => {
+    const h = fakeLink();
+    const user = userEvent.setup();
+    h.link.loadData = async () => {
+      const data = defaultData();
+      data.settings.keymap = [{ id: 'kp', code: 'KeyN', label: 'N', ctrl: false, shift: false, alt: false, meta: false, confirm: false, action: { kind: 'pickProgram' } }];
+      return { rev: 1, data };
+    };
+    render(<App link={h.link} />);
+    await screen.findByText('Idle');
+    await user.click(screen.getByRole('button', { name: 'Fichiers .nc' }));
+    await user.upload(screen.getByLabelText('Choisir des fichiers G-code'), [nc('b_2_Contour.nc', op), nc('setup.nc', '(x)\n(***THIS FILE DOES NOT CONTAIN NC CODE***)\n')]);
+    await screen.findByText('2 fichiers importés');
+    const press = () => act(() => void fireEvent.keyDown(window, { code: 'KeyN', key: 'n' }));
+    press();
+    const list = await screen.findByRole('listbox', { name: 'Choisir un programme' });
+    expect(within(list).getAllByRole('option')[0]).toHaveTextContent('13 lignes');
+    act(() => void fireEvent.keyDown(window, { code: 'Enter', key: 'Enter' }));
+    expect(await screen.findByTestId('confirm-overlay')).toHaveTextContent('Lancer le programme « b_2_Contour.nc »');
+    expect(h.sent.filter((m) => m.t === 'job.start')).toEqual([]);
+    press();
+    await waitFor(() => expect(h.sent).toContainEqual({ t: 'job.start', name: 'b_2_Contour.nc', gcode: op }));
   });
 });
