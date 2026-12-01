@@ -1,5 +1,11 @@
 # @toolbox/cnc
 
+## 0.10.0
+
+### Minor Changes
+
+- 1c50c8b: Now current machine pos is displayed on prgram preview
+
 ## 0.9.1
 
 ### Patch Changes
