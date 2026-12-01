@@ -82,7 +82,7 @@ export function KeyboardShortcuts() {
   const m = useMachine();
   const { data } = useData();
   const { files } = useNc();
-  const env: ActionEnv = useMemo(() => ({ data, programs: programRefs(files) }), [data, files]);
+  const env: ActionEnv = useMemo(() => ({ data, programs: programRefs(files), options: m.options.values }), [data, files, m.options.values]);
   const exec = useRunAction();
   const lastChoice = useRef(new Map<string, string>());
   const [hud, setHud] = useState<{ text: string; n: number } | null>(null);

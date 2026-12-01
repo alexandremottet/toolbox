@@ -1,8 +1,9 @@
 import { useRef, type ReactNode } from 'react';
-import { newId, normalizeData, type Fixture, type MachineSettings } from '@toolbox/cnc-core';
+import { newId, normalizeData, resolveOptions, type Fixture, type MachineSettings } from '@toolbox/cnc-core';
 import { downloadText } from '@toolbox/platform';
 import { useData } from '../../shared/data';
 import { useToast } from '../../shared/ui/Toast';
+import { MachineOptionRows } from '../../shared/ui/MachineOptionRows';
 import { NumberInput } from '@toolbox/cnc-editor';
 import { useMachine } from '../../shared/machine';
 import { GrblAxes } from './GrblAxes';
@@ -144,6 +145,12 @@ export function SettingsPage() {
         <Num label="Avance jog Z" value={s.jog.feedZ} onChange={(n) => jog({ feedZ: n })} />
         <Num label="Z de sécurité" value={s.safeZ} step={0.5} onChange={(n) => set((x) => ({ ...x, safeZ: n }))} />
         <Num label="Baud" value={s.baud} onChange={(n) => set((x) => ({ ...x, baud: n }))} />
+      </section>
+
+      <section className="panel flex flex-col gap-3 p-3 pt-0" aria-label="Comportement machine">
+        <h2 className="panel-header -mx-3">Comportement machine</h2>
+        <p className="text-xs text-c-muted">Valeurs par défaut ; chaque projet, puis l’écran Machine, peut les changer.</p>
+        <MachineOptionRows level="global" resolved={resolveOptions(s)} onChange={(k, v) => v !== undefined && set((x) => ({ ...x, options: { ...x.options, [k]: v } }))} />
       </section>
 
       {enabled && <GrblAxes />}

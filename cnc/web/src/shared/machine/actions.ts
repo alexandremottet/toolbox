@@ -43,6 +43,7 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
     if (needs === 'machine' && !(m.up && m.connected)) return refused('Machine non connectée');
     if (needs === 'link' && !m.up) return refused('Liaison perdue');
     if (wizard) return done('');
+    const move = { keepZ: m.options.values.keepZ };
     const running = m.job.state === 'running';
     const active = running || m.job.state === 'paused';
     const send = (lines: string[]) => {
@@ -75,14 +76,14 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
         return send(setHereCommands(a.values));
       case 'gotoZero':
         if (a.axes === 'ask') return refused('Axes à choisir dans la liste');
-        return send(gotoWorkZeroCommands(a.axes));
+        return send(gotoWorkZeroCommands(a.axes, move));
       case 'goto':
-        return send(gotoWorkCommands(a.to));
+        return send(gotoWorkCommands(a.to, move));
       case 'gridHole': {
         const blocked = runBlocker(m);
         if (blocked) return refused(blocked);
         if (gridHomeMissing(data.settings)) return refused('Home machine pas encore lu');
-        return send(gridHoleCommands(data.settings, a));
+        return send(gridHoleCommands(data.settings, a, move));
       }
       case 'holdResume':
         if (isHeld(m)) {
@@ -108,6 +109,7 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
         if (r.errors.length) return refused('Erreurs de compilation : lancement refusé');
         const blocked = runBlocker(m);
         if (blocked) return refused(blocked);
+        m.setProjectId(t.project?.id ?? null);
         m.send({ t: 'job.start', name: t.template.name, gcode: r.gcode });
         return done(`Lancement : ${t.template.name}`);
       }

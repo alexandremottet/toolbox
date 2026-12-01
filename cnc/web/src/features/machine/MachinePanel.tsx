@@ -19,6 +19,7 @@ import { useData } from '../../shared/data';
 import { useLink } from '../../shared/link';
 import { isHeld, runBlocker, useMachine, useRunAction } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
+import { MachineOptionRows } from '../../shared/ui/MachineOptionRows';
 import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcProgram, type NcFile } from '../../shared/nc';
 import { NcViewer } from '../../shared/viewer';
 import { NumberInput, OptNumberInput } from '@toolbox/cnc-editor';
@@ -31,6 +32,8 @@ export interface JobChoice {
   template?: Template;
   /** Imported G-code file, run as is. */
   nc?: NcFile;
+  /** Project whose machine options apply; none for the library, the pointings and .nc files. */
+  projectId?: string;
 }
 
 const NO_PARAMS: TemplateParam[] = [];
@@ -196,6 +199,7 @@ function Controls() {
   const { step, setStep } = m;
   const can = m.up && m.connected;
   const continuous = jog.continuous;
+  const keepZ = m.options.values.keepZ;
   const pad = (label: string, axis: Axis, dir: 1 | -1) => (
     <button
       className={bigBtn}
@@ -286,17 +290,17 @@ function Controls() {
         <button className="tbtn" disabled={!can} aria-label="Aller à X0 Y0" onClick={() => run({ kind: 'gotoZero', axes: ['x', 'y'] })}>
           XY
         </button>
-        <ConfirmButton disabled={!can} question="Lever Z, aller à X0 Y0 puis descendre à Z0 ?" onConfirm={() => run({ kind: 'gotoZero', axes: ['x', 'y', 'z'] })}>
+        <ConfirmButton disabled={!can} question={`${keepZ ? 'Aller' : 'Lever Z, aller'} à X0 Y0 puis descendre à Z0 ?`} onConfirm={() => run({ kind: 'gotoZero', axes: ['x', 'y', 'z'] })}>
           XYZ
         </ConfirmButton>
       </div>
-      <GotoForm can={can} onGo={(to) => run({ kind: 'goto', to })} />
+      <GotoForm can={can} keepZ={keepZ} onGo={(to) => run({ kind: 'goto', to })} />
     </section>
   );
 }
 
 /** Typed work coordinates to rapid to; an empty axis does not move. */
-function GotoForm({ can, onGo }: { can: boolean; onGo: (to: Partial<Record<Axis, number>>) => void }) {
+function GotoForm({ can, keepZ, onGo }: { can: boolean; keepZ: boolean; onGo: (to: Partial<Record<Axis, number>>) => void }) {
   const [to, setTo] = useState<Partial<Record<Axis, number>>>({});
   const empty = !Object.values(to).some((v) => v !== undefined);
   const desc = (['x', 'y', 'z'] as const)
@@ -316,10 +320,23 @@ function GotoForm({ can, onGo }: { can: boolean; onGo: (to: Partial<Record<Axis,
           <OptNumberInput className="tfield w-20 text-right" label={`Aller à ${a.toUpperCase()}`} value={to[a]} step={1} onChange={(n) => setTo({ ...to, [a]: n })} />
         </label>
       ))}
-      <ConfirmButton disabled={!can || empty} question={`${to.x !== undefined || to.y !== undefined ? 'Lever Z puis aller' : 'Aller'} à ${desc} (pièce) ?`} onConfirm={() => onGo(to)}>
+      <ConfirmButton disabled={!can || empty} question={`${!keepZ && (to.x !== undefined || to.y !== undefined) ? 'Lever Z puis aller' : 'Aller'} à ${desc} (pièce) ?`} onConfirm={() => onGo(to)}>
         Aller
       </ConfirmButton>
     </form>
+  );
+}
+
+function ControlOptions() {
+  const m = useMachine();
+  const { data } = useData();
+  const project = data.projects.find((p) => p.id === m.projectId);
+  return (
+    <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Options de pilotage">
+      <h2 className="panel-header -mx-2">Options de pilotage</h2>
+      <p className="text-xs text-c-muted">{project ? `Projet « ${project.name} » (programme choisi).` : 'Réglages globaux (programme hors projet).'} Un changement ici ne vaut que pour cette session.</p>
+      <MachineOptionRows level="control" resolved={m.options} onChange={m.setControl} />
+    </section>
   );
 }
 
@@ -404,6 +421,9 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
   const { data } = useData();
   const [key, setKey] = useState(initialKey ?? jobs[0]?.key ?? '');
   const choice = jobs.find((j) => j.key === key) ?? jobs[0];
+  const { setProjectId } = m;
+  const choiceProject = choice?.projectId ?? null;
+  useEffect(() => setProjectId(choiceProject), [choiceProject, setProjectId]);
   const template = choice?.template;
   const nc = choice?.nc;
   const loaded = useNcProgram(nc?.id);
@@ -483,7 +503,7 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
           <span>
             Coin du brut : X{formatNumber(corner.x)} Y{formatNumber(corner.y)} depuis l’origine (trou d’angle du patron)
           </span>
-          <ConfirmButton disabled={!m.up || !m.connected || active} question={`Lever Z puis aller au coin du brut (X${formatNumber(corner.x)} Y${formatNumber(corner.y)}) ?`} onConfirm={() => run({ kind: 'goto', to: corner })}>
+          <ConfirmButton disabled={!m.up || !m.connected || active} question={`${m.options.values.keepZ ? 'Aller' : 'Lever Z puis aller'} au coin du brut (X${formatNumber(corner.x)} Y${formatNumber(corner.y)}) ?`} onConfirm={() => run({ kind: 'goto', to: corner })}>
             Aller au coin du brut
           </ConfirmButton>
         </div>
@@ -592,6 +612,7 @@ export function MachinePanel({ jobs, initialJobKey }: { jobs: JobChoice[]; initi
         <div className="flex flex-col gap-3">
           <Dro />
           <Controls />
+          <ControlOptions />
         </div>
         <div className="flex flex-col gap-3">
           <Job jobs={jobs} initialKey={initialJobKey} />

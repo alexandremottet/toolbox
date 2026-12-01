@@ -8,6 +8,7 @@ export * from './grid';
 export * from './grbl';
 export * from './actions';
 export * from './keys';
+export * from './options';
 export * from './streamer';
 export * from './gcode';
 export * from './sim';

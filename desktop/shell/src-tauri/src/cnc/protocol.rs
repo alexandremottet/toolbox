@@ -11,6 +11,7 @@ pub enum Realtime {
     Resume,
     Reset,
     JogCancel,
+    SpindleStop,
 }
 
 impl Realtime {
@@ -21,6 +22,7 @@ impl Realtime {
             Realtime::Resume => b'~',
             Realtime::Reset => 0x18,
             Realtime::JogCancel => 0x85,
+            Realtime::SpindleStop => 0x9e,
         }
     }
 }
@@ -165,6 +167,7 @@ mod tests {
         assert_eq!(client(json!({"t":"disconnect"})), ClientMsg::Disconnect);
         assert_eq!(client(json!({"t":"send","lines":["$X","G0 X1"]})), ClientMsg::Send { lines: vec!["$X".into(), "G0 X1".into()] });
         assert_eq!(client(json!({"t":"realtime","cmd":"jogCancel"})), ClientMsg::Realtime { cmd: Realtime::JogCancel });
+        assert_eq!(client(json!({"t":"realtime","cmd":"spindleStop"})), ClientMsg::Realtime { cmd: Realtime::SpindleStop });
         for c in ["status", "hold", "resume", "reset"] {
             client(json!({"t":"realtime","cmd":c}));
         }

@@ -73,6 +73,8 @@ export class GrblSim {
   private feed = 0;
   private spindleSpeed = 0;
   private spindleOn = false;
+  /** Spindle stop override, only set during a hold; the resume restores the spindle. */
+  private spindleStopped = false;
   private queue: Block[] = [];
   private started = 0;
   private lastStep = 0;
@@ -107,6 +109,7 @@ export class GrblSim {
     this.waitSync = false;
     this.critical = false;
     this.spindleOn = false;
+    this.spindleStopped = false;
     this.planPos = { ...this.mpos };
     this.resetModal();
     this.out(`\r\nGrbl 1.1h ['$' for help]\r\n`);
@@ -122,6 +125,7 @@ export class GrblSim {
       else if (b === 0x7e) this.resume();
       else if (b === 0x18) this.softReset();
       else if (b === 0x85) this.jogCancel();
+      else if (b === 0x9e) this.toggleSpindleStop();
       else if (b === 0x0a || b === 0x0d) {
         const line = this.rxBuf.trim();
         this.rxBuf = '';
@@ -174,8 +178,13 @@ export class GrblSim {
     if (this.state === 'Run' || (this.state === 'Idle' && this.queue.length)) this.state = 'Hold';
   }
 
+  private toggleSpindleStop(): void {
+    if (this.state === 'Hold') this.spindleStopped = !this.spindleStopped;
+  }
+
   private resume(): void {
     if (this.state !== 'Hold') return;
+    this.spindleStopped = false;
     const head = this.queue[0];
     if (head?.kind === 'pause') this.queue.shift();
     this.state = this.queue.length ? 'Run' : 'Idle';
@@ -212,6 +221,7 @@ export class GrblSim {
     this.waitSync = false;
     this.planPos = { ...this.mpos };
     this.spindleOn = false;
+    this.spindleStopped = false;
     this.state = 'Alarm';
     this.critical = critical;
     this.out(`ALARM:${code}\r\n`);
@@ -523,6 +533,7 @@ export class GrblSim {
     this.motion = '1';
     this.cs = 0;
     this.spindleOn = false;
+    this.spindleStopped = false;
   }
 
   /** Acks once everything planned has run. */
@@ -573,7 +584,7 @@ export class GrblSim {
     const b = this.queue[0];
     const moving = b?.from && (this.state === 'Run' || this.state === 'Jog');
     const feed = moving && b ? (b.feed || (b.ms > 0 ? (dist(b.from!, b.to) / b.ms) * 60000 : 0)) : 0;
-    let s = `<${head}|MPos:${xyzStr(this.mpos)}|FS:${Math.round(feed)},${this.spindleOn ? this.spindleSpeed : 0}`;
+    let s = `<${head}|MPos:${xyzStr(this.mpos)}|FS:${Math.round(feed)},${this.spindleOn && !this.spindleStopped ? this.spindleSpeed : 0}`;
     if (this.pins) s += `|Pn:${this.pins}`;
     const w = xyzStr(this.wco());
     if (w !== this.wcoSent || this.reports++ % 10 === 0) {

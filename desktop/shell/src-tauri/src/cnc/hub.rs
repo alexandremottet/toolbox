@@ -508,7 +508,7 @@ mod tests {
                             let l = std::mem::take(&mut line);
                             if l == b"BAD" { b"error:20\r\n" } else { b"ok\r\n" }
                         }
-                        b'!' | b'~' | 0x18 | 0x85 => b"",
+                        b'!' | b'~' | 0x18 | 0x85 | 0x9e => b"",
                         _ => {
                             line.push(b);
                             b""

@@ -4,12 +4,14 @@ import { newId } from './id';
 import { NODE_SPECS, defaultNodeData, exampleCornerSpotGraph, isNodeType, starterGraph } from './nodes';
 import { keyActionSpec, normalizeAction } from './actions';
 import { defaultKeymap } from './keys';
+import { OPTION_KEYS, defaultOptions } from './options';
 import type {
   CncData,
   Fixture,
   GraphEdge,
   GraphNode,
   KeyBinding,
+  MachineOptions,
   MachineSettings,
   Numeric,
   KeyDisplay,
@@ -36,6 +38,7 @@ export function defaultSettings(): MachineSettings {
     safeZ: 5,
     baud: 115200,
     keymap: defaultKeymap(),
+    options: defaultOptions(),
   };
 }
 
@@ -196,7 +199,14 @@ function normalizeSettings(raw: unknown): MachineSettings {
     safeZ: num(r.safeZ, d.safeZ),
     baud: num(r.baud, d.baud),
     keymap: Array.isArray(r.keymap) ? withJogModeKey(r.keymap.flatMap((b) => normalizeBinding(b) ?? []), j.continuous === undefined) : d.keymap,
+    options: { ...d.options, ...optionOverrides(r.options) },
   };
+}
+
+/** Boolean options only; anything else is dropped. */
+function optionOverrides(raw: unknown): Partial<MachineOptions> {
+  const r = obj(raw);
+  return Object.fromEntries(OPTION_KEYS.filter((k) => typeof r[k] === 'boolean').map((k) => [k, r[k]]));
 }
 
 function normalizeBinding(raw: unknown): KeyBinding | undefined {
@@ -413,6 +423,7 @@ function normalizeProject(raw: unknown): Project | undefined {
     templates: arr(raw.templates).flatMap((t) => normalizeTemplate(t) ?? []),
     createdAt: num(raw.createdAt, now),
     updatedAt: num(raw.updatedAt, now),
+    ...(Object.keys(optionOverrides(raw.options)).length ? { options: optionOverrides(raw.options) } : {}),
   };
 }
 

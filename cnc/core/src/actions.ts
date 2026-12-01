@@ -2,8 +2,8 @@
 import { compile } from './compile';
 import { formatNumber } from './format';
 import { homeCommands, jogCommand, probeZCommands } from './grbl';
-import { gotoMachineXYCommands, gotoWorkCommands, gotoWorkZeroCommands, setHereCommands, setWorkOriginXYCommands, workOriginFromGrid, zeroHereCommands } from './grid';
-import type { Axis, CncData, GridHoleMode, Id, KeyAction, KeyActionKind, MachineSettings, Project, Template } from './types';
+import { gotoMachineXYCommands, gotoWorkCommands, type MoveOptions, gotoWorkZeroCommands, setHereCommands, setWorkOriginXYCommands, workOriginFromGrid, zeroHereCommands } from './grid';
+import type { Axis, CncData, GridHoleMode, Id, KeyAction, KeyActionKind, MachineOptions, MachineSettings, Project, Template } from './types';
 
 export type ActionOf<K extends KeyActionKind> = Extract<KeyAction, { kind: K }>;
 
@@ -24,7 +24,11 @@ export interface ProgramRef {
 export interface ActionEnv {
   data: CncData;
   programs: ProgramRef[];
+  /** Resolved machine options; the global settings when absent. */
+  options?: MachineOptions;
 }
+
+const moveOpts = (env: ActionEnv): MoveOptions => ({ keepZ: (env.options ?? env.data.settings.options).keepZ });
 
 /** One entry of a list opened at the press of a key; picking it runs `action`. */
 export interface Choice {
@@ -160,9 +164,9 @@ export const GRID_HOLE_MODE_LABEL: Record<GridHoleMode, string> = {
 };
 
 /** G-code of a grid hole action. */
-export function gridHoleCommands(settings: MachineSettings, a: Pick<ActionOf<'gridHole'>, 'i' | 'j' | 'fixtureId' | 'mode'>): string[] {
+export function gridHoleCommands(settings: MachineSettings, a: Pick<ActionOf<'gridHole'>, 'i' | 'j' | 'fixtureId' | 'mode'>, opts: MoveOptions = {}): string[] {
   const pos = workOriginFromGrid(settings, { i: a.i, j: a.j, fixtureId: a.fixtureId });
-  return [...(a.mode === 'goto' ? [] : setWorkOriginXYCommands(pos)), ...(a.mode === 'set' ? [] : gotoMachineXYCommands(pos))];
+  return [...(a.mode === 'goto' ? [] : setWorkOriginXYCommands(pos)), ...(a.mode === 'set' ? [] : gotoMachineXYCommands(pos, opts))];
 }
 
 const base = { confirmDefault: false, confirmAllowed: true, needs: 'machine', wizard: false, swatch: () => 'machine' } as const;
@@ -307,7 +311,7 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
     sample: { kind: 'gotoZero', axes: ['x', 'y'] },
     describe: (a) => `Aller au zéro pièce ${axesLabel(a.axes)}`,
     short: (a) => (a.axes === 'ask' ? '→0 ?' : `→0 ${axesLabel(a.axes, '')}`),
-    details: (a) => (a.axes === 'ask' ? 'Axes choisis dans une liste à l’appui' : gotoWorkZeroCommands(a.axes).join(' ; ')),
+    details: (a, env) => (a.axes === 'ask' ? 'Axes choisis dans une liste à l’appui' : gotoWorkZeroCommands(a.axes, moveOpts(env)).join(' ; ')),
     parse: (r) => {
       const axes = axesOrAsk(r.axes);
       return axes ? { kind: 'gotoZero', axes } : undefined;
@@ -321,7 +325,7 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
     sample: { kind: 'goto', to: { x: 0, y: 0 } },
     describe: (a) => `Aller à ${coordsLabel(a.to)} (pièce)`,
     short: (a) => clip(`→${coordsLabel(a.to, '')}`),
-    details: (a) => gotoWorkCommands(a.to).join(' ; '),
+    details: (a, env) => gotoWorkCommands(a.to, moveOpts(env)).join(' ; '),
     parse: (r) => {
       const to = coordsOf(r.to);
       return hasCoords(to) ? { kind: 'goto', to } : undefined;
@@ -337,7 +341,7 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
       return `Trou ${a.i}·${a.j}${fixture ? ` (${fixture.name})` : ''} — ${GRID_HOLE_MODE_LABEL[a.mode]}`;
     },
     short: (a) => `${a.mode === 'goto' ? '→' : '0'} ${a.i}·${a.j}`,
-    details: (a, { data: d }) => gridHoleCommands(d.settings, a).join(' ; '),
+    details: (a, env) => gridHoleCommands(env.data.settings, a, moveOpts(env)).join(' ; '),
     parse: (r) => {
       const fixtureId = typeof r.fixtureId === 'string' && r.fixtureId !== '' ? r.fixtureId : null;
       const mode = GRID_MODES.find((m) => m === r.mode) ?? 'both';

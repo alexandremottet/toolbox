@@ -55,6 +55,9 @@ describe('grid', () => {
     expect(gotoWorkZeroCommands(['z'])).toEqual(['G90 G0 Z0']);
     expect(gotoWorkCommands({ x: 12.5, z: 3 })).toEqual(['G53 G0 Z-1', 'G90 G0 X12.5', 'G90 G0 Z3']);
     expect(gotoWorkCommands({})).toEqual([]);
+    expect(gotoWorkCommands({ x: 12.5, z: 3 }, { keepZ: true })).toEqual(['G90 G0 X12.5', 'G90 G0 Z3']);
+    expect(gotoWorkZeroCommands(['x', 'y'], { keepZ: true })).toEqual(['G90 G0 X0 Y0']);
+    expect(gotoMachineXYCommands({ x: 1, y: 2 }, { keepZ: true })).toEqual(['G53 G0 X1 Y2']);
     expect(gotoWorkZeroCommands(['y'])).toEqual(['G53 G0 Z-1', 'G90 G0 Y0']);
     expect(gotoWorkZeroCommands(['z', 'x', 'y'])).toEqual(['G53 G0 Z-1', 'G90 G0 X0 Y0', 'G90 G0 Z0']);
   });

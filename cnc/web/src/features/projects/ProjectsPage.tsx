@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { downloadText } from '@toolbox/platform';
-import { cloneTemplate, exportProjectFile, importProject, newProject, parseProjectFile, newTemplate, type CncData, type Project, type Template } from '@toolbox/cnc-core';
+import { cloneTemplate, exportProjectFile, importProject, newProject, parseProjectFile, newTemplate, resolveOptions, withOption, type CncData, type Project, type Template } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
 import { useToast } from '../../shared/ui/Toast';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { TemplateList } from '../../shared/ui/TemplateList';
+import { MachineOptionRows } from '../../shared/ui/MachineOptionRows';
 
 interface Props {
   projectId?: string;
@@ -47,6 +48,20 @@ function ProjectView({ project, onBack, onOpenTemplate }: { project: Project; on
         <span className="font-semibold">Notes</span>
         <textarea className="tfield min-h-24" value={project.notes} onChange={(e) => edit((p) => ({ ...p, notes: e.target.value }))} />
       </label>
+      <section className="panel flex flex-col gap-3 p-3 pt-0" aria-label="Options machine du projet">
+        <h2 className="panel-header -mx-3">Options machine</h2>
+        <MachineOptionRows
+          level="project"
+          resolved={resolveOptions(data.settings, project)}
+          onChange={(k, v) =>
+            edit((p) => {
+              const options = withOption(p.options, k, v);
+              const { options: _drop, ...rest } = p;
+              return Object.keys(options).length ? { ...rest, options } : rest;
+            })
+          }
+        />
+      </section>
       <section className="panel flex flex-col gap-3 p-3 pt-0" aria-label="Modèles du projet">
         <h2 className="panel-header -mx-3">Modèles</h2>
         <div className="flex flex-wrap items-center gap-2">

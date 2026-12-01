@@ -27,7 +27,7 @@ export function cleanGcode(gcode: string): string[] {
   return gcode.split(/\r?\n|\r/).flatMap((l) => cleanGcodeLine(l) ?? []);
 }
 
-export const REALTIME_BYTES: Record<Realtime, number> = { status: 0x3f, hold: 0x21, resume: 0x7e, reset: 0x18, jogCancel: 0x85 };
+export const REALTIME_BYTES: Record<Realtime, number> = { status: 0x3f, hold: 0x21, resume: 0x7e, reset: 0x18, jogCancel: 0x85, spindleStop: 0x9e };
 
 const STATUS_MIN_GAP = 100;
 const BOOT_GRACE = 2500;

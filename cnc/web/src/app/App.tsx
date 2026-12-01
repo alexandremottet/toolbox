@@ -55,7 +55,7 @@ function Shell({ link }: { link: Link }) {
       allTemplates(data).map((f): JobChoice => {
         const group = templateGroup(f);
         const scope = f.project ? f.project.id : f.pointing ? 'pointings' : 'library';
-        return { key: `${scope}/${f.template.id}`, group, label: `${group} — ${f.template.name}`, template: f.template };
+        return { key: `${scope}/${f.template.id}`, group, label: `${group} — ${f.template.name}`, template: f.template, projectId: f.project?.id };
       }).concat(files.filter((f) => !f.noCode).map((f) => ({ key: `nc/${f.id}`, group: 'Fichiers .nc', label: f.name, nc: f }))),
     [data, files],
   );

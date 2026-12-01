@@ -39,6 +39,18 @@ function rig(settings?: Record<number, number>) {
 }
 
 describe('GrblSim', () => {
+  it('stops the spindle during a hold with 0x9E, the resume restores it', () => {
+    const r = rig();
+    r.send(['$X', 'M3 S10000', 'G1 X-50 F100']);
+    r.advance(200);
+    expect(r.status().spindle).toBe(10000);
+    r.sim.write(new Uint8Array([0x21]));
+    r.sim.write(new Uint8Array([0x9e]));
+    expect(r.status()).toMatchObject({ state: 'Hold', spindle: 0 });
+    r.sim.write(new Uint8Array([0x7e]));
+    expect(r.status().spindle).toBe(10000);
+  });
+
   it('boots locked when homing is on, unlocks with $X', () => {
     const r = rig();
     expect(r.status()?.state).toBe('Alarm');

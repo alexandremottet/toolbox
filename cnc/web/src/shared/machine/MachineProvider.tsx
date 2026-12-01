@@ -8,6 +8,11 @@ import {
   jogCommand,
   parseGrblSettings,
   parseStatus,
+  resolveOptions,
+  withOption,
+  type MachineOptions,
+  type OptionKey,
+  type ResolvedOptions,
   type Axis,
   type ClientMsg,
   type HubMsg,
@@ -116,6 +121,13 @@ export interface MachineApi extends Omit<State, 'nextId'> {
   toggleJogMode: () => boolean;
   /** Soft reset when in alarm, then `$X`, then `then`. A switch still pressed re-triggers the alarm as it releases: clear again. */
   clearAlarm: (then?: string[]) => void;
+  /** Project of the program chosen or launched last; its options sit between the global settings and the control overrides. */
+  projectId: string | null;
+  setProjectId: (id: string | null) => void;
+  /** Control screen overrides, for this session only. */
+  control: Partial<MachineOptions>;
+  setControl: (key: OptionKey, value: boolean | undefined) => void;
+  options: ResolvedOptions;
 }
 
 const Ctx = createContext<MachineApi | null>(null);
@@ -179,7 +191,32 @@ export function MachineProvider({ children }: { children: ReactNode }) {
 
   const send = useCallback((msg: ClientMsg) => link.send(msg), [link]);
   const sendLines = useCallback((lines: string[]) => lines.length && link.send({ t: 'send', lines }), [link]);
-  const realtime = useCallback((cmd: Realtime) => link.send({ t: 'realtime', cmd }), [link]);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [control, setControlState] = useState<Partial<MachineOptions>>({});
+  const setControl = useCallback((key: OptionKey, value: boolean | undefined) => setControlState((c) => withOption(c, key, value)), []);
+  const project = data.projects.find((p) => p.id === projectId) ?? null;
+  const options = useMemo(() => resolveOptions(data.settings, project, control), [data.settings, project, control]);
+
+  // GRBL ignores the spindle stop override until the hold is complete (Hold:0); the resume restores the spindle itself.
+  const spindleHold = useRef(false);
+  const pauseCtx = useRef({ options, job: s.job });
+  pauseCtx.current = { options, job: s.job };
+  const realtime = useCallback(
+    (cmd: Realtime) => {
+      if (cmd === 'hold') spindleHold.current = pauseCtx.current.options.values.pauseSpindle && pauseCtx.current.job.state === 'running';
+      else if (cmd === 'resume' || cmd === 'reset') spindleHold.current = false;
+      link.send({ t: 'realtime', cmd });
+    },
+    [link],
+  );
+  useEffect(() => {
+    if (!spindleHold.current) return;
+    if (s.job.state !== 'running' && s.job.state !== 'paused') spindleHold.current = false;
+    else if (s.status?.state === 'Hold' && s.status.sub === 0) {
+      spindleHold.current = false;
+      link.send({ t: 'realtime', cmd: 'spindleStop' });
+    }
+  }, [s.status, s.job.state, link]);
 
   const askedBoot = useRef<number | null>(null);
   const idleJob = s.job.state === 'idle' || s.job.state === 'done' || s.job.state === 'error' || s.job.state === 'stopped';
@@ -283,7 +320,12 @@ export function MachineProvider({ children }: { children: ReactNode }) {
       jogStop,
       toggleJogMode,
       clearAlarm,
+      projectId,
+      setProjectId,
+      control,
+      setControl,
+      options,
     };
-  }, [s, link.machine, send, sendLines, realtime, step, cycleStep, runValues, setRunValues, jog, jogStart, jogStop, toggleJogMode, clearAlarm]);
+  }, [s, link.machine, send, sendLines, realtime, step, cycleStep, runValues, setRunValues, jog, jogStart, jogStop, toggleJogMode, clearAlarm, projectId, control, setControl, options]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

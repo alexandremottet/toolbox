@@ -96,20 +96,27 @@ export function zeroHereCommands(axes: ('x' | 'y' | 'z')[]): string[] {
   return [`G10 L20 P1 ${order.map((a) => `${a.toUpperCase()}0`).join(' ')}`];
 }
 
-/** Rapids to work coordinates (missing axis = unchanged); X/Y moves lift near machine Z top first, Z goes last. */
-export function gotoWorkCommands(to: Partial<Record<'x' | 'y' | 'z', number>>): string[] {
+/** keepZ: XY rapids stay at the current Z instead of lifting to the machine top first. */
+export interface MoveOptions {
+  keepZ?: boolean;
+}
+
+const lift = (o: MoveOptions): string[] => (o.keepZ ? [] : ['G53 G0 Z-1']);
+
+/** Rapids to work coordinates (missing axis = unchanged); X/Y moves lift near machine Z top first unless keepZ, Z goes last. */
+export function gotoWorkCommands(to: Partial<Record<'x' | 'y' | 'z', number>>, opts: MoveOptions = {}): string[] {
   const has = (a: 'x' | 'y' | 'z') => to[a] !== undefined && Number.isFinite(to[a]);
   const xy = (['x', 'y'] as const).filter(has);
-  const out = xy.length ? ['G53 G0 Z-1', `G90 G0 ${xy.map((a) => `${a.toUpperCase()}${f(to[a]!)}`).join(' ')}`] : [];
+  const out = xy.length ? [...lift(opts), `G90 G0 ${xy.map((a) => `${a.toUpperCase()}${f(to[a]!)}`).join(' ')}`] : [];
   return has('z') ? [...out, `G90 G0 Z${f(to.z!)}`] : out;
 }
 
 /** Rapids to work zero on the given axes. */
-export function gotoWorkZeroCommands(axes: ('x' | 'y' | 'z')[]): string[] {
-  return gotoWorkCommands(Object.fromEntries(axes.map((a) => [a, 0])));
+export function gotoWorkZeroCommands(axes: ('x' | 'y' | 'z')[], opts: MoveOptions = {}): string[] {
+  return gotoWorkCommands(Object.fromEntries(axes.map((a) => [a, 0])), opts);
 }
 
-/** Lifts near machine Z top, then rapids to machine XY. */
-export function gotoMachineXYCommands(pos: Vec2): string[] {
-  return ['G53 G0 Z-1', `G53 G0 X${f(pos.x)} Y${f(pos.y)}`];
+/** Lifts near machine Z top unless keepZ, then rapids to machine XY. */
+export function gotoMachineXYCommands(pos: Vec2, opts: MoveOptions = {}): string[] {
+  return [...lift(opts), `G53 G0 X${f(pos.x)} Y${f(pos.y)}`];
 }

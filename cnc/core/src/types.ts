@@ -70,6 +70,14 @@ export interface JogSettings {
   continuous: boolean;
 }
 
+/** Machine behaviour: set globally, overridden per project, then on the control screen. */
+export interface MachineOptions {
+  /** Pausing a job also stops the spindle (GRBL spindle stop override); resuming restarts it. */
+  pauseSpindle: boolean;
+  /** XY rapids (go to zero, go to, grid hole) keep the current Z instead of lifting to the machine top. */
+  keepZ: boolean;
+}
+
 export interface MachineSettings {
   grid: GridSettings;
   /** MPos of the homing position, kept across sessions; grid 'home' reference. */
@@ -82,6 +90,7 @@ export interface MachineSettings {
   baud: number;
   /** Keyboard / USB keypad shortcuts. */
   keymap: KeyBinding[];
+  options: MachineOptions;
 }
 
 /* ---------- keyboard shortcuts ---------- */
@@ -271,6 +280,8 @@ export interface Project {
   name: string;
   notes: string;
   templates: Template[];
+  /** Overrides of the global machine options; an absent key follows the global setting. */
+  options?: Partial<MachineOptions>;
   createdAt: number;
   updatedAt: number;
 }
@@ -342,7 +353,7 @@ export interface MachineStatus {
 
 /* ---------- hub protocol (desktop Rust hub ↔ UI clients) ---------- */
 
-export type Realtime = 'status' | 'hold' | 'resume' | 'reset' | 'jogCancel';
+export type Realtime = 'status' | 'hold' | 'resume' | 'reset' | 'jogCancel' | 'spindleStop';
 
 export type ClientMsg =
   | { t: 'ports' }

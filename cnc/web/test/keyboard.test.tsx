@@ -43,12 +43,12 @@ describe('keyboard shortcuts', () => {
     render(<App link={link} />);
     await screen.findByText('Idle');
     press('KeyA', 'a');
-    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkZeroCommands(['x', 'y']) });
+    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkZeroCommands(['x', 'y'], { keepZ: true }) });
     expect(await screen.findByTestId('hud')).toHaveTextContent('Aller au zéro pièce X Y');
     press('KeyB', 'b');
     expect(await screen.findByTestId('confirm-overlay')).toHaveTextContent('Aller à X10 Z5 (pièce)');
     press('KeyB', 'b');
-    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkCommands({ x: 10, z: 5 }) });
+    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkCommands({ x: 10, z: 5 }, { keepZ: true }) });
     press('KeyC', 'c');
     expect(sent).toContainEqual({ t: 'send', lines: ['G10 L20 P1 Z5'] });
     press('KeyD', 'd');
@@ -68,7 +68,7 @@ describe('keyboard shortcuts', () => {
     for (let k = 0; k < 4; k++) press('ArrowDown', 'ArrowDown');
     expect(screen.getByRole('option', { selected: true })).toHaveTextContent(/^XZ/);
     press('Enter', 'Enter');
-    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkZeroCommands(['x', 'z']) });
+    expect(sent).toContainEqual({ t: 'send', lines: gotoWorkZeroCommands(['x', 'z'], { keepZ: true }) });
     expect(screen.queryByTestId('confirm-overlay')).not.toBeInTheDocument();
     press('KeyZ', 'z');
     expect(screen.getByRole('option', { selected: true })).toHaveTextContent(/^XZ/);
@@ -165,7 +165,7 @@ describe('keyboard shortcuts', () => {
     press('ArrowDown', 'ArrowDown');
     expect(screen.getByRole('option', { selected: true })).toHaveTextContent('Équerre n°6');
     press('Enter', 'Enter');
-    expect(h.sent).toContainEqual({ t: 'send', lines: ['G10 L2 P1 X-187.5 Y-137.5', 'G53 G0 Z-1', 'G53 G0 X-187.5 Y-137.5'] });
+    expect(h.sent).toContainEqual({ t: 'send', lines: ['G10 L2 P1 X-187.5 Y-137.5', 'G53 G0 X-187.5 Y-137.5'] });
     await waitFor(() => expect(screen.queryByTestId('grid-overlay')).not.toBeInTheDocument());
   });
 
