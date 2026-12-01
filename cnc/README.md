@@ -33,6 +33,12 @@ The desktop app has Accès téléphone → Démarrer. Scan the QR code. Every re
 
 In dev, the hub serves `cnc/web/dist`, so build it first with `TOOLBOX_BASE=/cnc/ pnpm --filter @toolbox/cnc build`. Use `/` for the standalone `pnpm desktop:app dev cnc`.
 
+## Simulated machine (dev only)
+
+`pnpm --filter @toolbox/cnc dev`, then open `http://localhost:5183/?sim` (remembered for the next loads, `?sim=0` or "Quitter la simulation" turns it off). `VITE_CNC_SIM=1` forces it, e.g. for the vite server the desktop dev shell loads. Machine → port "Simulateur GRBL" → Connecter. `GrblSim` (cnc-core) answers byte for byte like GRBL 1.1 behind the Web Serial link, so the in-tab `GrblHub` and the whole UI run for real; the Rust hub is not involved and data stays in IndexedDB, never in `cnc.json`.
+
+Settings are a hobby router: homing to + (`$22=1`, `$23=0`, `$27=2`), soft and hard limits on, travel 300×300×80, max rates 3000/3000/1000 mm/min, so it boots in alarm and `$H` lands at MPos −2,−2,−2. It runs a 15-block planner (`ok` when a line enters it), straight moves and arcs at feed without acceleration, G10 L2/L20, G92, M0 hold, `$J=` with error:15 past soft limits, probe plate at MPos Z −60, ALARM:3 on reset during motion, and a critical alarm ignores lines until a soft reset. It refuses the codes GRBL refuses (M6, G81…). The amber SIMULATION panel sets the speed (×1 to ×100) and injects faults: limit switch, soft limit, error:20 on the next line, probe without contact, power cycle, unplugged cable. It is not a fidelity check of timing or the planner; the production build contains none of it.
+
 ## Data
 
 Plain web uses IndexedDB, with export only and no machine control. On desktop the data lives in `cnc.json` in the app data folder. **Portable on Windows**: put a `data` folder next to the exe (a `--no-bundle` build), and the data goes there. Saves check the revision, so a change made elsewhere is reloaded instead of being overwritten.

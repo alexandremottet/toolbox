@@ -42,6 +42,28 @@ fn print_page(window: WebviewWindow) -> Result<(), String> {
     window.print().map_err(|e| e.to_string())
 }
 
+/// `<a download>` is ignored by the macOS webview; apps call this instead (see @toolbox/platform).
+/// Returns false when the user cancels the save dialog.
+#[tauri::command]
+async fn save_text_file(window: WebviewWindow, filename: String, text: String) -> Result<bool, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    window
+        .dialog()
+        .file()
+        .set_parent(&window)
+        .set_file_name(&filename)
+        .save_file(move |path| {
+            let _ = tx.send(path);
+        });
+    let Some(path) = rx.await.map_err(|e| e.to_string())? else {
+        return Ok(false);
+    };
+    let path = path.into_path().map_err(|e| e.to_string())?;
+    std::fs::write(&path, text).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
 fn install_apps_menu(handle: &AppHandle) -> tauri::Result<()> {
     let apps: Vec<AppEntry> = serde_json::from_str(APPS_JSON).expect("discovered apps are valid");
     let home = MenuItem::with_id(handle, "home", "Accueil", true, Some("CmdOrCtrl+Shift+H"))?;
@@ -73,8 +95,10 @@ fn install_apps_menu(handle: &AppHandle) -> tauri::Result<()> {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             print_page,
+            save_text_file,
             dictionary::dictionary_root,
             dictionary::set_dictionary_root,
             dictionary::read_dictionary_file,

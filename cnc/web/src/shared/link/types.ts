@@ -1,9 +1,15 @@
-import type { ClientMsg, CncData, HubMsg, HubSnapshot, Revisioned } from '@toolbox/cnc-core';
+import type { ClientMsg, CncData, GrblSim, HubMsg, HubSnapshot, Revisioned } from '@toolbox/cnc-core';
 
 export interface ServerInfo {
   port: number;
   token: string;
   urls: string[];
+}
+
+export interface SimControl {
+  sim: GrblSim;
+  /** Drops the simulated USB cable, as if unplugged. */
+  unplug(): void;
 }
 
 export interface ServerControl {
@@ -28,6 +34,8 @@ export interface Link {
   /** Web Serial only: asks the browser for a port (must run from a click handler). */
   requestPort?(): Promise<void>;
   server?: ServerControl;
+  /** Dev only: the GRBL simulator behind this link. */
+  sim?: SimControl;
   /** Desktop: the user tried to quit while a job runs (the shell refused). */
   onCloseBlocked?(cb: () => void): () => void;
 }

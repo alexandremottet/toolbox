@@ -7,6 +7,7 @@ import { KeyboardShortcuts } from '../features/keyboard';
 import { LibraryPage } from '../features/library';
 import { NcFilesPage } from '../features/ncfiles';
 import { ConnIndicator, JobGuard, MachinePanel, StatusBar, type JobChoice } from '../features/machine';
+import { SimPanel } from '../features/machine/SimPanel';
 import { PersonalizePage } from '../features/personalize';
 import { PhoneAccess } from '../features/phone';
 import { PointingsPage } from '../features/pointings';
@@ -147,6 +148,7 @@ function Shell({ link }: { link: Link }) {
       </main>
       {bar}
       <KeyboardShortcuts />
+      {import.meta.env.DEV && link.sim && <SimPanel control={link.sim} />}
     </div>
   );
 }

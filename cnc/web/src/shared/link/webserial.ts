@@ -8,9 +8,10 @@ interface SerialPortLike {
   writable: WritableStream<Uint8Array> | null;
   open(o: { baudRate: number }): Promise<void>;
   close(): Promise<void>;
-  getInfo(): { usbVendorId?: number; usbProductId?: number };
+  /** `label` is not Web Serial: the dev simulator names its port with it. */
+  getInfo(): { usbVendorId?: number; usbProductId?: number; label?: string };
 }
-interface SerialLike {
+export interface SerialLike {
   getPorts(): Promise<SerialPortLike[]>;
   requestPort(): Promise<SerialPortLike>;
   addEventListener(type: 'connect' | 'disconnect', cb: (e: Event) => void): void;
@@ -28,8 +29,7 @@ const hex = (n: number) => n.toString(16).padStart(4, '0');
 const msgOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Chrome/Edge: data in IndexedDB, machine over Web Serial driven by the in-tab GRBL hub. */
-export function createWebSerialLink(): Link {
-  const serial = (navigator as unknown as { serial: SerialLike }).serial;
+export function createWebSerialLink(serial: SerialLike = (navigator as unknown as { serial: SerialLike }).serial): Link {
   const base = createWebLink();
   const listeners = new Set<(m: HubMsg) => void>();
   const emit = (m: HubMsg) => listeners.forEach((cb) => cb(m));
@@ -47,8 +47,8 @@ export function createWebSerialLink(): Link {
   const emitPorts = async () => {
     const list = await serial.getPorts().catch(() => [] as SerialPortLike[]);
     const ports: PortInfo[] = list.map((p, i) => {
-      const { usbVendorId: v, usbProductId: d } = p.getInfo();
-      return { name: `serial-${i}`, label: v !== undefined && d !== undefined ? `USB ${hex(v)}:${hex(d)}` : `Port série ${i + 1}` };
+      const { usbVendorId: v, usbProductId: d, label } = p.getInfo();
+      return { name: `serial-${i}`, label: label ?? (v !== undefined && d !== undefined ? `USB ${hex(v)}:${hex(d)}` : `Port série ${i + 1}`) };
     });
     emit({ t: 'ports', ports });
   };

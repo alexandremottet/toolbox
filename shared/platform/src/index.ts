@@ -19,7 +19,13 @@ export async function printPage(): Promise<void> {
   else window.print();
 }
 
+/** `<a download>` is ignored by the macOS webview, so the desktop shell opens a native save dialog. */
 export function downloadText(filename: string, text: string, type = 'text/plain'): void {
+  const t = tauri();
+  if (t) {
+    t.invoke('save_text_file', { filename, text }).catch((e: unknown) => console.error('save_text_file failed', e));
+    return;
+  }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url;

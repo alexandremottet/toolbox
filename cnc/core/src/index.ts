@@ -9,3 +9,4 @@ export * from './grbl';
 export * from './keys';
 export * from './streamer';
 export * from './gcode';
+export * from './sim';
