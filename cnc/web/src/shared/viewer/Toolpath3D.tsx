@@ -26,6 +26,16 @@ function color(value: string, fallback: string): THREE.Color {
   return c;
 }
 
+const ORTHO_KEY = 'cnc.viewer.ortho';
+
+function loadOrtho(): boolean {
+  try {
+    return localStorage.getItem(ORTHO_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
 function canWebGl(): boolean {
   try {
     const c = document.createElement('canvas');
@@ -37,7 +47,7 @@ function canWebGl(): boolean {
 
 interface Scene {
   renderer: THREE.WebGLRenderer;
-  camera: THREE.PerspectiveCamera;
+  setOrtho: (on: boolean) => void;
   controls: OrbitControls;
   scene: THREE.Scene;
   colors: THREE.BufferAttribute;
@@ -54,6 +64,9 @@ export function Toolpath3D({ path, done, tool, machine, toolDiameter, className 
   const box = useRef<HTMLDivElement>(null);
   const sc = useRef<Scene | null>(null);
   const [gl] = useState(canWebGl);
+  const [ortho, setOrtho] = useState(loadOrtho);
+  const orthoRef = useRef(ortho);
+  orthoRef.current = ortho;
 
   useEffect(() => {
     const host = box.current;
@@ -108,8 +121,13 @@ export function Toolpath3D({ path, done, tool, machine, toolDiameter, className 
     ghost.visible = false;
     scene.add(ghost);
 
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, span * 50);
-    camera.up.set(0, 0, 1);
+    const persp = new THREE.PerspectiveCamera(40, 1, 0.1, span * 50);
+    persp.up.set(0, 0, 1);
+    const frustum = span * 1.2;
+    const orthoCam = new THREE.OrthographicCamera(-frustum / 2, frustum / 2, frustum / 2, -frustum / 2, -span * 50, span * 50);
+    orthoCam.up.set(0, 0, 1);
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(persp.fov / 2));
+    let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = orthoRef.current ? orthoCam : persp;
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = false;
     const render = () => renderer.render(scene, camera);
@@ -118,7 +136,27 @@ export function Toolpath3D({ path, done, tool, machine, toolDiameter, className 
     const fit = (view: 'iso' | 'top') => {
       const d = span * 1.05;
       camera.position.copy(center).add(view === 'top' ? new THREE.Vector3(0, -0.001, d) : new THREE.Vector3(-0.6 * d, -0.9 * d, 0.7 * d));
+      orthoCam.zoom = frustum / (2 * d * tanHalf);
+      orthoCam.updateProjectionMatrix();
       controls.target.copy(center);
+      controls.update();
+      render();
+    };
+    // Same apparent scale across the switch: the ortho frustum height matches the perspective view height at the target.
+    const switchCam = (on: boolean) => {
+      const next = on ? orthoCam : persp;
+      if (next === camera) return;
+      const dir = camera.position.clone().sub(controls.target);
+      if (on) {
+        orthoCam.zoom = frustum / (2 * dir.length() * tanHalf);
+        orthoCam.position.copy(camera.position);
+      } else {
+        const dist = frustum / orthoCam.zoom / (2 * tanHalf);
+        persp.position.copy(controls.target).add(dir.normalize().multiplyScalar(dist));
+      }
+      orthoCam.updateProjectionMatrix();
+      camera = next;
+      controls.object = camera;
       controls.update();
       render();
     };
@@ -126,15 +164,18 @@ export function Toolpath3D({ path, done, tool, machine, toolDiameter, className 
       const w = host.clientWidth || 300;
       const h = host.clientHeight || 300;
       renderer.setSize(w, h);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      persp.aspect = w / h;
+      persp.updateProjectionMatrix();
+      orthoCam.left = (-frustum * w) / h / 2;
+      orthoCam.right = (frustum * w) / h / 2;
+      orthoCam.updateProjectionMatrix();
       render();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(host);
     resize();
     fit('iso');
-    sc.current = { renderer, camera, controls, scene, colors, palette, tool: mesh, machine: ghost, shown: 0, fit, render };
+    sc.current = { renderer, setOrtho: switchCam, controls, scene, colors, palette, tool: mesh, machine: ghost, shown: 0, fit, render };
     return () => {
       ro.disconnect();
       controls.dispose();
@@ -170,11 +211,21 @@ export function Toolpath3D({ path, done, tool, machine, toolDiameter, className 
     s.render();
   }, [done, tool, machine, path]);
 
+  useEffect(() => {
+    sc.current?.setOrtho(ortho);
+    try {
+      localStorage.setItem(ORTHO_KEY, ortho ? '1' : '0');
+    } catch {}
+  }, [ortho]);
+
   if (!gl) return <p className="text-sm text-c-muted">Vue 3D indisponible : WebGL n’est pas actif sur cet appareil.</p>;
   return (
     <div className={`relative ${className ?? 'h-[28rem]'}`}>
       <div ref={box} className="absolute inset-0 overflow-hidden border border-c-line" data-testid="toolpath-3d" />
       <div className="absolute right-1 top-1 flex gap-1">
+        <button className="tbtn" aria-pressed={ortho} title="Vue orthographique ou en perspective" onClick={() => setOrtho((o) => !o)}>
+          {ortho ? 'Ortho' : 'Perspective'}
+        </button>
         <button className="tbtn" onClick={() => sc.current?.fit('top')}>
           Dessus
         </button>
