@@ -529,7 +529,7 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
           </p>
         </div>
       )}
-      {prog && prog.analysis.path.count > 0 && <NcViewer path={prog.analysis.path} toolDiameter={tools[0]?.diameter ?? 3} live={live} />}
+      {prog && prog.analysis.path.count > 0 && <NcViewer path={prog.analysis.path} toolDiameter={tools[0]?.diameter ?? 3} live={live} machine={status && m.connected ? status.wpos : null} />}
     </section>
   );
 }

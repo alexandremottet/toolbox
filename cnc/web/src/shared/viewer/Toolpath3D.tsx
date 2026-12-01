@@ -9,6 +9,8 @@ interface Props {
   done: number;
   /** Tool tip, work coordinates; hidden when null. */
   tool: Vec3 | null;
+  /** Real machine position (work coordinates), drawn as a ghost tool; hidden when null. */
+  machine?: Vec3 | null;
   toolDiameter: number;
   className?: string;
 }
@@ -41,13 +43,14 @@ interface Scene {
   colors: THREE.BufferAttribute;
   palette: { feed: THREE.Color; rapid: THREE.Color; done: THREE.Color };
   tool: THREE.Mesh;
+  machine: THREE.Mesh;
   shown: number;
   fit: (view: 'iso' | 'top') => void;
   render: () => void;
 }
 
 /** 3D toolpath (Z up, work coordinates): rapids dim, cuts bright, machined part in the accent colour, tool as a cylinder. */
-export function Toolpath3D({ path, done, tool, toolDiameter, className }: Props) {
+export function Toolpath3D({ path, done, tool, machine, toolDiameter, className }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const sc = useRef<Scene | null>(null);
   const [gl] = useState(canWebGl);
@@ -97,6 +100,13 @@ export function Toolpath3D({ path, done, tool, toolDiameter, className }: Props)
     mesh.rotation.x = Math.PI / 2;
     mesh.visible = false;
     scene.add(mesh);
+    const ghost = new THREE.Mesh(
+      mesh.geometry,
+      new THREE.MeshBasicMaterial({ color: new THREE.Color('#3fb950'), wireframe: true, transparent: true, opacity: 0.7 }),
+    );
+    ghost.rotation.x = Math.PI / 2;
+    ghost.visible = false;
+    scene.add(ghost);
 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.1, span * 50);
     camera.up.set(0, 0, 1);
@@ -124,7 +134,7 @@ export function Toolpath3D({ path, done, tool, toolDiameter, className }: Props)
     ro.observe(host);
     resize();
     fit('iso');
-    sc.current = { renderer, camera, controls, scene, colors, palette, tool: mesh, shown: 0, fit, render };
+    sc.current = { renderer, camera, controls, scene, colors, palette, tool: mesh, machine: ghost, shown: 0, fit, render };
     return () => {
       ro.disconnect();
       controls.dispose();
@@ -152,8 +162,13 @@ export function Toolpath3D({ path, done, tool, toolDiameter, className }: Props)
       s.tool.position.set(tool.x, tool.y, tool.z + h / 2);
     }
     s.tool.visible = !!tool;
+    if (machine) {
+      const h = (s.machine.geometry as THREE.CylinderGeometry).parameters.height;
+      s.machine.position.set(machine.x, machine.y, machine.z + h / 2);
+    }
+    s.machine.visible = !!machine;
     s.render();
-  }, [done, tool, path]);
+  }, [done, tool, machine, path]);
 
   if (!gl) return <p className="text-sm text-c-muted">Vue 3D indisponible : WebGL n’est pas actif sur cet appareil.</p>;
   return (

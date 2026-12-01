@@ -7,13 +7,15 @@ interface Props {
   toolDiameter: number;
   /** Machine running this file: progress and real tool position instead of the simulation. */
   live?: { done: number; tool: Vec3 | null } | null;
+  /** Current machine position (work coordinates), shown next to the simulated tool. */
+  machine?: Vec3 | null;
   className?: string;
 }
 
 const SPEEDS = [1, 5, 25, 100, 500];
 
 /** 3D view with a simulation slider (play / step), or the live job when `live` is given. */
-export function NcViewer({ path, toolDiameter, live, className }: Props) {
+export function NcViewer({ path, toolDiameter, live, machine, className }: Props) {
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(25);
@@ -39,7 +41,7 @@ export function NcViewer({ path, toolDiameter, live, className }: Props) {
   const tool = live ? live.tool : toolAt(path, at);
   return (
     <div className="flex flex-col gap-2">
-      <Toolpath3D path={path} done={done} tool={tool} toolDiameter={toolDiameter} className={className} />
+      <Toolpath3D path={path} done={done} tool={tool} machine={live ? null : machine} toolDiameter={toolDiameter} className={className} />
       {live ? (
         <p className="font-mono text-xs text-c-muted">
           En direct : {live.done}/{path.count} segments · fraise à la position machine
@@ -77,6 +79,11 @@ export function NcViewer({ path, toolDiameter, live, className }: Props) {
           <span className="font-mono text-xs text-c-muted">
             {at}/{path.count}
           </span>
+          {machine && (
+            <span className="font-mono text-xs text-c-muted" title="Position actuelle de la machine (WPos), en fil de fer">
+              Machine X{machine.x.toFixed(2)} Y{machine.y.toFixed(2)} Z{machine.z.toFixed(2)}
+            </span>
+          )}
         </div>
       )}
     </div>
