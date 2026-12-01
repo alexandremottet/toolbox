@@ -31,7 +31,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Version packages
-        run: pnpm exec changeset version
+        run: |
+          # changeset version exits 1 when nothing is pending.
+          if [ -z "$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' -print -quit)" ]; then
+            echo "Aucun changeset en attente : rien à versionner."
+            exit 0
+          fi
+          pnpm exec changeset version
 
       - name: Commit versions
         run: |
