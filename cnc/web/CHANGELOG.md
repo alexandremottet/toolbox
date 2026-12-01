@@ -1,5 +1,11 @@
 # @toolbox/cnc
 
+## 0.10.1
+
+### Patch Changes
+
+- 04ad627: Now 3D View is Orthogonal by default
+
 ## 0.10.0
 
 ### Minor Changes
