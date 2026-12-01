@@ -1,5 +1,15 @@
 # @toolbox/cnc-prep
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [f00291b]
+  - @toolbox/cnc-core@0.9.1
+  - @toolbox/platform@0.2.1
+  - @toolbox/cnc-editor@0.8.2
+  - @toolbox/cnc-stock@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes
