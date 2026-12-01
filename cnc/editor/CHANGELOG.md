@@ -1,5 +1,12 @@
 # @toolbox/cnc-editor
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [607de69]
+  - @toolbox/cnc-core@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
