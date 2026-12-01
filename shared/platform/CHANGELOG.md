@@ -1,5 +1,11 @@
 # @toolbox/platform
 
+## 0.2.1
+
+### Patch Changes
+
+- f00291b: Fix missing dialog while exporting settings
+
 ## 0.2.0
 
 ### Minor Changes

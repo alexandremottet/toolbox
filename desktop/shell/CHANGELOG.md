@@ -1,5 +1,13 @@
 # @toolbox/desktop
 
+## 0.3.1
+
+### Patch Changes
+
+- f00291b: Fix missing dialog while exporting settings
+- Updated dependencies [f00291b]
+  - @toolbox/platform@0.2.1
+
 ## 0.3.0
 
 ### Minor Changes

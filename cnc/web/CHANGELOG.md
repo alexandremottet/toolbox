@@ -1,5 +1,15 @@
 # @toolbox/cnc
 
+## 0.9.1
+
+### Patch Changes
+
+- f00291b: Fix missing dialog while exporting settings
+- Updated dependencies [f00291b]
+  - @toolbox/cnc-core@0.9.1
+  - @toolbox/platform@0.2.1
+  - @toolbox/cnc-editor@0.8.2
+
 ## 0.9.0
 
 ### Minor Changes
