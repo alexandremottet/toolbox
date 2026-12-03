@@ -1,5 +1,14 @@
 # @toolbox/cnc
 
+## 0.11.1
+
+### Patch Changes
+
+- 11b40e5: "Aller au 0 0 du travail" works from the origin set by hand on the jig corner hole again: it rapids to the stock corner in work coordinates and zeroes X Y there, instead of recomputing G54 from the grid. Pressed twice with the origin untouched, it only goes back to X0 Y0. Pointings imported without a work zero offset use the stock corner nearest the hole.
+- Updated dependencies [11b40e5]
+  - @toolbox/cnc-core@0.10.1
+  - @toolbox/cnc-editor@0.8.4
+
 ## 0.11.0
 
 ### Minor Changes
