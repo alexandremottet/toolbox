@@ -1,5 +1,14 @@
 # @toolbox/cnc-core
 
+## 0.10.0
+
+### Minor Changes
+
+- d64cd3b: Machine options set in Réglages, overridden per project and on the Machine screen (✕ falls back to the level above): pausing a job stops the spindle, and XY moves keep the current Z instead of lifting to the top. Both are on by default.
+- ecb8ca0: Resume a program part way: in the Programme panel, "Reprendre à partir d’ici…" lets you drag the 3D timeline to the restart point (tool change and M0 marks, elapsed / remaining time, arrow keys step one move), shows the tool to mount, the warnings and the preamble, then starts the job from there. `resumeFrom` (cnc-core) rebuilds the modal state (units, plane, WCS, feed, spindle, coolant, tool, position) and writes a safe approach: lift with G53, rapid to X Y, spindle on and dwell, slow plunge, restore the feed. `job.start` and `JobInfo` gain optional `startLine` and `preamble` (TS and Rust hubs), so progress and the live 3D view stay right on every client.
+- 9eafcd8: Machine panel buttons and keyboard shortcuts now share one action registry: go to zero, go to, set work coordinate, cancel jog and grid hole can be bound to keys. A key can open a list at each press (axes for zero / go to zero, imported .nc programs).
+- 0acc53d: "Aller au 0 0 du travail": a Prépa job now carries its work zero (the stock corner its jig locates, as an offset from the jig corner hole, `workZero` in the pointing meta). In the CNC app, the Programme panel shows the job with one button that sets G54 XY on that hole plus the offset and rapids to X0 Y0, nothing to type; it replaces "Aller au coin du brut" and is also a key action (`workZero`). Fusion .nc files can be attached to the job (`jobFiles`, by file name) and are run from there. Prépa: the "Travail" step exports the job even without screws (jig + clamps), pointing points and the layout DXF are now relative to that work zero, and the Fusion setup origin goes on that stock corner.
+
 ## 0.9.1
 
 ### Patch Changes

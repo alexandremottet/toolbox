@@ -1,5 +1,25 @@
 # @toolbox/cnc-prep
 
+## 0.4.0
+
+### Minor Changes
+
+- a03e001: Prépa CNC: reuse a jig already printed ("Patron existant"), taken from another project or entered by hand (corner hole → stock corner offset, arm lengths). In grid mode the stock is only placed where its reference corner fits that jig; the jig panel warns when the stock is off it, shorter than an arm or on another pitch. cnc-stock: `StockOptions.anchor` for `minimumStock`, `fillStock` and the variants, `gaugeFit`, and `GaugeOptions.fit` in `gridGauge`.
+- 25446ce: Prépa CNC: import a part as STEP (flat plate: outline, thickness and through holes read from the mesh, occt-import-js loaded on demand). The jig gains a support plate under the stock with relief cut-outs around every through hole where the cutter goes, M6 screws on grid holes clear of the reliefs, and L pieces raised to support + stock height. "DXF du patron" exports every jig piece (outline, holes, cut-outs, counterbores) for CAD or cutting. cnc-stock: `plateFromMesh`, `supportPiece`, `gaugeDxf`, contour offset helpers, and `Profile.cutouts` in `extrude`.
+- 0acc53d: "Aller au 0 0 du travail": a Prépa job now carries its work zero (the stock corner its jig locates, as an offset from the jig corner hole, `workZero` in the pointing meta). In the CNC app, the Programme panel shows the job with one button that sets G54 XY on that hole plus the offset and rapids to X0 Y0, nothing to type; it replaces "Aller au coin du brut" and is also a key action (`workZero`). Fusion .nc files can be attached to the job (`jobFiles`, by file name) and are run from there. Prépa: the "Travail" step exports the job even without screws (jig + clamps), pointing points and the layout DXF are now relative to that work zero, and the Fusion setup origin goes on that stock corner.
+
+### Patch Changes
+
+- Updated dependencies [d64cd3b]
+- Updated dependencies [a03e001]
+- Updated dependencies [25446ce]
+- Updated dependencies [ecb8ca0]
+- Updated dependencies [9eafcd8]
+- Updated dependencies [0acc53d]
+  - @toolbox/cnc-core@0.10.0
+  - @toolbox/cnc-stock@0.4.0
+  - @toolbox/cnc-editor@0.8.3
+
 ## 0.3.1
 
 ### Patch Changes

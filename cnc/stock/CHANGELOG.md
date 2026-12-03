@@ -1,5 +1,20 @@
 # @toolbox/cnc-stock
 
+## 0.4.0
+
+### Minor Changes
+
+- a03e001: Prépa CNC: reuse a jig already printed ("Patron existant"), taken from another project or entered by hand (corner hole → stock corner offset, arm lengths). In grid mode the stock is only placed where its reference corner fits that jig; the jig panel warns when the stock is off it, shorter than an arm or on another pitch. cnc-stock: `StockOptions.anchor` for `minimumStock`, `fillStock` and the variants, `gaugeFit`, and `GaugeOptions.fit` in `gridGauge`.
+- 25446ce: Prépa CNC: import a part as STEP (flat plate: outline, thickness and through holes read from the mesh, occt-import-js loaded on demand). The jig gains a support plate under the stock with relief cut-outs around every through hole where the cutter goes, M6 screws on grid holes clear of the reliefs, and L pieces raised to support + stock height. "DXF du patron" exports every jig piece (outline, holes, cut-outs, counterbores) for CAD or cutting. cnc-stock: `plateFromMesh`, `supportPiece`, `gaugeDxf`, contour offset helpers, and `Profile.cutouts` in `extrude`.
+
+### Patch Changes
+
+- Updated dependencies [d64cd3b]
+- Updated dependencies [ecb8ca0]
+- Updated dependencies [9eafcd8]
+- Updated dependencies [0acc53d]
+  - @toolbox/cnc-core@0.10.0
+
 ## 0.3.1
 
 ### Patch Changes
