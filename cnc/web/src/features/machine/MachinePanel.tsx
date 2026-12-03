@@ -4,6 +4,7 @@ import {
   compile,
   describeResponse,
   gridHomeMissing,
+  jobCornerOffset,
   isCriticalAlarm,
   jobProgramLine,
   limitAxes,
@@ -434,7 +435,7 @@ function PrepJob({ job, jobs, onPick }: { job: Template; jobs: JobChoice[]; onPi
       return { ...d, jobFiles };
     });
   const busy = m.job.state === 'running' || m.job.state === 'paused';
-  const z = meta?.workZero;
+  const z = meta ? jobCornerOffset(meta) : null;
   return (
     <div className="flex flex-col gap-2 border border-c-line p-2" aria-label="Travail Prépa">
       <p className="text-sm font-semibold">Travail : {job.name}</p>
@@ -442,17 +443,16 @@ function PrepJob({ job, jobs, onPick }: { job: Template; jobs: JobChoice[]; onPi
         <>
           <p className="text-xs text-c-muted">
             Patron vissé au trou {meta.refHole.i}·{meta.refHole.j}
-            {z && (z.x !== 0 || z.y !== 0) ? `, 0 0 du travail à X${formatNumber(z.x)} Y${formatNumber(z.y)} de ce trou` : ', 0 0 du travail sur ce trou'}. Z : palpage sur le dessus.
+            {z && (z.x !== 0 || z.y !== 0) ? `, 0 0 du travail à X${formatNumber(z.x)} Y${formatNumber(z.y)} de ce trou` : ', 0 0 du travail sur ce trou'}. Faire d’abord le zéro X Y sur ce trou ; Z : palpage sur le dessus.
           </p>
           <ConfirmButton
             className="tbtn-accent self-start"
-            disabled={!m.up || !m.connected || busy || gridHomeMissing(data.settings)}
-            question={`Définir l’origine XY du travail « ${job.name} » et y aller ?`}
+            disabled={!m.up || !m.connected || busy}
+            question={`Origine X Y posée sur le trou ${meta.refHole.i}·${meta.refHole.j} du patron : aller au coin du brut (X${formatNumber(z?.x ?? 0)} Y${formatNumber(z?.y ?? 0)}) et en faire le 0 0 du travail ?`}
             onConfirm={() => void run({ kind: 'workZero', templateId: job.id })}
           >
             Aller au 0 0 du travail
           </ConfirmButton>
-          {gridHomeMissing(data.settings) && <p className="text-xs text-c-warn">Home machine pas encore lu : faire un $H.</p>}
         </>
       ) : (
         <p className="text-xs text-c-warn">Pas d’origine connue pour ce travail : réimporter depuis Prépa CNC.</p>

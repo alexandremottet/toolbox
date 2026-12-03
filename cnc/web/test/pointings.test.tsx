@@ -139,8 +139,9 @@ describe('pointings on the keyboard', () => {
     await user.click(within(job).getByRole('button', { name: 'Aller au 0 0 du travail' }));
     await user.click(screen.getByRole('button', { name: 'Oui' }));
     const sent = JSON.stringify(h.sent);
-    expect(sent).toMatch(/G10 L2 P1 X[-\d.]+ Y[-\d.]+/);
-    expect(sent).toContain('G90 G0 X0 Y0');
+    expect(sent).toContain('G90 G0 X24.7 Y-24.7');
+    expect(sent).toContain('G10 L20 P1 X0 Y0');
+    expect(sent).not.toMatch(/G10 L2 P1/);
   });
 
   it('a pointings binding opens its param entry', async () => {

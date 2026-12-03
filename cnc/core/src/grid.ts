@@ -121,14 +121,19 @@ export function gotoMachineXYCommands(pos: Vec2, opts: MoveOptions = {}): string
   return [...lift(opts), `G53 G0 X${f(pos.x)} Y${f(pos.y)}`];
 }
 
-/** Machine XY of a Prépa job's work zero: its reference hole plus the work zero offset (machine axes). */
-export function jobWorkZero(settings: MachineSettings, meta: Pick<PointingMeta, 'refHole' | 'workZero'>): Vec2 {
-  const p = holeMachinePos(settings.grid, meta.refHole.i, meta.refHole.j, settings.machineHome);
-  const o = meta.workZero ?? { x: 0, y: 0 };
-  return { x: p.x + o.x, y: p.y + o.y };
+type JobMeta = Pick<PointingMeta, 'refHole' | 'workZero'> & Partial<Pick<PointingMeta, 'stock'>>;
+
+/** Stock corner from the jig corner hole; pointings imported before `workZero` existed fall back to the stock corner nearest the hole. */
+export function jobCornerOffset(meta: JobMeta): Vec2 {
+  if (meta.workZero) return meta.workZero;
+  const s = meta.stock;
+  if (!s || s.w <= 0) return { x: 0, y: 0 };
+  const near = (a: number, b: number) => (Math.abs(a) <= Math.abs(b) ? a : b);
+  return { x: near(s.x, s.x + s.w), y: near(s.y, s.y + s.h) };
 }
 
-/** G54 XY on the job's work zero, then rapid to X0 Y0. */
-export function jobWorkZeroCommands(settings: MachineSettings, meta: Pick<PointingMeta, 'refHole' | 'workZero'>, opts: MoveOptions = {}): string[] {
-  return [...setWorkOriginXYCommands(jobWorkZero(settings, meta)), ...gotoWorkZeroCommands(['x', 'y'], opts)];
+/** From the origin set by hand on the jig corner hole: rapid to the stock corner, which becomes work X0 Y0 (Z untouched). */
+export function jobWorkZeroCommands(meta: JobMeta, opts: MoveOptions = {}): string[] {
+  const o = jobCornerOffset(meta);
+  return [...gotoWorkCommands({ x: o.x, y: o.y }, opts), ...zeroHereCommands(['x', 'y'])];
 }

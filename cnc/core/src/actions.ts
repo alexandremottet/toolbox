@@ -446,7 +446,7 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
     details: (a, env) => {
       if (a.templateId === null) return 'Liste des travaux Prépa, ↑/↓ puis Entrée';
       const meta = env.data.pointingMeta[a.templateId];
-      return meta ? jobWorkZeroCommands(env.data.settings, meta, moveOpts(env)).join(' ; ') : 'Pas d’origine connue pour ce travail (réimporter depuis Prépa CNC)';
+      return meta ? jobWorkZeroCommands(meta, moveOpts(env)).join(' ; ') : 'Pas d’origine connue pour ce travail (réimporter depuis Prépa CNC)';
     },
     parse: (r) =>
       r.templateId === null || r.templateId === undefined ? { kind: 'workZero', templateId: null } : typeof r.templateId === 'string' && r.templateId !== '' ? { kind: 'workZero', templateId: r.templateId } : undefined,

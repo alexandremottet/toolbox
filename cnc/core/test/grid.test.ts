@@ -8,7 +8,7 @@ import {
   gridCorner,
   gridHomeMissing,
   holeMachinePos,
-  jobWorkZero,
+  jobCornerOffset,
   jobWorkZeroCommands,
   homeFromGrblSettings,
   migrateGrid,
@@ -103,16 +103,18 @@ describe('job work zero', () => {
   const s = { ...defaultSettings(), machineHome: { x: -298, y: -198, measured: true } };
   s.grid = { ...s.grid, originX: 20, originY: 10, signX: 1 as const, signY: 1 as const, reference: 'home' as const };
 
-  it('is the reference hole plus the work zero offset, machine axes', () => {
-    const hole = holeMachinePos(s.grid, 2, 3, s.machineHome);
-    expect(jobWorkZero(s, { refHole: { i: 2, j: 3 }, workZero: { x: 24.7, y: -24.7 } })).toEqual({ x: hole.x + 24.7, y: hole.y - 24.7 });
-    expect(jobWorkZero(s, { refHole: { i: 2, j: 3 } })).toEqual(hole);
+  it('falls back to the stock corner nearest the hole for pointings imported without workZero', () => {
+    const stock = { x: 25, y: 25, w: 200, h: 150 };
+    expect(jobCornerOffset({ refHole: { i: 2, j: 3 }, stock })).toEqual({ x: 25, y: 25 });
+    expect(jobCornerOffset({ refHole: { i: 2, j: 3 }, stock: { x: -225, y: 25, w: 200, h: 150 } })).toEqual({ x: -25, y: 25 });
+    expect(jobCornerOffset({ refHole: { i: 2, j: 3 }, workZero: { x: 1, y: 2 }, stock })).toEqual({ x: 1, y: 2 });
+    expect(jobCornerOffset({ refHole: { i: 2, j: 3 } })).toEqual({ x: 0, y: 0 });
   });
 
-  it('sets G54 XY there, then rapids to X0 Y0', () => {
-    const z = jobWorkZero(s, { refHole: { i: 1, j: 1 }, workZero: { x: 10, y: 5 } });
-    expect(jobWorkZeroCommands(s, { refHole: { i: 1, j: 1 }, workZero: { x: 10, y: 5 } })).toEqual([...setWorkOriginXYCommands(z), ...gotoWorkZeroCommands(['x', 'y'])]);
-    expect(jobWorkZeroCommands(s, { refHole: { i: 1, j: 1 } }, { keepZ: true }).at(-1)).toBe('G90 G0 X0 Y0');
+  it('moves from the current origin to the stock corner and zeroes XY there, Z untouched', () => {
+    expect(jobWorkZeroCommands({ refHole: { i: 1, j: 1 }, workZero: { x: 10, y: 5 } })).toEqual(['G53 G0 Z-1', 'G90 G0 X10 Y5', 'G10 L20 P1 X0 Y0']);
+    expect(jobWorkZeroCommands({ refHole: { i: 1, j: 1 }, workZero: { x: 10, y: 5 } }, { keepZ: true })).toEqual(['G90 G0 X10 Y5', 'G10 L20 P1 X0 Y0']);
+    expect(jobWorkZeroCommands({ refHole: { i: 1, j: 1 }, workZero: { x: 10, y: 5 } }).some((l) => l.startsWith('G10 L2 '))).toBe(false);
   });
 
   it('keeps the work zero and attached .nc names through normalizeData', () => {

@@ -6,6 +6,7 @@ import {
   gotoWorkZeroCommands,
   gridHoleCommands,
   gridHomeMissing,
+  jobCornerOffset,
   jobWorkZeroCommands,
   homeCommands,
   keyActionSpec,
@@ -32,6 +33,9 @@ const refused = (text: string): ActionResult => ({ ok: false, text });
 const sign = (d: 1 | -1) => (d > 0 ? '+' : '−');
 
 /** Runs a registry action: the one executor of the machine panel buttons and the keyboard shortcuts. Wizards and lists are opened by the keyboard. */
+/** WCO expected once a job's work zero was shifted onto its stock corner. */
+let shifted: { id: string; wco: { x: number; y: number } } | null = null;
+
 export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
   const m = useMachine();
   const { data } = useData();
@@ -92,8 +96,12 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
         if (!meta) return refused('Pas d’origine connue pour ce travail : réimporter depuis Prépa CNC');
         const blocked = runBlocker(m);
         if (blocked) return refused(blocked);
-        if (gridHomeMissing(data.settings)) return refused('Home machine pas encore lu');
-        return send(jobWorkZeroCommands(data.settings, meta, move));
+        const wco = m.status?.wco;
+        // Pressed again with the origin untouched since: it is already on the stock corner, shifting again would double the offset.
+        if (wco && shifted?.id === a.templateId && Math.abs(wco.x - shifted.wco.x) < 0.01 && Math.abs(wco.y - shifted.wco.y) < 0.01) return send(gotoWorkZeroCommands(['x', 'y'], move));
+        const o = jobCornerOffset(meta);
+        shifted = wco ? { id: a.templateId, wco: { x: wco.x + o.x, y: wco.y + o.y } } : null;
+        return send(jobWorkZeroCommands(meta, move));
       }
       case 'holdResume':
         if (isHeld(m)) {
