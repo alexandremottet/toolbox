@@ -10,7 +10,7 @@ import {
   segmentsDone,
   workOriginFromGrid,
   formatNumber,
-  type PointingMeta,
+  type CncData,
   type Template,
   type TemplateParam,
   type Axis,
@@ -407,12 +407,87 @@ function GridOrigin() {
   );
 }
 
-/** Stock corner nearest the work origin, from the pointing meta (work coordinates once the origin is on the jig corner hole). */
-function stockCorner(meta: PointingMeta): { x: number; y: number } {
-  const xs = [meta.stock.x, meta.stock.x + meta.stock.w];
-  const ys = [meta.stock.y, meta.stock.y + meta.stock.h];
-  const near = (v: number[]) => (Math.abs(v[0]!) <= Math.abs(v[1]!) ? v[0]! : v[1]!);
-  return { x: near(xs), y: near(ys) };
+/** Prépa job of the choice: the pointing itself, or the one a .nc file is attached to. */
+function jobOf(data: CncData, template: Template | undefined, nc: NcFile | undefined): Template | undefined {
+  if (template?.kind === 'pointing') return template;
+  if (!nc) return undefined;
+  return data.pointings.find((p) => data.jobFiles[p.id]?.includes(nc.name));
+}
+
+/** Prépa job: where the patron goes, the one-click work zero, and its .nc files. */
+function PrepJob({ job, jobs, onPick }: { job: Template; jobs: JobChoice[]; onPick: (key: string) => void }) {
+  const m = useMachine();
+  const run = useRunAction();
+  const { data, update } = useData();
+  const { files } = useNc();
+  const meta = data.pointingMeta[job.id];
+  const names = data.jobFiles[job.id] ?? [];
+  const others = files.filter((f) => !f.noCode && !names.includes(f.name));
+  const setNames = (next: string[]) =>
+    update((d) => {
+      const jobFiles = { ...d.jobFiles };
+      if (next.length) jobFiles[job.id] = next;
+      else delete jobFiles[job.id];
+      return { ...d, jobFiles };
+    });
+  const busy = m.job.state === 'running' || m.job.state === 'paused';
+  const z = meta?.workZero;
+  return (
+    <div className="flex flex-col gap-2 border border-c-line p-2" aria-label="Travail Prépa">
+      <p className="text-sm font-semibold">Travail : {job.name}</p>
+      {meta ? (
+        <>
+          <p className="text-xs text-c-muted">
+            Patron vissé au trou {meta.refHole.i}·{meta.refHole.j}
+            {z && (z.x !== 0 || z.y !== 0) ? `, 0 0 du travail à X${formatNumber(z.x)} Y${formatNumber(z.y)} de ce trou` : ', 0 0 du travail sur ce trou'}. Z : palpage sur le dessus.
+          </p>
+          <ConfirmButton
+            className="tbtn-accent self-start"
+            disabled={!m.up || !m.connected || busy || gridHomeMissing(data.settings)}
+            question={`Définir l’origine XY du travail « ${job.name} » et y aller ?`}
+            onConfirm={() => void run({ kind: 'workZero', templateId: job.id })}
+          >
+            Aller au 0 0 du travail
+          </ConfirmButton>
+          {gridHomeMissing(data.settings) && <p className="text-xs text-c-warn">Home machine pas encore lu : faire un $H.</p>}
+        </>
+      ) : (
+        <p className="text-xs text-c-warn">Pas d’origine connue pour ce travail : réimporter depuis Prépa CNC.</p>
+      )}
+      <div className="flex flex-col gap-1" aria-label="Fichiers .nc du travail">
+        <span className="text-xs text-c-muted">Fichiers .nc du travail</span>
+        {names.length === 0 && <span className="text-xs text-c-muted">Aucun.</span>}
+        {names.map((n) => {
+          const f = files.find((x) => x.name === n);
+          const choice = f && jobs.find((j) => j.nc?.id === f.id);
+          return (
+            <div key={n} className="flex items-center gap-1 text-sm">
+              {choice ? (
+                <button className="tbtn" onClick={() => onPick(choice.key)}>
+                  {n}
+                </button>
+              ) : (
+                <span className="text-c-warn">{n} (absent de cet appareil)</span>
+              )}
+              <button className="tbtn px-2" aria-label={`Retirer ${n}`} onClick={() => setNames(names.filter((x) => x !== n))}>
+                ×
+              </button>
+            </div>
+          );
+        })}
+        {others.length > 0 && (
+          <select className="tfield" aria-label="Joindre un fichier .nc" value="" onChange={(e) => e.target.value && setNames([...names, e.target.value])}>
+            <option value="">Joindre un fichier .nc…</option>
+            {others.map((f) => (
+              <option key={f.id} value={f.name}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
@@ -449,8 +524,7 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
   const dangers = prog?.analysis.issues.filter((i) => i.level === 'danger') ?? [];
   const mine = !!prog && job.name === runName && job.state !== 'idle';
   const live = mine ? { done: segmentsDone(prog.analysis.path, job.acked), tool: status && m.connected ? status.wpos : null } : null;
-  const meta = template?.kind === 'pointing' ? data.pointingMeta[template.id] : undefined;
-  const corner = meta && meta.stock.w > 0 ? stockCorner(meta) : null;
+  const prepJob = jobOf(data, template, nc);
   return (
     <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Travail">
       <h2 className="panel-header -mx-2">Programme</h2>
@@ -498,19 +572,10 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
           })}
         </div>
       )}
-      {corner && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span>
-            Coin du brut : X{formatNumber(corner.x)} Y{formatNumber(corner.y)} depuis l’origine (trou d’angle du patron)
-          </span>
-          <ConfirmButton disabled={!m.up || !m.connected || active} question={`${m.options.values.keepZ ? 'Aller' : 'Lever Z puis aller'} au coin du brut (X${formatNumber(corner.x)} Y${formatNumber(corner.y)}) ?`} onConfirm={() => run({ kind: 'goto', to: corner })}>
-            Aller au coin du brut
-          </ConfirmButton>
-        </div>
-      )}
+      {prepJob && <PrepJob job={prepJob} jobs={jobs} onPick={setKey} />}
       {nc && (
         <p className="text-xs text-c-muted">
-          {[toolsLabel(tools), nc.lineCount ? `≈ ${formatDuration(nc.seconds)}` : null].filter(Boolean).join(' · ')}. Le fichier part de l’origine pièce posée : définir X Y (et Z) avant de lancer.
+          {[toolsLabel(tools), nc.lineCount ? `≈ ${formatDuration(nc.seconds)}` : null].filter(Boolean).join(' · ')}. {prepJob ? 'Le fichier part du 0 0 du travail (bouton ci-dessus) et du Z palpé.' : 'Le fichier part de l’origine pièce posée : définir X Y (et Z) avant de lancer.'}
         </p>
       )}
       {nc && loaded === 'loading' && <p className="text-sm text-c-muted">Chargement du fichier…</p>}

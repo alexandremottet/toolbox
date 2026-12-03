@@ -103,9 +103,10 @@ describe('pointings', () => {
 describe('pointings on the keyboard', () => {
   const press = (code: string, key = code) => act(() => void fireEvent.keyDown(window, { code, key }));
 
-  function setup() {
-    const imported = importPointing(defaultData(), pointing('Pointage plaque'), meta);
+  function setup(m: PointingMeta = meta) {
+    const imported = importPointing(defaultData(), pointing('Pointage plaque'), m);
     const data = imported.data;
+    data.settings.machineHome = { x: -2, y: -2, measured: true };
     const tid = data.pointings[0]!.id;
     data.settings.keymap = [
       ...defaultKeymap(),
@@ -126,18 +127,20 @@ describe('pointings on the keyboard', () => {
     expect(last).toHaveTextContent('Pointages');
   });
 
-  it('goes to the stock corner of the chosen pointing', async () => {
-    const h = setup();
+  it('sets the work zero of the chosen pointing in one click', async () => {
+    const h = setup({ ...meta, workZero: { x: 24.7, y: -24.7 } });
     const user = userEvent.setup();
     render(<App link={h.link} />);
     await screen.findByText('Idle');
     await user.click(screen.getByRole('button', { name: 'Machine' }));
     const job = screen.getByRole('region', { name: 'Travail' });
     await user.selectOptions(within(job).getByLabelText('Modèle à exécuter'), within(job).getByRole('option', { name: /Pointage plaque/ }));
-    expect(job).toHaveTextContent('Coin du brut : X-60 Y-60');
-    await user.click(within(job).getByRole('button', { name: 'Aller au coin du brut' }));
+    expect(job).toHaveTextContent('Patron vissé au trou 2·3');
+    await user.click(within(job).getByRole('button', { name: 'Aller au 0 0 du travail' }));
     await user.click(screen.getByRole('button', { name: 'Oui' }));
-    expect(JSON.stringify(h.sent)).toContain('X-60 Y-60');
+    const sent = JSON.stringify(h.sent);
+    expect(sent).toMatch(/G10 L2 P1 X[-\d.]+ Y[-\d.]+/);
+    expect(sent).toContain('G90 G0 X0 Y0');
   });
 
   it('a pointings binding opens its param entry', async () => {

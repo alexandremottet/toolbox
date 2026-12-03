@@ -1,6 +1,6 @@
 import type { GaugeResult } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../shared/data';
-import { type Derived, layoutDxf } from '../shared/prep';
+import { CORNER_LABEL, type Derived, layoutDxf } from '../shared/prep';
 import { Section, downloadText, safeName } from '../shared/ui';
 
 interface Props {
@@ -90,7 +90,7 @@ export function DetailsPanel({ project, d, gauge, busy, message }: Props) {
             DXF de l’agencement
           </button>
           <p className="text-xs text-c-muted">
-            Brut, vis, pièces et un repère par pièce, en mm. {grid ? `X0 Y0 = trou d’angle du patron (${project.pointing.refI}, ${project.pointing.refJ}), le même que le pointage.` : 'X0 Y0 = origine du plan.'} Le
+            Brut, vis, pièces et un repère par pièce, en mm. {grid ? `X0 Y0 = coin ${CORNER_LABEL[project.gauge.corner]} du brut, le 0 0 du travail (même origine que le pointage). Dans Fusion : origine du setup sur ce coin du brut, Z0 sur le dessus.` : 'X0 Y0 = origine du plan.'} Le
             repère est l’origine du DXF de la pièce : tourner le corps de R autour de son origine, puis le déplacer en X, Y.
           </p>
         </Section>

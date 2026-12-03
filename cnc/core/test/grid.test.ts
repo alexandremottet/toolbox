@@ -8,6 +8,8 @@ import {
   gridCorner,
   gridHomeMissing,
   holeMachinePos,
+  jobWorkZero,
+  jobWorkZeroCommands,
   homeFromGrblSettings,
   migrateGrid,
   normalizeData,
@@ -94,5 +96,33 @@ describe('grid from the machine', () => {
     const s = { ...defaultSettings(), machineHome: { x: -299, y: -199, measured: true } };
     expect(teachGridOrigin(s, { x: -279, y: -184 })).toEqual({ originX: 20, originY: 15 });
     expect(teachGridOrigin({ ...s, grid: { ...s.grid, reference: 'mpos' } }, { x: -279, y: -184 })).toEqual({ originX: -279, originY: -184 });
+  });
+});
+
+describe('job work zero', () => {
+  const s = { ...defaultSettings(), machineHome: { x: -298, y: -198, measured: true } };
+  s.grid = { ...s.grid, originX: 20, originY: 10, signX: 1 as const, signY: 1 as const, reference: 'home' as const };
+
+  it('is the reference hole plus the work zero offset, machine axes', () => {
+    const hole = holeMachinePos(s.grid, 2, 3, s.machineHome);
+    expect(jobWorkZero(s, { refHole: { i: 2, j: 3 }, workZero: { x: 24.7, y: -24.7 } })).toEqual({ x: hole.x + 24.7, y: hole.y - 24.7 });
+    expect(jobWorkZero(s, { refHole: { i: 2, j: 3 } })).toEqual(hole);
+  });
+
+  it('sets G54 XY there, then rapids to X0 Y0', () => {
+    const z = jobWorkZero(s, { refHole: { i: 1, j: 1 }, workZero: { x: 10, y: 5 } });
+    expect(jobWorkZeroCommands(s, { refHole: { i: 1, j: 1 }, workZero: { x: 10, y: 5 } })).toEqual([...setWorkOriginXYCommands(z), ...gotoWorkZeroCommands(['x', 'y'])]);
+    expect(jobWorkZeroCommands(s, { refHole: { i: 1, j: 1 } }, { keepZ: true }).at(-1)).toBe('G90 G0 X0 Y0');
+  });
+
+  it('keeps the work zero and attached .nc names through normalizeData', () => {
+    const d = normalizeData({
+      version: 1,
+      pointings: [{ id: 'p1', name: 'Tod', graph: { nodes: [], edges: [] } }],
+      pointingMeta: { p1: { refHole: { i: 2, j: 3 }, thickness: 4, stock: { x: 0, y: 0, w: 250, h: 180 }, screws: [], pitch: 50, workZero: { x: 24.7, y: -24.7 } } },
+      jobFiles: { p1: ['a.nc', 'a.nc', '', 3], ghost: ['b.nc'] },
+    });
+    expect(d.pointingMeta.p1!.workZero).toEqual({ x: 24.7, y: -24.7 });
+    expect(d.jobFiles).toEqual({ p1: ['a.nc'] });
   });
 });

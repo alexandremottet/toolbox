@@ -132,7 +132,9 @@ export type KeyAction =
   /** Pick a project then a template, and run it block by block, Enter between blocks. */
   | { kind: 'stepProject' }
   /** projectId null = global library template, or the pointings when scope is 'pointings'. */
-  | { kind: 'runTemplate'; projectId: Id | null; templateId: Id; scope?: 'pointings' };
+  | { kind: 'runTemplate'; projectId: Id | null; templateId: Id; scope?: 'pointings' }
+  /** Prépa job (pointing id, null = picked from a list): G54 XY on its reference hole + work zero offset, then rapid to X0 Y0. */
+  | { kind: 'workZero'; templateId: Id | null };
 export type KeyActionKind = KeyAction['kind'];
 export type GridHoleMode = 'set' | 'goto' | 'both';
 
@@ -273,6 +275,8 @@ export interface PointingMeta {
   stock: { x: number; y: number; w: number; h: number };
   screws: Vec2[];
   pitch: number;
+  /** Work X0 Y0 from the reference hole, machine axes; absent = the hole itself. */
+  workZero?: Vec2;
 }
 
 export interface Project {
@@ -297,6 +301,8 @@ export interface CncData {
   pointings: Template[];
   /** Meta of each pointing, by template id. */
   pointingMeta: Record<Id, PointingMeta>;
+  /** .nc file names attached to each Prépa job, by pointing id (files stay on the device). */
+  jobFiles: Record<Id, string[]>;
 }
 
 /* ---------- compiler output ---------- */

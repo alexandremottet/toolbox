@@ -10,6 +10,7 @@ import type {
   Fixture,
   GraphEdge,
   GraphNode,
+  Id,
   KeyBinding,
   MachineOptions,
   MachineSettings,
@@ -80,7 +81,7 @@ export function defaultData(): CncData {
     ],
   };
   for (const n of example.graph.nodes) if (n.type === 'holeGrid') Object.assign(n.data, { x0: 'dx*pitchX', y0: 'dy*pitchY' });
-  return { version: 1, settings: defaultSettings(), prefs: defaultPrefs(), library: [example], projects: [], pointings: [], pointingMeta: {} };
+  return { version: 1, settings: defaultSettings(), prefs: defaultPrefs(), library: [example], projects: [], pointings: [], pointingMeta: {}, jobFiles: {} };
 }
 
 /** Deep copy with fresh template, node and edge ids. */
@@ -373,7 +374,8 @@ export function normalizePointingMeta(raw: unknown): PointingMeta | undefined {
   if (x === undefined || y === undefined || w === undefined || h === undefined || w < 0 || h < 0) return undefined;
   if (!Array.isArray(raw.screws) || raw.screws.length > MAX_SCREWS) return undefined;
   const screws = raw.screws.flatMap((p) => vec2(p) ?? []);
-  return { refHole: { i: Math.round(i), j: Math.round(j) }, thickness, stock: { x, y, w, h }, screws, pitch };
+  const workZero = vec2(raw.workZero);
+  return { refHole: { i: Math.round(i), j: Math.round(j) }, thickness, stock: { x, y, w, h }, screws, pitch, ...(workZero ? { workZero } : {}) };
 }
 
 function normalizeTemplate(raw: unknown): Template | undefined {
@@ -411,6 +413,18 @@ function normalizePointings(rawList: unknown, rawMeta: unknown): Pick<CncData, '
   return { pointings, pointingMeta };
 }
 
+/** Attached .nc names, kept only for listed pointings; duplicates and blanks dropped. */
+function normalizeJobFiles(raw: unknown, pointings: Template[]): Record<Id, string[]> {
+  const src = obj(raw);
+  const out: Record<Id, string[]> = {};
+  for (const t of pointings) {
+    if (t.id === '__proto__' || !Object.prototype.hasOwnProperty.call(src, t.id)) continue;
+    const names = [...new Set(arr(src[t.id]).filter((n): n is string => typeof n === 'string' && n.trim() !== ''))];
+    if (names.length) out[t.id] = names;
+  }
+  return out;
+}
+
 function normalizeProject(raw: unknown): Project | undefined {
   if (!isObj(raw)) return undefined;
   const pid = id(raw.id);
@@ -437,8 +451,13 @@ export function normalizeData(raw: unknown): CncData {
     prefs: normalizePrefs(raw.prefs),
     library: arr(raw.library).flatMap((t) => normalizeTemplate(t) ?? []),
     projects: arr(raw.projects).flatMap((p) => normalizeProject(p) ?? []),
-    ...normalizePointings(raw.pointings, raw.pointingMeta),
+    ...pointingsWithFiles(raw),
   };
+}
+
+function pointingsWithFiles(raw: Record<string, unknown>): Pick<CncData, 'pointings' | 'pointingMeta' | 'jobFiles'> {
+  const p = normalizePointings(raw.pointings, raw.pointingMeta);
+  return { ...p, jobFiles: normalizeJobFiles(raw.jobFiles, p.pointings) };
 }
 
 export const PROJECT_FILE_KIND = 'cnc-project';

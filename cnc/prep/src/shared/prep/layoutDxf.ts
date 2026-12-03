@@ -1,8 +1,8 @@
-// Layout DXF for the CAD/CAM side: stock, screws, placed parts and a placing mark per instance, from the work origin (jig corner hole).
+// Layout DXF for the CAD/CAM side: stock, screws, placed parts and a placing mark per instance, from the work zero (stock corner the jig locates).
 import { type DxfLayer, type Vec2, transform, writeDxf } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../data';
 import type { Derived } from './derive';
-import { pointingAnchor } from './program';
+import { CORNER_LABEL, refHoleOf, workZero } from './program';
 
 const f = (v: number): string => String(Math.round(v * 1000) / 1000 || 0);
 const cross = (c: Vec2, r: number): [Vec2, Vec2][] => [
@@ -27,7 +27,7 @@ export function placeMarks(project: PrepProject, d: Pick<Derived, 'instances' | 
 export function layoutDxf(project: PrepProject, d: Derived): string {
   const p = project.params;
   const grid = project.stockMode === 'grid';
-  const o = pointingAnchor(project, d.stock);
+  const o = workZero(project, d.stock);
   const rel = (v: Vec2): Vec2 => ({ x: v.x - o.x, y: v.y - o.y });
   const marks = placeMarks(project, d, o);
   const s = d.stock && { ...rel(d.stock), w: d.stock.w, h: d.stock.h };
@@ -36,7 +36,7 @@ export function layoutDxf(project: PrepProject, d: Derived): string {
       name: 'ORIGINE',
       color: 1,
       lines: cross({ x: 0, y: 0 }, 10),
-      texts: [{ at: { x: 2, y: 2 }, height: 4, text: grid ? `X0 Y0 = trou d'angle du patron (${project.pointing.refI}, ${project.pointing.refJ})` : 'X0 Y0 = origine du plan' }],
+      texts: [{ at: { x: 2, y: 2 }, height: 4, text: grid ? `X0 Y0 = coin ${CORNER_LABEL[project.gauge.corner]} du brut (patron au trou ${refHoleOf(project, d.stock).i}, ${refHoleOf(project, d.stock).j})` : 'X0 Y0 = origine du plan' }],
     },
     {
       name: 'BRUT',

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrepCanvas, type CanvasInstance } from '../shared/canvas';
 import { compute, defaultVariant, type ComputeRequest, type FillCount, type ComputeResult, type VariantSummary } from '../shared/compute';
 import { defaultFixing, useData, type PrepProject } from '../shared/data';
-import { type ClipItem, constrainMove, derive, gaugeFor, moveInstance, pointingAnchor, screwKey } from '../shared/prep';
+import { type ClipItem, constrainMove, derive, gaugeFor, moveInstance, screwKey, workZero } from '../shared/prep';
 import { useToast } from '../shared/ui';
 import { GaugePanel } from '../features/gauge';
 import { LayoutPanel } from '../features/layout';
@@ -20,7 +20,7 @@ const STEPS: [Step, string][] = [
   ['layout', '2 Agencement'],
   ['stock', '3 Brut'],
   ['gauge', '4 Patron'],
-  ['pointing', '5 Pointage'],
+  ['pointing', '5 Travail'],
   ['programs', '6 Programmes'],
 ];
 
@@ -48,7 +48,7 @@ export function JobView({ project, onBack }: { project: PrepProject; onBack: () 
   const change = (fn: (p: PrepProject) => PrepProject) => patch(project.id, fn);
   const d = useMemo(() => derive(project), [project]);
   const gauge = useMemo(() => gaugeFor(project, d.stock), [project, d.stock]);
-  const origin = useMemo(() => pointingAnchor(project, d.stock), [project, d.stock]);
+  const origin = useMemo(() => workZero(project, d.stock), [project, d.stock]);
 
   const instances = useMemo<CanvasInstance[]>(
     () => [

@@ -1,4 +1,4 @@
-import { type PointingMeta, type Template, type TemplateOrigin, compile, defaultSettings, exportProgramFile, exportProjectFile, paramValues, parseProgramFile, type Project } from '@toolbox/cnc-core';
+import { type PointingMeta, type Template, type TemplateOrigin, compile, createNode, newId, defaultSettings, exportProgramFile, exportProjectFile, paramValues, parseProgramFile, type Project } from '@toolbox/cnc-core';
 import { type Rect, type Vec2, pointingTemplate } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../data';
 import { gaugeFor } from './derive';
@@ -39,20 +39,39 @@ export function stockCornerFromAnchor(project: PrepProject, stock: Rect | null):
   return { x: x - a.x, y: y - a.y };
 }
 
+/** Work X0 Y0 on the plan: the stock corner the jig locates (grid), the plan origin otherwise. Fusion's setup WCS goes on this corner. */
+export function workZero(project: PrepProject, stock: Rect | null): Vec2 {
+  const a = pointingAnchor(project, stock);
+  const c = project.stockMode === 'grid' ? stockCornerFromAnchor(project, stock) : null;
+  return c ? { x: a.x + c.x, y: a.y + c.y } : a;
+}
+
+/** CNC grid hole the jig corner screw goes in, as the CNC app counts it (the plan has no bed position). */
+export const refHoleOf = (project: PrepProject, _stock?: Rect | null): { i: number; j: number } => ({ i: project.pointing.refI, j: project.pointing.refJ });
+
+export const CORNER_LABEL: Record<PrepProject['gauge']['corner'], string> = { bl: 'avant gauche', br: 'avant droit', tl: 'arrière gauche', tr: 'arrière droit' };
+
 const from = (o: Vec2) => (v: Vec2): Vec2 => ({ x: v.x - o.x, y: v.y - o.y });
 
-/** Screws and jig anchor the stored program was built from. */
-export const pointingKey = (screws: Screw[], anchor: Vec2): string => `${screwsSignature(screws)}@${anchor.x},${anchor.y}`;
+/** Screws and work zero the stored program was built from. */
+export const pointingKey = (screws: Screw[], zero: Vec2): string => `${screwsSignature(screws)}@${zero.x},${zero.y}`;
 
-export function buildPointing(project: PrepProject, screws: Vec2[], anchor: Vec2): Template {
+/** Points in work coordinates (from `zero`); the program leaves the origin alone ("Aller au 0 0 du travail" sets it). */
+export function buildPointing(project: PrepProject, screws: Vec2[], zero: Vec2): Template {
   const p = project.pointing;
-  return pointingTemplate(screws.map(from(anchor)), {
+  if (screws.length === 0) return montageTemplate(project);
+  return pointingTemplate(screws.map(from(zero)), {
     name: 'Pointage vis brut',
     thickness: project.params.thickness,
     depth: p.depth,
     drillDiameter: p.drillDiameter,
     origin: 'current',
   });
+}
+
+/** Job without screws (jig + clamps): nothing to run, it carries the work zero to the CNC app. */
+export function montageTemplate(project: PrepProject): Template {
+  return { id: newId(), name: project.name || 'Montage', description: 'Montage sans vis : rien à percer', graph: { nodes: [createNode('start', { x: 0, y: 0 }, { safeZ: 5, comment: project.name })], edges: [] }, params: [], updatedAt: Date.now() };
 }
 
 /** The prep project as a cnc-core project: its templates, stable id, same name. */
@@ -67,9 +86,11 @@ const originOf = (p: PrepProject, generatedAt: number, sourceKey: string): Templ
 /** Pointing program file for the CNC app: kind 'pointing', origin and meta (stock, screws, reference hole). */
 export function pointingProgramFile(p: PrepProject, t: Template, screws: Vec2[], stock: Rect | null): string {
   const pt = p.pointing;
-  const rel = from(pointingAnchor(p, stock));
+  const anchor = pointingAnchor(p, stock);
+  const rel = from(anchor);
   const meta: PointingMeta = {
-    refHole: { i: pt.refI, j: pt.refJ },
+    workZero: rel(workZero(p, stock)),
+    refHole: refHoleOf(p, stock),
     thickness: p.params.thickness,
     stock: stock ? { ...rel(stock), w: stock.w, h: stock.h } : { x: 0, y: 0, w: 0, h: 0 },
     screws: screws.map(rel),

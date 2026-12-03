@@ -63,7 +63,7 @@ describe('prep app', () => {
     const count = () => Number(screen.getByTestId('count-screws').textContent);
     expect(count()).toBeGreaterThanOrEqual(4);
     expect(screen.getByTestId('no-violation')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+    await user.click(screen.getByRole('button', { name: '5 Travail' }));
     const drill = () => Number.parseInt(screen.getByTestId('pointing-count').textContent ?? '', 10);
     const n0 = drill();
     await user.click(screen.getAllByRole('button', { name: /^Vis / })[0]!);
@@ -145,7 +145,7 @@ describe('prep app', () => {
 
   it('generates the pointing program, exports .nc and a project file CNC can parse', async () => {
     const { user } = await openSeeded();
-    await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+    await user.click(screen.getByRole('button', { name: '5 Travail' }));
     await user.click(screen.getByRole('button', { name: 'Générer le programme de pointage' }));
     await user.click(await screen.findByRole('button', { name: 'Télécharger le .nc' }));
     const [ncName, nc] = vi.mocked(dl.downloadText).mock.calls[0]!;
@@ -165,7 +165,7 @@ describe('prep app', () => {
 
   it('opens the embedded template editor', async () => {
     const { user } = await openSeeded();
-    await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+    await user.click(screen.getByRole('button', { name: '5 Travail' }));
     await user.click(screen.getByRole('button', { name: 'Générer le programme de pointage' }));
     await user.click(await screen.findByRole('button', { name: 'Éditer le programme' }));
     expect(await screen.findByLabelText('Séquence')).toHaveTextContent('Départ');
@@ -174,17 +174,17 @@ describe('prep app', () => {
 
   it('exports the pointing as a program file the CNC app imports as a pointing', async () => {
     const { user } = await openSeeded();
-    await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+    await user.click(screen.getByRole('button', { name: '5 Travail' }));
     await user.click(screen.getByRole('button', { name: 'Générer le programme de pointage' }));
     const count = Number((await screen.findByTestId('pointing-count')).textContent!.match(/\d+/)![0]);
-    await user.click(screen.getByRole('button', { name: 'Exporter le pointage' }));
+    await user.click(screen.getByRole('button', { name: 'Exporter le travail' }));
     const [name, text] = vi.mocked(dl.downloadText).mock.calls[0]!;
-    expect(name).toBe('Test prépa-pointage.cncprog.json');
+    expect(name).toBe('Test prépa.cncprog.json');
     const f = parseProgramFile(text as string);
     expect(f.program.kind).toBe('pointing');
     expect(f.program.origin).toMatchObject({ app: 'prep', projectId: 'proj1', projectName: 'Test prépa' });
     expect(f.program.origin!.generatedAt).toBeGreaterThan(0);
-    expect(f.meta).toMatchObject({ refHole: { i: 1, j: 1 }, stock: { w: 220, h: 170 } });
+    expect(f.meta).toMatchObject({ refHole: { i: 1, j: 1 }, stock: { w: 220, h: 170 }, workZero: { x: 40, y: 40 } });
     expect(f.meta!.screws).toHaveLength(count);
     const r = importPointing(defaultData(), f.program, f.meta);
     expect(r.status).toBe('added');

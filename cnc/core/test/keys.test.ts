@@ -35,7 +35,7 @@ describe('keys', () => {
   it('lists every action once', () => {
     expect(KEY_ACTIONS.map((a) => a.kind)).toEqual([
       'jog', 'step', 'jogMode', 'jogCancel', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero',
-      'setWork', 'gotoZero', 'goto', 'gridHole', 'runTemplate', 'pickTemplate', 'runProgram', 'pickProgram', 'stepProject', 'gridOrigin',
+      'setWork', 'gotoZero', 'goto', 'gridHole', 'runTemplate', 'pickTemplate', 'runProgram', 'pickProgram', 'stepProject', 'workZero', 'gridOrigin',
     ]);
     expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['jogMode', 'jogCancel', 'holdResume', 'stop', 'pickTemplate', 'pickProgram', 'stepProject', 'gridOrigin']);
     expect(KEY_ACTIONS.filter((a) => a.wizard).map((a) => a.kind)).toEqual(['stepProject', 'gridOrigin']);

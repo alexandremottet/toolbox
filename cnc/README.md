@@ -47,7 +47,7 @@ Projects export to `<name>.cncproj.json` (`{ kind: "cnc-project", version: 1, pr
 
 Programs travel between Prépa CNC and the CNC app as `<name>.cncprog.json` (`{ kind: "cnc-program", version: 1, program, meta? }`, `exportProgramFile` / `parseProgramFile`). A program of kind `pointing` carries its `origin` (Prépa project, generation date, screws signature) and `meta` (reference hole, thickness, stock, screws, pitch). In the CNC app, Pointages lists them (`data.pointings`, meta in `data.pointingMeta`); re-importing the same Prépa project replaces an unedited pointing (same id, so key bindings keep working) and asks "Garder ma version / Remplacer / Garder les deux" when it was edited. Other programs go to the library. Key bindings reach a pointing with `runTemplate` and `scope: "pointings"`.
 
-A pointing no longer sets the work origin: its points are relative to the grid hole at the jig corner, where the user sets the work origin XY by hand (`depth` is its only launch param). With a pointing chosen in the Programme panel, "Aller au coin du brut" rapids to the stock corner nearest that origin (from `meta.stock`).
+A Prépa job's work zero is the stock corner its jig locates: `meta.workZero` is that corner as an offset from the jig corner hole `meta.refHole` (machine axes). Pointing points, the layout DXF and the Fusion setup WCS all use it. With the job chosen in the Programme panel (or one of its attached .nc files, `jobFiles` by name), "Aller au 0 0 du travail" sends `G10 L2 P1` on that hole plus the offset and rapids to X0 Y0 (key action `workZero`); nothing is typed, Z stays with the Z probe. A job without screws (jig + clamps) still exports, with an empty program, to carry that origin.
 
 ## G-code files (.nc)
 

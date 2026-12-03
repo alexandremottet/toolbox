@@ -46,7 +46,7 @@ describe('fixing propositions', () => {
     expect(screen.getByTestId('count-screws')).toHaveTextContent('0');
     expect(screen.getByTestId('no-violation')).toBeInTheDocument();
     await waitFor(() => expect(saved(kv).fixing.kind).toBe('none'), { timeout: 2000 });
-    await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+    await user.click(screen.getByRole('button', { name: '5 Travail' }));
     expect(screen.getByTestId('no-pointing')).toHaveTextContent('Aucun pointage : pas de vis.');
     await user.click(screen.getByRole('button', { name: '4 Patron' }));
     expect(screen.getAllByTestId('gauge-piece').length).toBeGreaterThan(0);
@@ -57,7 +57,7 @@ describe('fixing propositions', () => {
       await user.click(b[0]!);
       await waitFor(() => expect(saved(kv).fixing.kind).toBe('few'), { timeout: 2000 });
       expect(screen.getByTestId('no-violation')).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+      await user.click(screen.getByRole('button', { name: '5 Travail' }));
       expect(screen.getByRole('button', { name: 'Générer le programme de pointage' })).toBeEnabled();
     }
   }, 60000);
@@ -120,12 +120,12 @@ describe('manual mode', () => {
     // Every screw off: rules warn, pointing says none.
     await user.click(screen.getByRole('button', { name: 'Retirer toutes les vis' }));
     expect(alerts().getByText(/0 vis, minimum 4/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+    await user.click(screen.getByRole('button', { name: '5 Travail' }));
     expect(screen.getByTestId('no-pointing')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '2 Agencement' }));
     await user.click(screen.getByRole('button', { name: 'Trou -1,-1' }));
     await user.click(screen.getByRole('button', { name: 'Trou 3,2' }));
-    await user.click(screen.getByRole('button', { name: '5 Pointage' }));
+    await user.click(screen.getByRole('button', { name: '5 Travail' }));
     await user.click(screen.getByRole('button', { name: 'Générer le programme de pointage' }));
     expect(screen.getByText(/2 vis à percer/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '4 Patron' }));

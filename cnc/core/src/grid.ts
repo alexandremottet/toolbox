@@ -1,6 +1,6 @@
 // Bed hole grid math and work-origin commands.
 import { formatNumber as f } from './format';
-import type { GridSettings, HomeCorner, MachineSettings, Vec2 } from './types';
+import type { GridSettings, HomeCorner, MachineSettings, PointingMeta, Vec2 } from './types';
 
 /** Machine XY (MPos) of hole (i, j), indices counted from `indexBase`; `home` is used by the 'home' reference. */
 export function holeMachinePos(grid: GridSettings, i: number, j: number, home: Vec2 = { x: 0, y: 0 }): Vec2 {
@@ -119,4 +119,16 @@ export function gotoWorkZeroCommands(axes: ('x' | 'y' | 'z')[], opts: MoveOption
 /** Lifts near machine Z top unless keepZ, then rapids to machine XY. */
 export function gotoMachineXYCommands(pos: Vec2, opts: MoveOptions = {}): string[] {
   return [...lift(opts), `G53 G0 X${f(pos.x)} Y${f(pos.y)}`];
+}
+
+/** Machine XY of a Prépa job's work zero: its reference hole plus the work zero offset (machine axes). */
+export function jobWorkZero(settings: MachineSettings, meta: Pick<PointingMeta, 'refHole' | 'workZero'>): Vec2 {
+  const p = holeMachinePos(settings.grid, meta.refHole.i, meta.refHole.j, settings.machineHome);
+  const o = meta.workZero ?? { x: 0, y: 0 };
+  return { x: p.x + o.x, y: p.y + o.y };
+}
+
+/** G54 XY on the job's work zero, then rapid to X0 Y0. */
+export function jobWorkZeroCommands(settings: MachineSettings, meta: Pick<PointingMeta, 'refHole' | 'workZero'>, opts: MoveOptions = {}): string[] {
+  return [...setWorkOriginXYCommands(jobWorkZero(settings, meta)), ...gotoWorkZeroCommands(['x', 'y'], opts)];
 }

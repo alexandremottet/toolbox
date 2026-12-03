@@ -6,6 +6,7 @@ import {
   gotoWorkZeroCommands,
   gridHoleCommands,
   gridHomeMissing,
+  jobWorkZeroCommands,
   homeCommands,
   keyActionSpec,
   probeZCommands,
@@ -84,6 +85,15 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
         if (blocked) return refused(blocked);
         if (gridHomeMissing(data.settings)) return refused('Home machine pas encore lu');
         return send(gridHoleCommands(data.settings, a, move));
+      }
+      case 'workZero': {
+        if (a.templateId === null) return refused('Travail à choisir dans la liste');
+        const meta = data.pointingMeta[a.templateId];
+        if (!meta) return refused('Pas d’origine connue pour ce travail : réimporter depuis Prépa CNC');
+        const blocked = runBlocker(m);
+        if (blocked) return refused(blocked);
+        if (gridHomeMissing(data.settings)) return refused('Home machine pas encore lu');
+        return send(jobWorkZeroCommands(data.settings, meta, move));
       }
       case 'holdResume':
         if (isHeld(m)) {

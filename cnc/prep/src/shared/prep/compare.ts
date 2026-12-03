@@ -2,7 +2,7 @@ import { newId } from '@toolbox/cnc-core';
 import { type Job, type JobComparison, type Screw, type SharedDrilling, type SharedMode, compareJobs, sharedDrilling } from '@toolbox/cnc-stock';
 import { defaultFixing, type PrepProject, type StockParams } from '../data';
 import { derive, fixingOptions, screwKey } from './derive';
-import { buildPointing, pointingAnchor, pointingKey } from './program';
+import { buildPointing, pointingKey, workZero } from './program';
 
 /** Grid job of a project: placed instances, its stock and the screws derive chose. */
 export function jobOf(p: PrepProject): Job {
@@ -62,8 +62,8 @@ export function withScrews(p: PrepProject, screws: Screw[], otherId: string, poi
 
 /** Both projects get the shared screws; with `program`, one pointing program built from A, a copy in each. */
 export function applyShared(a: PrepProject, b: PrepProject, screws: Screw[], program: boolean): [PrepProject, PrepProject] {
-  const anchor = pointingAnchor(a, derive(a).stock);
-  const t = program ? buildPointing(a, screws, anchor) : null;
-  const key = pointingKey(screws, anchor);
+  const zero = workZero(a, derive(a).stock);
+  const t = program ? buildPointing(a, screws, zero) : null;
+  const key = pointingKey(screws, zero);
   return [withScrews(a, screws, b.id, t, key), withScrews(b, screws, a.id, t && { ...t, id: newId() }, key)];
 }

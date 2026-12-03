@@ -2,7 +2,7 @@
 import { compile } from './compile';
 import { formatNumber } from './format';
 import { homeCommands, jogCommand, probeZCommands } from './grbl';
-import { gotoMachineXYCommands, gotoWorkCommands, type MoveOptions, gotoWorkZeroCommands, setHereCommands, setWorkOriginXYCommands, workOriginFromGrid, zeroHereCommands } from './grid';
+import { gotoMachineXYCommands, gotoWorkCommands, type MoveOptions, gotoWorkZeroCommands, jobWorkZeroCommands, setHereCommands, setWorkOriginXYCommands, workOriginFromGrid, zeroHereCommands } from './grid';
 import type { Axis, CncData, GridHoleMode, Id, KeyAction, KeyActionKind, MachineOptions, MachineSettings, Project, Template } from './types';
 
 export type ActionOf<K extends KeyActionKind> = Extract<KeyAction, { kind: K }>;
@@ -431,6 +431,30 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
     short: () => 'Pas à pas',
     details: () => 'Liste des projets, puis exécution bloc par bloc',
     parse: () => ({ kind: 'stepProject' }),
+  },
+  workZero: {
+    ...base,
+    label: 'Aller au 0 0 du travail',
+    confirmDefault: true,
+    sample: { kind: 'workZero', templateId: null },
+    describe: (a, d) => {
+      if (a.templateId === null) return 'Aller au 0 0 du travail (au choix)';
+      const t = d.pointings.find((p) => p.id === a.templateId);
+      return t ? `Aller au 0 0 du travail — ${t.name}` : 'Travail introuvable';
+    },
+    short: (a, d) => (a.templateId === null ? '0 0 trav.' : `0 0 ${clip(d.pointings.find((p) => p.id === a.templateId)?.name ?? '?', 7)}`),
+    details: (a, env) => {
+      if (a.templateId === null) return 'Liste des travaux Prépa, ↑/↓ puis Entrée';
+      const meta = env.data.pointingMeta[a.templateId];
+      return meta ? jobWorkZeroCommands(env.data.settings, meta, moveOpts(env)).join(' ; ') : 'Pas d’origine connue pour ce travail (réimporter depuis Prépa CNC)';
+    },
+    parse: (r) =>
+      r.templateId === null || r.templateId === undefined ? { kind: 'workZero', templateId: null } : typeof r.templateId === 'string' && r.templateId !== '' ? { kind: 'workZero', templateId: r.templateId } : undefined,
+    choices: (a, { data }) => {
+      if (a.templateId !== null) return null;
+      const items = data.pointings.filter((t) => data.pointingMeta[t.id]).map((t) => ({ id: t.id, label: t.name, sub: POINTINGS_LABEL, action: { kind: 'workZero' as const, templateId: t.id } }));
+      return { title: 'Aller au 0 0 du travail', empty: 'Aucun travail Prépa importé', items };
+    },
   },
   gridOrigin: {
     ...base,

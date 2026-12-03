@@ -15,13 +15,13 @@ describe('layout DXF', () => {
     expect(m!.label).toBe('Plaque #1  X120 Y-10 R90');
   });
 
-  it('flags a part without a known origin and exports stock + part from the jig corner hole', () => {
+  it('flags a part without a known origin and exports stock + part from the work zero (stock corner)', () => {
     const p = seededProject();
     const d = derive(p);
     expect(pointingAnchor(p, d.stock)).toEqual({ x: -100, y: -100 });
     expect(placeMarks(p, d)[0]!.label).toContain('(coin boite)');
     const r = parseDxf(layoutDxf(p, d));
-    expect(r.bbox).toEqual({ minX: 40, minY: 40, maxX: 260, maxY: 210 });
+    expect(r.bbox).toEqual({ minX: 0, minY: 0, maxX: 220, maxY: 170 });
     expect(r.contours.length).toBeGreaterThanOrEqual(2);
   });
 });
