@@ -13,7 +13,7 @@ function files(dir: string): string[] {
 
 describe('style guard', () => {
   it('uses no glass, gradient, pill or large-radius classes', () => {
-    const bad = files(join(process.cwd(), 'src')).filter((f) => BANNED.test(readFileSync(f, 'utf8')));
+    const bad = files(join(import.meta.dirname, '../src')).filter((f) => BANNED.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });
 });

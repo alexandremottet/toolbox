@@ -89,7 +89,7 @@ describe('tool border', () => {
     const free = (T: number) => runCompute({ kind: 'fill', mode: 'free', parts, params: { ...params, toolDiameter: T } }).count ?? 0;
     expect(n(20)).toBeLessThan(n(0));
     expect(free(20)).toBeLessThan(free(0));
-  }, 30000);
+  });
 });
 
 describe('overlap blocking (rectangles)', () => {

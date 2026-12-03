@@ -23,6 +23,9 @@ describe('job guard', () => {
     const f = fakeLink();
     render(<App link={{ ...f.link, kind: 'webserial' }} />);
     await screen.findByTestId('app-root');
+    await screen.findByText('Idle');
+    // The hub snapshot (idle job) must land first, or it overwrites the job emitted below.
+    await screen.findByText('Idle');
     expect(screen.queryByText(/Job transmis par cet onglet/)).not.toBeInTheDocument();
 
     act(() => f.emit(running));

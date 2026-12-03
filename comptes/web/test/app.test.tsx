@@ -62,7 +62,7 @@ describe('operations render budget', () => {
     const { user } = await renderApp(fixtureData(), '/?tab=operations');
     const delta = await rendersDuring('OperationRow', () => user.type(screen.getByRole('textbox', { name: /Search label/ }), 'spotify'));
     expect(delta).toBe(0);
-    expect(opRows()).toHaveLength(12);
+    await waitFor(() => expect(opRows()).toHaveLength(12));
   });
 
   it.each([
@@ -76,12 +76,14 @@ describe('operations render budget', () => {
     localStorage.setItem('comptes-lang', lang);
     const { user } = await renderApp(fixtureData(), '/?tab=operations');
     await user.type(screen.getByRole('textbox', { name: /Search label|Rechercher libellé/ }), query);
-    expect(opRows()).toHaveLength(count);
+    await waitFor(() => expect(opRows()).toHaveLength(count));
   });
 
   it('applies a category picked on one operation to the whole merchant', async () => {
     const { user } = await renderApp(fixtureData(), '/?tab=operations');
     await user.type(screen.getByRole('textbox', { name: /Search label|Rechercher libellé/ }), 'boulangerie');
+    // The search is deferred (useDeferredValue): under load the filtered rows land after typing ends.
+    await waitFor(() => expect(opRows()).toHaveLength(12));
     const select = within(opRows()[0]!).getByRole('combobox', { name: 'Category' });
     await user.click(select);
     await user.selectOptions(select, 'leisure');

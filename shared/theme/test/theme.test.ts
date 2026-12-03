@@ -63,7 +63,7 @@ describe('boot script', () => {
 
 describe('themes.css', () => {
   it('defines a light and a dark block for every non-default palette', () => {
-    const css = readFileSync(join(process.cwd(), 'src/themes.css'), 'utf8');
+    const css = readFileSync(join(import.meta.dirname, '../src/themes.css'), 'utf8');
     for (const t of THEMES.slice(1)) {
       expect(css).toContain(`:root[data-theme='${t.id}']`);
       expect(css).toContain(`:root.dark[data-theme='${t.id}']`);

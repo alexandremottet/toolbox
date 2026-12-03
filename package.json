@@ -13,7 +13,7 @@
     "desktop:build": "pnpm --filter @toolbox/desktop desktop:build",
     "desktop:app": "pnpm --filter @toolbox/desktop app",
     "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "test": "vitest run && pnpm --filter \"./b-analysis/*\" test",
     "typecheck": "pnpm -r typecheck",
     "analyze": "pnpm --filter @toolbox/comptes-core analyze",
     "bana": "pnpm --silent --filter @toolbox/b-analysis-cli bana",
@@ -27,6 +27,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
     "prettier": "^3.10.1",
-    "@biomejs/biome": "^1.9.4"
+    "@biomejs/biome": "^1.9.4",
+    "vitest": "^5.1.1"
   }
 }

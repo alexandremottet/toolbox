@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 describe('architecture', () => {
   it('keeps templates independent of each other and of the app', () => {
-    expect(checkBoundaries(join(process.cwd(), 'src'), { app: ['templates', 'sheet'], templates: ['sheet'], sheet: ['sheet'] })).toEqual(
+    expect(checkBoundaries(join(import.meta.dirname, '../src'), { app: ['templates', 'sheet'], templates: ['sheet'], sheet: ['sheet'] })).toEqual(
       [],
     );
   });

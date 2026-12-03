@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 describe('architecture', () => {
   it('keeps modules layered', () => {
     expect(
-      checkBoundaries(join(process.cwd(), 'src'), {
+      checkBoundaries(join(import.meta.dirname, '../src'), {
         'index.ts': ['geometry', 'dxf', 'layout', 'stock', 'mesh', 'gauge', 'program', 'compare', 'step'],
         geometry: [],
         dxf: ['geometry'],

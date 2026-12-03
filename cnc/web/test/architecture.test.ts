@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 describe('architecture', () => {
   it('keeps features independent and layers pointing down', () => {
     expect(
-      checkBoundaries(join(process.cwd(), 'src'), {
+      checkBoundaries(join(import.meta.dirname, '../src'), {
         app: ['features', 'shared'],
         features: ['shared'],
         shared: ['shared'],
