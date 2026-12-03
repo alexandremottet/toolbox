@@ -2,7 +2,7 @@ import { PROGRAM_FILE_EXT } from '@toolbox/cnc-core';
 import type { Screw } from '@toolbox/cnc-stock';
 import { MAX_OVERSHOOT, clampDepth, type Rect } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../../shared/data';
-import { CORNER_LABEL, buildPointing, compileNc, pointingAnchor, pointingKey, pointingProgramFile, refHoleOf, workZero } from '../../shared/prep';
+import { CORNER_LABEL, buildPointing, jigCorner, compileNc, pointingAnchor, pointingKey, pointingProgramFile, refHoleOf, workZero } from '../../shared/prep';
 import { ConfirmButton, Field, Section, downloadText, safeName } from '../../shared/ui';
 
 const fmt = (n: number): string => String(Math.round(n * 100) / 100);
@@ -51,7 +51,7 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
     <div className="flex flex-col gap-3">
       <Section title="0 0 du travail">
         <p className="text-sm" data-testid="work-zero">
-          Coin {CORNER_LABEL[project.gauge.corner]} du brut, calé par le patron vissé au trou {ref.i}·{ref.j} (X{fmt(offset.x)} Y{fmt(offset.y)} de ce trou).
+          Coin {CORNER_LABEL[jigCorner(project)]} du brut, calé par le patron vissé au trou {ref.i}·{ref.j} (X{fmt(offset.x)} Y{fmt(offset.y)} de ce trou).
         </p>
         <Field label="Trou du patron, colonne" unit="" value={pt.refI} step={1} onChange={(n) => setP({ refI: Math.round(n) })} />
         <Field label="Trou du patron, rangée" unit="" value={pt.refJ} step={1} onChange={(n) => setP({ refJ: Math.round(n) })} />

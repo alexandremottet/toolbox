@@ -1,7 +1,7 @@
 // Layout DXF for the CAD/CAM side: stock, screws, placed parts and a placing mark per instance, from the work zero (stock corner the jig locates).
 import { type DxfLayer, type Vec2, transform, writeDxf } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../data';
-import type { Derived } from './derive';
+import { type Derived, jigCorner } from './derive';
 import { CORNER_LABEL, refHoleOf, workZero } from './program';
 
 const f = (v: number): string => String(Math.round(v * 1000) / 1000 || 0);
@@ -36,7 +36,7 @@ export function layoutDxf(project: PrepProject, d: Derived): string {
       name: 'ORIGINE',
       color: 1,
       lines: cross({ x: 0, y: 0 }, 10),
-      texts: [{ at: { x: 2, y: 2 }, height: 4, text: grid ? `X0 Y0 = coin ${CORNER_LABEL[project.gauge.corner]} du brut (patron au trou ${refHoleOf(project, d.stock).i}, ${refHoleOf(project, d.stock).j})` : 'X0 Y0 = origine du plan' }],
+      texts: [{ at: { x: 2, y: 2 }, height: 4, text: grid ? `X0 Y0 = coin ${CORNER_LABEL[jigCorner(project)]} du brut (patron au trou ${refHoleOf(project, d.stock).i}, ${refHoleOf(project, d.stock).j})` : 'X0 Y0 = origine du plan' }],
     },
     {
       name: 'BRUT',

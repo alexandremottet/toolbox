@@ -5,6 +5,7 @@ import {
   type Quadrants,
   type Rect,
   type Screw,
+  type StockAnchor,
   type StockOptions,
   type Violation,
   bboxEmpty,
@@ -23,12 +24,13 @@ import {
   screwsInStock,
   validateScrews,
 } from '@toolbox/cnc-stock';
-import type { GaugeParams, PrepInstance, PrepPart, PrepProject, StockParams } from '../data';
+import type { Corner, GaugeParams, PrepInstance, PrepPart, PrepProject, StockParams } from '../data';
 
 export const screwKey = (s: { i: number; j: number }): string => `${s.i},${s.j}`;
 
-export function stockOptions(p: StockParams): StockOptions {
+export function stockOptions(p: StockParams, anchor: StockAnchor | null = null): StockOptions {
   return {
+    anchor,
     pitchX: p.pitch,
     pitchY: p.pitch,
     headDiameter: p.headDiameter,
@@ -164,9 +166,40 @@ function deriveRules(project: PrepProject): Rules {
   return { instances, bbox, stock, candidates, chosen, violations, quadrants: quadrantCounts(stock, chosen), ...marks(violations, pitch) };
 }
 
+/** Gauge as made: a reused jig brings its own shape, and no support (it was printed for another stock). */
+export function effectiveGauge(g: GaugeParams): GaugeParams {
+  const e = g.existing;
+  if (!e) return g;
+  const { style, corner, thickness, holeDiameter, counterboreDiameter, counterboreDepth, cornerRelief } = e;
+  return { ...g, style, corner, thickness, holeDiameter, counterboreDiameter, counterboreDepth, cornerRelief, support: false };
+}
+
+export const jigCorner = (project: Pick<PrepProject, 'gauge'>): Corner => (project.gauge.existing ?? project.gauge).corner;
+
+const mod = (v: number, p: number): number => +((((v % p) + p) % p).toFixed(6));
+
+/** Grid mode with a reused jig: where the stock reference corner may go, modulo the pitch. */
+export function stockAnchor(project: Pick<PrepProject, 'gauge' | 'stockMode' | 'params'>): StockAnchor | null {
+  const e = project.gauge.existing;
+  if (!e || project.stockMode !== 'grid') return null;
+  const p = project.params.pitch;
+  const left = e.corner === 'bl' || e.corner === 'tl';
+  const bottom = e.corner === 'bl' || e.corner === 'br';
+  return { corner: e.corner, x: mod(left ? e.offsetX : -e.offsetX, p), y: mod(bottom ? e.offsetY : -e.offsetY, p) };
+}
+
+/** Stock position moved the least so its reference corner fits the anchor. */
+export function snapToAnchor(r: Rect, a: StockAnchor, pitch: number): { x: number; y: number } {
+  const cx = a.corner === 'bl' || a.corner === 'tl' ? 0 : r.w;
+  const cy = a.corner === 'bl' || a.corner === 'br' ? 0 : r.h;
+  const near = (v: number, an: number): number => +(an + Math.round((v - an) / pitch) * pitch).toFixed(6);
+  return { x: near(r.x + cx, a.x) - cx, y: near(r.y + cy, a.y) - cy };
+}
+
 export function gaugeFor(project: PrepProject, stock: Rect | null): GaugeResult | null {
   if (!stock) return null;
-  const g: GaugeParams = project.gauge;
+  const g = effectiveGauge(project.gauge);
+  const e = project.gauge.existing;
   if (project.stockMode === 'free') {
     const ref = {
       x: g.corner === 'bl' || g.corner === 'tl' ? stock.x : stock.x + stock.w,
@@ -176,7 +209,8 @@ export function gaugeFor(project: PrepProject, stock: Rect | null): GaugeResult 
   }
   const placed = g.support ? resolveInstances(project).map(placedContours) : [];
   const holes = placed.flatMap(holeContours);
-  return gridGauge(stock, {
+  const pitch = e ? e.pitch : project.params.pitch;
+  const r = gridGauge(stock, {
     ...(holes.length
       ? {
           support: {
@@ -191,8 +225,9 @@ export function gaugeFor(project: PrepProject, stock: Rect | null): GaugeResult 
           },
         }
       : {}),
-    pitchX: project.params.pitch,
-    pitchY: project.params.pitch,
+    ...(e ? { fit: { offsetX: e.offsetX, offsetY: e.offsetY, armX: e.armX, armY: e.armY } } : {}),
+    pitchX: pitch,
+    pitchY: pitch,
     corner: g.corner,
     style: g.style,
     thickness: g.thickness,
@@ -201,4 +236,5 @@ export function gaugeFor(project: PrepProject, stock: Rect | null): GaugeResult 
     counterboreDepth: g.counterboreDepth,
     cornerRelief: g.cornerRelief,
   });
+  return e && e.pitch !== project.params.pitch ? { ...r, warnings: [`Patron fait pour un pas de ${e.pitch} mm, la grille est à ${project.params.pitch} mm : il ne se visse pas.`, ...r.warnings] } : r;
 }

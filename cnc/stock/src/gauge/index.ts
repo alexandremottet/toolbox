@@ -34,6 +34,18 @@ export interface GaugeOptions {
   segments?: number;
   /** Support plate under the stock (thin parts with through holes); raises the other pieces above it. */
   support?: SupportOptions;
+  /** Already printed jig: its corner hole → stock corner offset and arm lengths replace the ones derived from the stock. */
+  fit?: GaugeFit;
+}
+
+/** Where a jig sits against the stock it was made for (canonical frame: towards the stock, mm). */
+export interface GaugeFit {
+  /** Stock reference corner from the jig corner hole, along X and Y. */
+  offsetX: number;
+  offsetY: number;
+  /** Stock edge length covered along X and Y. */
+  armX: number;
+  armY: number;
 }
 
 export interface SupportOptions {
@@ -58,7 +70,7 @@ export interface SupportOptions {
 
 export const SUPPORT_DEFAULTS = { reliefMargin: 1, inset: 0.5, passDiameter: 6.5, keepOffDistance: 0, maxScrews: 4 };
 
-export const GAUGE_DEFAULTS: Required<Omit<GaugeOptions, 'support'>> = {
+export const GAUGE_DEFAULTS: Required<Omit<GaugeOptions, 'support' | 'fit'>> = {
   pitchX: 50,
   pitchY: 50,
   corner: 'bl',
@@ -137,7 +149,7 @@ function gridIn(lo: number, hi: number, pitch: number): number[] {
   return out;
 }
 
-type Opts = Required<Omit<GaugeOptions, 'support'>>;
+type Opts = Required<Omit<GaugeOptions, 'support' | 'fit'>>;
 
 function piece(name: string, outline: Contour, holes: Vec2[], o: Opts): GaugePiece {
   const ol = ccw(outline);
@@ -182,24 +194,55 @@ function mirrorPiece(p: GaugePiece, mx: boolean, my: boolean): GaugePiece {
   return { ...p, outline, holes: p.holes.map((h) => ({ ...h, ...f(h) })), bbox: bboxOf(outline) };
 }
 
-/** Jig for a stock on the grid: pieces outside the stock along the two edges of the reference corner. */
-export function gridGauge(stock: Rect, options: GaugeOptions = {}): GaugeResult {
-  const { support, ...rest } = options;
-  const o = { ...GAUGE_DEFAULTS, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) } as Opts;
-  const warnings: string[] = [];
+const resolveGauge = (rest: Omit<GaugeOptions, 'support' | 'fit'>): Opts => ({ ...GAUGE_DEFAULTS, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) }) as Opts;
+
+/** Reference corner in the canonical frame (front-left, stock towards +X +Y) and the corner hole the jig takes. */
+function cornerHole(stock: Rect, o: Opts): { mx: boolean; my: boolean; sx: number; sy: number; xc: number; yc: number; need: number } {
   const mx = o.corner === 'br' || o.corner === 'tr';
   const my = o.corner === 'tl' || o.corner === 'tr';
-  // Canonical frame: reference corner at the front-left, stock towards +X +Y.
   const sx = mx ? -(stock.x + stock.w) : stock.x;
   const sy = my ? -(stock.y + stock.h) : stock.y;
   const need = o.counterboreDiameter / 2 + o.wall;
+  return { mx, my, sx, sy, need, xc: Math.floor((sx - need) / o.pitchX + EPS) * o.pitchX, yc: Math.floor((sy - need) / o.pitchY + EPS) * o.pitchY };
+}
+
+/** Offset and arms of the jig gridGauge makes for this stock: what defines it once printed. */
+export function gaugeFit(stock: Rect, options: Omit<GaugeOptions, 'support' | 'fit'> = {}): GaugeFit {
+  const o = resolveGauge(options);
+  const c = cornerHole(stock, o);
+  return { offsetX: +(c.sx - c.xc).toFixed(6), offsetY: +(c.sy - c.yc).toFixed(6), armX: Math.min(stock.w, o.maxArm), armY: Math.min(stock.h, o.maxArm) };
+}
+
+const mm = (v: number): string => `${+v.toFixed(2)}`;
+
+/** Jig for a stock on the grid: pieces outside the stock along the two edges of the reference corner. */
+export function gridGauge(stock: Rect, options: GaugeOptions = {}): GaugeResult {
+  const { support, fit, ...rest } = options;
+  const o = resolveGauge(rest);
+  const warnings: string[] = [];
+  const c = cornerHole(stock, o);
+  const { mx, my, need } = c;
+  let { sx, sy, xc, yc } = c;
+  let armY = Math.min(stock.h, o.maxArm);
+  let armX = Math.min(stock.w, o.maxArm);
+  if (fit) {
+    // Printed jig: holes on the grid nearest to where it fits, pieces drawn where the jig is, not where the stock is.
+    xc = Math.round((sx - fit.offsetX) / o.pitchX) * o.pitchX;
+    yc = Math.round((sy - fit.offsetY) / o.pitchY) * o.pitchY;
+    const dx = sx - xc - fit.offsetX;
+    const dy = sy - yc - fit.offsetY;
+    if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) warnings.push(`Brut décalé du patron existant de ${mm(mx ? -dx : dx)} mm en X et ${mm(my ? -dy : dy)} mm en Y.`);
+    if (fit.offsetX < need - EPS || fit.offsetY < need - EPS) warnings.push(`Décalage du coin sous ${mm(need)} mm : une vis du patron tombe sous le brut.`);
+    sx = xc + fit.offsetX;
+    sy = yc + fit.offsetY;
+    armX = fit.armX;
+    armY = fit.armY;
+    if (stock.w < armX - 0.01) warnings.push(`Brut plus court en X (${mm(stock.w)} mm) que le bras du patron (${mm(armX)} mm) : le bras dépasse.`);
+    if (stock.h < armY - 0.01) warnings.push(`Brut plus court en Y (${mm(stock.h)} mm) que le bras du patron (${mm(armY)} mm) : le bras dépasse.`);
+  }
   if (o.counterboreDepth >= o.thickness - 1) warnings.push('Lamage presque aussi profond que le patron.');
-  const xc = Math.floor((sx - need) / o.pitchX + EPS) * o.pitchX;
-  const yc = Math.floor((sy - need) / o.pitchY + EPS) * o.pitchY;
   const x0 = xc - need;
   const y0 = yc - need;
-  const armY = Math.min(stock.h, o.maxArm);
-  const armX = Math.min(stock.w, o.maxArm);
   const pieces: GaugePiece[] = [];
   const bandX = sx - x0;
   const bandY = sy - y0;

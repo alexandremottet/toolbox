@@ -34,7 +34,21 @@ export interface StockOptions extends GridOptions {
   screwFootprint?: number;
   /** Cutter Ø: every part takes its contour + a band of this width; part clearances count from it, 0 = none. */
   toolDiameter?: number;
+  /** Existing jig: the stock reference corner must sit on these coordinates modulo the pitch. */
+  anchor?: StockAnchor | null;
 }
+
+/** Stock corner a printed jig locates, and its coordinates modulo the pitch (grid frame). */
+export interface StockAnchor {
+  corner: 'bl' | 'br' | 'tl' | 'tr';
+  x: number;
+  y: number;
+}
+
+export const anchorLeft = (a: StockAnchor): boolean => a.corner === 'bl' || a.corner === 'tl';
+export const anchorBottom = (a: StockAnchor): boolean => a.corner === 'bl' || a.corner === 'br';
+/** Nearest value ≤ v (dir -1) or ≥ v (dir 1) that is ≡ r modulo p. */
+export const onLattice = (v: number, r: number, p: number, dir: -1 | 1): number => r + (dir < 0 ? Math.floor((v - r) / p + EPS) : Math.ceil((v - r) / p - EPS)) * p;
 
 export type ResolvedStockOptions = Required<StockOptions>;
 
@@ -53,6 +67,7 @@ export const STOCK_DEFAULTS: ResolvedStockOptions = {
   maxStock: { w: Infinity, h: Infinity },
   screwFootprint: 0,
   toolDiameter: 0,
+  anchor: null,
 };
 
 export const resolveStockOptions = (o: StockOptions = {}): ResolvedStockOptions => ({ ...STOCK_DEFAULTS, ...stripUndefined(o) });
@@ -224,6 +239,15 @@ export function minimumStock(instances: Instance[], options: StockOptions = {}):
         rights.push(Math.floor((r0.x1 - reach) / o.pitchX + EPS + 1 + k) * o.pitchX + reach);
         bottoms.push(Math.ceil((r0.y0 + reach) / o.pitchY - EPS - 1 - k) * o.pitchY - reach);
         tops.push(Math.floor((r0.y1 - reach) / o.pitchY + EPS + 1 + k) * o.pitchY + reach);
+      }
+      const an = o.anchor;
+      if (an) {
+        // The jig fixes the reference corner modulo the pitch: its two edges only take those positions.
+        const ring = (v: number, r: number, p: number, dir: -1 | 1): number[] => Array.from({ length: o.searchRings + 1 }, (_, k) => onLattice(v, r, p, dir) + dir * k * p);
+        if (anchorLeft(an)) lefts.splice(0, lefts.length, ...ring(r0.x0, an.x, o.pitchX, -1));
+        else rights.splice(0, rights.length, ...ring(r0.x1, an.x, o.pitchX, 1));
+        if (anchorBottom(an)) bottoms.splice(0, bottoms.length, ...ring(r0.y0, an.y, o.pitchY, -1));
+        else tops.splice(0, tops.length, ...ring(r0.y1, an.y, o.pitchY, 1));
       }
       const rects: Rect[] = [];
       for (const l of lefts) for (const r of rights) for (const bo of bottoms) for (const to of tops) rects.push({ x: l, y: bo, w: r - l, h: to - bo });

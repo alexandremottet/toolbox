@@ -4,6 +4,7 @@ import {
   type FixingKind,
   type Instance,
   type Rect,
+  type StockAnchor,
   autoLayout,
   fillStock,
   fillVariants,
@@ -14,14 +15,15 @@ import {
   stockNoGrid,
 } from '@toolbox/cnc-stock';
 import type { PrepPart, StockParams } from '../data';
-import { stockOptions, toStockPart } from '../prep/derive';
+import { snapToAnchor, stockOptions, toStockPart } from '../prep/derive';
 import { parkSpots } from '../prep/park';
 
+/** `anchor`: reused jig, the stock reference corner only goes where it fits (grid mode). */
 export type ComputeRequest =
-  | { kind: 'auto'; mode: 'grid' | 'free'; parts: PrepPart[]; params: StockParams }
-  | { kind: 'minimum'; instances: Instance[]; params: StockParams }
+  | { kind: 'auto'; mode: 'grid' | 'free'; parts: PrepPart[]; params: StockParams; anchor?: StockAnchor | null }
+  | { kind: 'minimum'; instances: Instance[]; params: StockParams; anchor?: StockAnchor | null }
   | { kind: 'snap'; instances: Instance[]; params: StockParams }
-  | { kind: 'fill'; mode: 'grid' | 'free'; parts: PrepPart[]; params: StockParams };
+  | { kind: 'fill'; mode: 'grid' | 'free'; parts: PrepPart[]; params: StockParams; anchor?: StockAnchor | null };
 
 export interface PlacedInstance {
   partId: string;
@@ -127,16 +129,17 @@ function snap(instances: Instance[], p: StockParams): ComputeResult {
 }
 
 /** Given stock, most parts: list order = priority, quantity 0 = left out; with fillTarget quantity is a cap and the rest is parked. */
-function fill(parts: PrepPart[], mode: 'grid' | 'free', p: StockParams): ComputeResult {
+function fill(parts: PrepPart[], mode: 'grid' | 'free', p: StockParams, anchor: StockAnchor | null): ComputeResult {
   const items = parts.filter((x) => x.quantity > 0).map((x, k, all) => ({ part: toStockPart(x), priority: all.length - k, ...(p.fillTarget ? { quantity: x.quantity } : {}) }));
   const t: Target | undefined = p.fillTarget ? { parts, gap: p.partGap + p.toolDiameter } : undefined;
   if (!items.length) return { placed: null, stockRect: null, message: 'Aucune pièce à placer (quantités à 0).' };
   const grid = mode === 'grid';
   const fixed = p.fillX !== null && p.fillY !== null;
-  const pos = fixed ? { x: p.fillX!, y: p.fillY! } : grid ? {} : { x: p.refX, y: p.refY };
+  const given = fixed ? { x: p.fillX!, y: p.fillY! } : null;
+  const pos = given ? (grid && anchor ? snapToAnchor({ ...given, w: p.fillW, h: p.fillH }, anchor, p.pitch) : given) : grid ? {} : { x: p.refX, y: p.refY };
   const stock = { w: p.fillW, h: p.fillH, ...pos };
   const empty = `Aucune pièce ne tient dans ${p.fillW} × ${p.fillH} mm avec ces règles.`;
-  if (grid) return withVariants(fillVariants(items, stock, { ...stockOptions(p), partGap: p.partGap, optimizeStockPosition: !fixed, clampMargin: p.clampMargin }), empty, t);
+  if (grid) return withVariants(fillVariants(items, stock, { ...stockOptions(p, anchor), partGap: p.partGap, optimizeStockPosition: !fixed, clampMargin: p.clampMargin }), empty, t);
   const r = fillStock(items, stock, { partGap: p.partGap, toolDiameter: p.toolDiameter, grid: false, clampMargin: p.clampMargin });
   if (!r) return { placed: null, stockRect: null, count: 0, message: empty };
   if (!t) return { placed: placed(r.instances), stockRect: r.stock, count: r.count, upperBound: r.upperBound };
@@ -148,10 +151,11 @@ function fill(parts: PrepPart[], mode: 'grid' | 'free', p: StockParams): Compute
 export function runCompute(req: ComputeRequest): ComputeResult {
   const p = req.params;
   if (req.kind === 'snap') return snap(req.instances, p);
-  if (req.kind === 'fill') return fill(req.parts, req.mode, p);
+  if (req.kind === 'fill') return fill(req.parts, req.mode, p, req.anchor ?? null);
+  const anchor = req.anchor ?? null;
   if (req.kind === 'minimum') {
     if (bboxEmpty(layoutBBox(req.instances))) return { placed: null, stockRect: null, message: 'Aucune pièce placée.' };
-    const r = minimumStock(req.instances, stockOptions(p));
+    const r = minimumStock(req.instances, stockOptions(p, anchor));
     return r
       ? { placed: placed(r.instances), stockRect: r.stock }
       : { placed: null, stockRect: null, message: `Aucun brut ne respecte les règles de vis dans ${p.maxW} × ${p.maxH} mm.` };
@@ -162,9 +166,9 @@ export function runCompute(req: ComputeRequest): ComputeResult {
     const r = autoLayout(items, { partGap: p.partGap, toolDiameter: p.toolDiameter, evaluate: 'bbox' });
     return r ? snap(r.arrangement.instances, p) : { placed: null, stockRect: null, message: 'Agencement impossible.' };
   }
-  const vs = layoutVariants(items, { ...stockOptions(p), partGap: p.partGap, clampMargin: p.clampMargin });
+  const vs = layoutVariants(items, { ...stockOptions(p, anchor), partGap: p.partGap, clampMargin: p.clampMargin });
   if (vs.length) return withVariants(vs, 'Agencement impossible.');
-  const r = autoLayout(items, { ...stockOptions(p), partGap: p.partGap });
+  const r = autoLayout(items, { ...stockOptions(p, anchor), partGap: p.partGap });
   if (!r) return { placed: null, stockRect: null, message: 'Agencement impossible.' };
   if (!r.stock) {
     return {

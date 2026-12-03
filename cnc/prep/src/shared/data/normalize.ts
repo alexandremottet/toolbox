@@ -1,7 +1,7 @@
 import { normalizeData } from '@toolbox/cnc-core';
 import type { Contour } from '@toolbox/cnc-stock';
 import { defaultFixing, defaultGaugeParams, defaultPointingParams, defaultStockParams } from './defaults';
-import type { Corner, Fixing, GaugeParams, PartInfo, PointingParams, PrepData, PrepInstance, PrepPart, PrepProject, StockParams } from './types';
+import type { Corner, ExistingGauge, Fixing, GaugeParams, PartInfo, PointingParams, PrepData, PrepInstance, PrepPart, PrepProject, StockParams } from './types';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -116,6 +116,34 @@ function gaugeParams(raw: unknown): GaugeParams {
     supportThickness: num(r.supportThickness, d.supportThickness, 1, 100),
     reliefMargin: num(r.reliefMargin, d.reliefMargin, 0, 20),
     supportInset: num(r.supportInset, d.supportInset, 0, 20),
+    existing: existingGauge(r.existing),
+  };
+}
+
+/** Projects saved before reusing a jig existed make a new one (null). */
+function existingGauge(raw: unknown): ExistingGauge | null {
+  if (!isObj(raw)) return null;
+  const d = defaultGaugeParams();
+  const offsetX = fin(raw.offsetX);
+  const offsetY = fin(raw.offsetY);
+  if (offsetX === undefined || offsetY === undefined) return null;
+  const source = raw.source === 'project' ? 'project' : 'manual';
+  return {
+    source,
+    projectId: source === 'project' ? (id(raw.projectId) ?? null) : null,
+    projectName: str(raw.projectName, ''),
+    style: raw.style === 'twoStops' ? 'twoStops' : 'L',
+    corner: CORNERS.includes(raw.corner as Corner) ? (raw.corner as Corner) : d.corner,
+    pitch: num(raw.pitch, defaultStockParams().pitch, 1, 1000),
+    thickness: num(raw.thickness, d.thickness, 1, 100),
+    holeDiameter: num(raw.holeDiameter, d.holeDiameter, 0.5, 50),
+    counterboreDiameter: num(raw.counterboreDiameter, d.counterboreDiameter, 0.5, 80),
+    counterboreDepth: num(raw.counterboreDepth, d.counterboreDepth, 0, 100),
+    cornerRelief: num(raw.cornerRelief, d.cornerRelief, 0, 50),
+    offsetX: num(offsetX, 0, -1000, 1000),
+    offsetY: num(offsetY, 0, -1000, 1000),
+    armX: num(raw.armX, 200, 1, 10_000),
+    armY: num(raw.armY, 200, 1, 10_000),
   };
 }
 

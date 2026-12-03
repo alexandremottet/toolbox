@@ -38,6 +38,7 @@ export const defaultGaugeParams = (): GaugeParams => ({
   supportThickness: 10,
   reliefMargin: 1,
   supportInset: 0.5,
+  existing: null,
 });
 
 export const defaultPointingParams = (): PointingParams => ({ depth: DEFAULT_POINTING_DEPTH, drillDiameter: 6.5, refI: 1, refJ: 1, templateId: null, sourceKey: '', generatedAt: 0 });

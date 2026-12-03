@@ -81,6 +81,35 @@ export interface GaugeParams {
   reliefMargin: number;
   /** Support outline = stock rect inset by this, mm. */
   supportInset: number;
+  /** Jig already printed to reuse (the stock is laid out to fit it); null = make a new jig from the stock. */
+  existing: ExistingGauge | null;
+}
+
+/** A printed jig, everything needed to place it again. */
+export interface JigSpec {
+  style: 'L' | 'twoStops';
+  corner: Corner;
+  /** Grid pitch it was made for, mm. */
+  pitch: number;
+  thickness: number;
+  holeDiameter: number;
+  counterboreDiameter: number;
+  counterboreDepth: number;
+  cornerRelief: number;
+  /** Stock reference corner from the jig corner hole, towards the stock, mm. */
+  offsetX: number;
+  offsetY: number;
+  /** Stock edge length its arms cover, mm. */
+  armX: number;
+  armY: number;
+}
+
+/** Copied when chosen, so the jig stays as printed even if the source project changes. */
+export interface ExistingGauge extends JigSpec {
+  source: 'project' | 'manual';
+  /** Source project (source 'project'). */
+  projectId: string | null;
+  projectName: string;
 }
 
 export interface PointingParams {

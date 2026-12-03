@@ -27,6 +27,8 @@ import {
   resolveStockOptions,
   rulesScore,
   screwClearance,
+  anchorBottom,
+  anchorLeft,
   screwReach,
   screwsInside,
   stockInRect,
@@ -187,12 +189,16 @@ function placeOnGrid(a: Arrangement, checker: ScrewChecker, S: FillStock, fixed:
   const H = a.bbox.maxY;
   const e = partEdge(o);
   const reach = screwReach(o);
+  const an = o.anchor;
+  // Existing jig: stock x / y on the lattice its corner allows.
+  const lx = fixed.x ?? (an ? (anchorLeft(an) ? an.x : an.x - S.w) : undefined);
+  const ly = fixed.y ?? (an ? (anchorBottom(an) ? an.y : an.y - S.h) : undefined);
   let best: Placement | null = null;
   for (const ox of offsets(win.x0, win.x1, step, W, o.pitchX)) {
-    const xs = edgeCandidates(ox + W + e - S.w, ox - e, S.w, o.pitchX, reach, fixed.x);
+    const xs = edgeCandidates(ox + W + e - S.w, ox - e, S.w, o.pitchX, reach, lx);
     if (!xs.length) continue;
     for (const oy of offsets(win.y0, win.y1, step, H, o.pitchY)) {
-      const ys = edgeCandidates(oy + H + e - S.h, oy - e, S.h, o.pitchY, reach, fixed.y);
+      const ys = edgeCandidates(oy + H + e - S.h, oy - e, S.h, o.pitchY, reach, ly);
       if (!ys.length) continue;
       const t = { x: ox, y: oy };
       const valid = validHoles(checker, t, Math.min(...xs) + reach, Math.max(...xs) + S.w - reach, Math.min(...ys) + reach, Math.max(...ys) + S.h - reach, o);

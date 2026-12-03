@@ -1,7 +1,7 @@
 import { type PointingMeta, type Template, type TemplateOrigin, compile, createNode, newId, defaultSettings, exportProgramFile, exportProjectFile, paramValues, parseProgramFile, type Project } from '@toolbox/cnc-core';
 import { type Rect, type Vec2, pointingTemplate } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../data';
-import { gaugeFor } from './derive';
+import { gaugeFor, jigCorner } from './derive';
 import type { Screw } from '@toolbox/cnc-stock';
 
 /** Preview settings: defaultSettings alone has no known machine home, which the compiler rejects. */
@@ -33,7 +33,7 @@ export function pointingAnchor(project: PrepProject, stock: Rect | null): Vec2 {
 export function stockCornerFromAnchor(project: PrepProject, stock: Rect | null): Vec2 | null {
   if (!stock) return null;
   const a = pointingAnchor(project, stock);
-  const c = project.gauge.corner;
+  const c = jigCorner(project);
   const x = c === 'bl' || c === 'tl' ? stock.x : stock.x + stock.w;
   const y = c === 'bl' || c === 'br' ? stock.y : stock.y + stock.h;
   return { x: x - a.x, y: y - a.y };

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrepCanvas, type CanvasInstance } from '../shared/canvas';
 import { compute, defaultVariant, type ComputeRequest, type FillCount, type ComputeResult, type VariantSummary } from '../shared/compute';
 import { defaultFixing, useData, type PrepProject } from '../shared/data';
-import { type ClipItem, constrainMove, derive, gaugeFor, moveInstance, screwKey, workZero } from '../shared/prep';
+import { type ClipItem, constrainMove, derive, gaugeFor, moveInstance, screwKey, snapToAnchor, stockAnchor, workZero } from '../shared/prep';
 import { useToast } from '../shared/ui';
 import { GaugePanel } from '../features/gauge';
 import { LayoutPanel } from '../features/layout';
@@ -49,6 +49,7 @@ export function JobView({ project, onBack }: { project: PrepProject; onBack: () 
   const d = useMemo(() => derive(project), [project]);
   const gauge = useMemo(() => gaugeFor(project, d.stock), [project, d.stock]);
   const origin = useMemo(() => workZero(project, d.stock), [project, d.stock]);
+  const anchor = stockAnchor(project);
 
   const instances = useMemo<CanvasInstance[]>(
     () => [
@@ -103,7 +104,9 @@ export function JobView({ project, onBack }: { project: PrepProject; onBack: () 
       if (!p.stockRect) return p;
       const q = snap ? p.params.pitch / 2 : 0.5;
       const r = (v: number) => +(Math.round(v / q) * q).toFixed(3);
-      const stockRect = { ...p.stockRect, x: r(p.stockRect.x + dx), y: r(p.stockRect.y + dy) };
+      const moved = { ...p.stockRect, x: r(p.stockRect.x + dx), y: r(p.stockRect.y + dy) };
+      const a = snap ? stockAnchor(p) : null;
+      const stockRect = a ? { ...moved, ...snapToAnchor(moved, a, p.params.pitch) } : moved;
       return { ...p, stockRect, ...(p.layoutMode === 'fill' ? { params: { ...p.params, fillX: stockRect.x, fillY: stockRect.y } } : {}) };
     });
   const toggle = (s: Screw) => {
@@ -154,8 +157,8 @@ export function JobView({ project, onBack }: { project: PrepProject; onBack: () 
               onChange={change}
               clip={clip}
               onClip={setClip}
-              onAuto={() => void run({ kind: 'auto', mode: project.stockMode, parts: project.parts, params: project.params })}
-              onFill={() => void run({ kind: 'fill', mode: project.stockMode, parts: project.parts, params: project.params })}
+              onAuto={() => void run({ kind: 'auto', mode: project.stockMode, parts: project.parts, params: project.params, anchor })}
+              onFill={() => void run({ kind: 'fill', mode: project.stockMode, parts: project.parts, params: project.params, anchor })}
               fillCount={fillCount}
               variants={variants && (variants.kind === 'fill') === (project.layoutMode === 'fill') ? variants.list : null}
               onVariant={(v) => {
@@ -170,11 +173,11 @@ export function JobView({ project, onBack }: { project: PrepProject; onBack: () 
               busy={busy}
               bbox={bboxRect}
               onChange={change}
-              onMinimum={() => void run({ kind: 'minimum', instances: d.instances, params: project.params })}
+              onMinimum={() => void run({ kind: 'minimum', instances: d.instances, params: project.params, anchor })}
               onSnap={() => void run({ kind: 'snap', instances: d.instances, params: project.params })}
             />
           )}
-          {step === 'gauge' && <GaugePanel project={project} result={gauge} onChange={change} />}
+          {step === 'gauge' && <GaugePanel project={project} projects={data.projects} result={gauge} onChange={change} />}
           {step === 'pointing' && <PointingPanel project={project} screws={d.chosen} stock={d.stock} onChange={change} onEdit={setEditing} />}
           {step === 'programs' && <ProgramsPanel project={project} onChange={change} onEdit={setEditing} />}
         </div>

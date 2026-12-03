@@ -2,7 +2,7 @@
 import type { Rect } from '../geometry';
 import type { ArrangeItem } from '../layout';
 import { type FillItem, type FillOptions, type FillResult, type FillStock, fillStock } from './fill';
-import { type AutoLayoutOptions, type Screw, STOCK_DEFAULTS, autoLayout, stockNoGrid } from './index';
+import { type AutoLayoutOptions, type Screw, STOCK_DEFAULTS, anchorBottom, anchorLeft, autoLayout, stockNoGrid } from './index';
 
 /** full = minTotal + quadrant rules; few = a few screws, no quadrant rule; none = no screw in the stock. */
 export type FixingKind = 'full' | 'few' | 'none';
@@ -122,7 +122,10 @@ export function layoutVariants(items: ArrangeItem[], opts: AutoLayoutOptions & V
   let c: FillVariant | null = null;
   if (bb) {
     const placed = a?.result.stock ?? few[0]?.result.stock;
-    const ng = stockNoGrid(bb.arrangement.instances, { clampMargin, toolDiameter: opts.toolDiameter, reference: placed ? { x: placed.x, y: placed.y } : { x: 0, y: 0 } });
+    const an = opts.anchor;
+    // Same reference corner as the grid variants, so an existing jig still fits.
+    const ref = placed ? (an ? { x: anchorLeft(an) ? placed.x : placed.x + placed.w, y: anchorBottom(an) ? placed.y : placed.y + placed.h } : { x: placed.x, y: placed.y }) : { x: 0, y: 0 };
+    const ng = stockNoGrid(bb.arrangement.instances, { clampMargin, toolDiameter: opts.toolDiameter, reference: ref, ...(an ? { corner: an.corner } : {}) });
     if (ng) c = variant('C', 'none', 0, 0, asFill(ng.instances, ng.stock, [], bb.arrangement.arranger), clamps, clampMargin);
   }
   return [...(a ? [a] : []), ...few, ...(c ? [c] : [])].sort((x, y) => area(x.result.stock) - area(y.result.stock) || order[x.fixing] - order[y.fixing]);
