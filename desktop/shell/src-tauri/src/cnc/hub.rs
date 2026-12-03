@@ -163,7 +163,7 @@ impl Hub {
             ClientMsg::Disconnect => self.disconnect(None, None),
             ClientMsg::Send { lines } => self.send(lines),
             ClientMsg::Realtime { cmd } => self.realtime(cmd),
-            ClientMsg::JobStart { name, gcode } => self.start_job(name, &gcode),
+            ClientMsg::JobStart { name, gcode, start_line, preamble } => self.start_job(name, &gcode, start_line, preamble),
             ClientMsg::JobStop => self.stop_job(),
         }
     }
@@ -213,7 +213,7 @@ impl Hub {
         self.emit_opt(msg);
     }
 
-    fn start_job(&self, name: String, gcode: &str) {
+    fn start_job(&self, name: String, gcode: &str, start_line: Option<u64>, preamble: Option<u64>) {
         let lines = gcode::clean_lines(gcode);
         let msg = {
             let mut s = self.lock();
@@ -224,7 +224,7 @@ impl Hub {
             } else {
                 let total = lines.len() as u64;
                 let state = if total == 0 { JobState::Done } else { JobState::Running };
-                s.job = JobInfo { state, name, acked: 0, total, error: None };
+                s.job = JobInfo { state, name, acked: 0, total, start_line, preamble, error: None };
                 s.job_lines = lines;
                 s.job_next = 0;
                 s.job_dirty = false;
@@ -548,12 +548,12 @@ mod tests {
     #[test]
     fn streams_job_and_reports_errors() {
         let (hub, log) = setup();
-        hub.submit(ClientMsg::JobStart { name: "a".into(), gcode: "G21 ; mm\n\nG0 X1\nG0 X2\n".into() });
+        hub.submit(ClientMsg::JobStart { name: "a".into(), gcode: "G21 ; mm\n\nG0 X1\nG0 X2\n".into(), start_line: Some(7), preamble: Some(1) });
         let job = wait_job(&hub, |j| !j.state.active() && j.total > 0);
-        assert_eq!((job.state, job.acked, job.total), (JobState::Done, 3, 3));
+        assert_eq!((job.state, job.acked, job.total, job.start_line, job.preamble), (JobState::Done, 3, 3, Some(7), Some(1)));
         assert!(hub.snapshot().connected);
 
-        hub.submit(ClientMsg::JobStart { name: "b".into(), gcode: "G0\nBAD\nG1".into() });
+        hub.submit(ClientMsg::JobStart { name: "b".into(), gcode: "G0\nBAD\nG1".into(), start_line: None, preamble: None });
         let job = wait_job(&hub, |j| j.name == "b" && !j.state.active());
         assert_eq!((job.state, job.acked), (JobState::Error, 1));
         assert!(job.error.unwrap().starts_with("error:20 at line 2"));
@@ -572,7 +572,7 @@ mod tests {
         let (hub, _log) = setup();
         std::thread::sleep(Duration::from_millis(300));
         let gcode = (0..2000).map(|i| format!("G1 X{i}")).collect::<Vec<_>>().join("\n");
-        hub.submit(ClientMsg::JobStart { name: "long".into(), gcode });
+        hub.submit(ClientMsg::JobStart { name: "long".into(), gcode, start_line: None, preamble: None });
         wait_job(&hub, |j| j.state == JobState::Running);
         hub.submit(ClientMsg::Realtime { cmd: Realtime::Hold });
         assert_eq!(hub.snapshot().job.state, JobState::Paused);

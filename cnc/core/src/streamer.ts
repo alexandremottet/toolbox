@@ -39,6 +39,7 @@ export interface GrblHubOptions {
   now?: () => number;
 }
 
+const count = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
 const active = (s: JobState): boolean => s === 'running' || s === 'paused';
 const idleJob = (): JobInfo => ({ state: 'idle', name: '', acked: 0, total: 0 });
 
@@ -116,7 +117,7 @@ export class GrblHub {
       case 'realtime':
         return this.realtime(msg.cmd);
       case 'job.start':
-        return this.startJob(msg.name, msg.gcode);
+        return this.startJob(msg.name, msg.gcode, msg.startLine, msg.preamble);
       case 'job.stop':
         return this.stopJob();
       default:
@@ -220,11 +221,13 @@ export class GrblHub {
     this.pump();
   }
 
-  private startJob(name: string, gcode: string): void {
+  private startJob(name: string, gcode: string, startLine?: number, preamble?: number): void {
     if (!this.isConnected) return this.rxLine('error: not connected');
     if (active(this.job.state)) return this.rxLine('error: job running');
     const lines = cleanGcode(gcode);
     this.job = { state: lines.length ? 'running' : 'done', name, acked: 0, total: lines.length };
+    if (count(startLine)) this.job.startLine = startLine;
+    if (count(preamble)) this.job.preamble = preamble;
     this.jobLines = lines;
     this.jobNext = 0;
     this.jobDirty = false;

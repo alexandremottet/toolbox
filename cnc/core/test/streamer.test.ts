@@ -100,6 +100,16 @@ describe('GrblHub', () => {
     expect(jobs()).toHaveLength(3);
   });
 
+  it('echoes the resume offset of a job and keeps it to the end', () => {
+    ready();
+    hub.handle({ t: 'job.start', name: 'r', gcode: 'G21\nG0 X1\nG0 X2', startLine: 40, preamble: 1 });
+    expect(lastJob()).toEqual({ state: 'running', name: 'r', acked: 0, total: 3, startLine: 40, preamble: 1 });
+    hub.rx('ok\nok\nok\n');
+    expect(lastJob()).toEqual({ state: 'done', name: 'r', acked: 3, total: 3, startLine: 40, preamble: 1 });
+    hub.handle({ t: 'job.start', name: 's', gcode: 'G0', startLine: -1 });
+    expect(lastJob()).toEqual({ state: 'running', name: 's', acked: 0, total: 1 });
+  });
+
   it('ends the job on error:N', () => {
     ready();
     hub.handle({ t: 'job.start', name: 'b', gcode: 'G0\nBAD\nG1' });

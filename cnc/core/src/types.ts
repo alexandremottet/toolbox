@@ -368,7 +368,8 @@ export type ClientMsg =
   /** Line(s) sent ok-acked one by one; rejected while a job runs. */
   | { t: 'send'; lines: string[] }
   | { t: 'realtime'; cmd: Realtime }
-  | { t: 'job.start'; name: string; gcode: string }
+  /** `startLine`/`preamble`: a resumed program (see `resumeFrom`), echoed in `JobInfo` for progress. */
+  | { t: 'job.start'; name: string; gcode: string; startLine?: number; preamble?: number }
   /** Soft reset + drop the queue. */
   | { t: 'job.stop' };
 
@@ -384,6 +385,10 @@ export interface JobInfo {
   name: string;
   acked: number;
   total: number;
+  /** Resumed job: first original program line streamed after the preamble (`jobProgramLine`). */
+  startLine?: number;
+  /** Resumed job: lines of the preamble at the head of the streamed G-code. */
+  preamble?: number;
   error?: string;
 }
 

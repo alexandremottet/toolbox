@@ -13,6 +13,15 @@ export interface Toolpath {
   seg: Float32Array;
   kind: Uint8Array;
   line: Uint32Array;
+  /** Estimated seconds from the start to the end of each segment. */
+  time: Float32Array;
+}
+
+/** Timeline marks: tool changes and pauses, on 0-based streamed lines. */
+export interface GcodeMark {
+  line: number;
+  kind: 'tool' | 'pause';
+  label: string;
 }
 
 export interface GcodeTool {
@@ -44,6 +53,7 @@ export interface GcodeAnalysis {
   seconds: number;
   /** Fusion setup sheet: comments only, no motion. */
   noCode: boolean;
+  marks: GcodeMark[];
 }
 
 export interface AnalyzeOptions {
@@ -64,14 +74,16 @@ class Builder {
   seg: number[] = [];
   kind: number[] = [];
   line: number[] = [];
-  add(a: Vec3, b: Vec3, feed: boolean, line: number): void {
+  time: number[] = [];
+  add(a: Vec3, b: Vec3, feed: boolean, line: number, time: number): void {
     if (a.x === b.x && a.y === b.y && a.z === b.z) return;
     this.seg.push(a.x, a.y, a.z, b.x, b.y, b.z);
     this.kind.push(feed ? 1 : 0);
     this.line.push(line);
+    this.time.push(time);
   }
   build(): Toolpath {
-    return { count: this.kind.length, seg: Float32Array.from(this.seg), kind: Uint8Array.from(this.kind), line: Uint32Array.from(this.line) };
+    return { count: this.kind.length, seg: Float32Array.from(this.seg), kind: Uint8Array.from(this.kind), line: Uint32Array.from(this.line), time: Float32Array.from(this.time) };
   }
 }
 
@@ -158,6 +170,7 @@ export function analyzeGcode(text: string, opts: AnalyzeOptions = {}): GcodeAnal
   let sawMotion = false;
   let commentOnly = true;
   let warnedNoSpindle = false;
+  const marks: GcodeMark[] = [];
 
   for (const raw of text.split(/\r?\n|\r/)) {
     const tc = raw.match(TOOL_COMMENT);
@@ -203,13 +216,19 @@ export function analyzeGcode(text: string, opts: AnalyzeOptions = {}): GcodeAnal
       if (!GRBL_M.has(c)) issues.add('warning', c === '6' ? 'M6 (changement d’outil) n’existe pas dans GRBL : la ligne sera refusée.' : `Code M${c} non géré par GRBL : la ligne sera refusée.`, n);
       if (c === '3' || c === '4') st.spindle = true;
       else if (c === '5') st.spindle = false;
-      else if (c === '0' || c === '1') st.pausedSinceTool = true;
+      else if (c === '0' || c === '1') {
+        st.pausedSinceTool = true;
+        marks.push({ line: n - 1, kind: 'pause', label: `M${c}` });
+      }
     }
     if (words.has('T')) {
       const t = words.get('T')!;
       if (!tools.has(t)) tools.set(t, { number: t });
       if (st.tool >= 0 && t !== st.tool && !st.pausedSinceTool) issues.add('danger', `Changement d’outil T${st.tool} → T${t} sans pause (M0) : GRBL ne s’arrête pas pour changer la fraise.`, n);
-      if (t !== st.tool) st.pausedSinceTool = false;
+      if (t !== st.tool) {
+        st.pausedSinceTool = false;
+        marks.push({ line: n - 1, kind: 'tool', label: `T${t}` });
+      }
       st.tool = t;
     }
     if (words.has('F')) st.feed = words.get('F')! * (st.inch ? 25.4 : 1);
@@ -249,22 +268,23 @@ export function analyzeGcode(text: string, opts: AnalyzeOptions = {}): GcodeAnal
       if (arc) pts = arc;
       else issues.add('warning', 'Arc impossible à tracer (rayon ou centre incohérent) : affiché en ligne droite.', n);
     }
+    const rate = feed ? st.feed || rapidRate : rapidRate;
     let len = 0;
     let prev = pos;
     for (const p of pts) {
-      path.add(prev, p, feed, n - 1);
       len += Math.hypot(p.x - prev.x, p.y - prev.y, p.z - prev.z);
+      path.add(prev, p, feed, n - 1, seconds + (len / rate) * 60);
       bounds = grow(grow(bounds, prev), p);
       if (feed) cutBounds = grow(grow(cutBounds, prev), p);
       prev = p;
     }
-    seconds += (len / (feed ? st.feed || rapidRate : rapidRate)) * 60;
+    seconds += (len / rate) * 60;
     pos = to;
   }
 
   const noCode = !sawMotion && (commentOnly || /DOES NOT CONTAIN NC CODE/i.test(text));
   if (noCode) issues.add('danger', 'Ce fichier ne contient pas de G-code (feuille de réglage Fusion) : importer les fichiers de chaque opération.');
-  return { lineCount: n, path: path.build(), bounds, cutBounds, tools: [...tools.values()].sort((a, b) => a.number - b.number), issues: issues.list(), seconds, noCode };
+  return { lineCount: n, path: path.build(), bounds, cutBounds, tools: [...tools.values()].sort((a, b) => a.number - b.number), issues: issues.list(), seconds, noCode, marks };
 }
 
 /** Segment index reached once `acked` lines are executed (first segment of a later line). */
@@ -277,4 +297,23 @@ export function segmentsDone(path: Toolpath, acked: number): number {
     else hi = mid;
   }
   return lo;
+}
+
+/** First segment of the line holding segment `k` (`dir` 0), of the next line (1) or of the previous one (−1); `count` is the end. */
+export function snapSegment(path: Toolpath, k: number, dir: -1 | 0 | 1 = 0): number {
+  const n = path.count;
+  if (n === 0) return 0;
+  const lineStart = (i: number): number => {
+    while (i > 0 && path.line[i - 1] === path.line[i]) i--;
+    return i;
+  };
+  if (k >= n) return dir < 0 ? lineStart(n - 1) : n;
+  const i = lineStart(Math.max(0, Math.floor(k)));
+  if (dir > 0) {
+    let j = i;
+    while (j < n && path.line[j] === path.line[i]) j++;
+    return j;
+  }
+  if (dir < 0) return i > 0 ? lineStart(i - 1) : 0;
+  return i;
 }

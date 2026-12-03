@@ -41,7 +41,14 @@ pub enum ClientMsg {
     #[serde(rename = "realtime")]
     Realtime { cmd: Realtime },
     #[serde(rename = "job.start")]
-    JobStart { name: String, gcode: String },
+    JobStart {
+        name: String,
+        gcode: String,
+        #[serde(default, rename = "startLine", skip_serializing_if = "Option::is_none")]
+        start_line: Option<u64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        preamble: Option<u64>,
+    },
     #[serde(rename = "job.stop")]
     JobStop,
 }
@@ -76,6 +83,10 @@ pub struct JobInfo {
     pub name: String,
     pub acked: u64,
     pub total: u64,
+    #[serde(default, rename = "startLine", skip_serializing_if = "Option::is_none")]
+    pub start_line: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preamble: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }
@@ -171,7 +182,11 @@ mod tests {
         for c in ["status", "hold", "resume", "reset"] {
             client(json!({"t":"realtime","cmd":c}));
         }
-        assert_eq!(client(json!({"t":"job.start","name":"a","gcode":"G0"})), ClientMsg::JobStart { name: "a".into(), gcode: "G0".into() });
+        assert_eq!(client(json!({"t":"job.start","name":"a","gcode":"G0"})), ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: None, preamble: None });
+        assert_eq!(
+            client(json!({"t":"job.start","name":"a","gcode":"G0","startLine":40,"preamble":9})),
+            ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: Some(40), preamble: Some(9) }
+        );
         assert_eq!(client(json!({"t":"job.stop"})), ClientMsg::JobStop);
         assert!(serde_json::from_value::<ClientMsg>(json!({"t":"realtime","cmd":"jog_cancel"})).is_err());
     }
@@ -184,8 +199,10 @@ mod tests {
         hub(HubMsg::rx("ok"), json!({"t":"line","dir":"rx","text":"ok"}));
         hub(HubMsg::Line { dir: Dir::Tx, text: "G0".into() }, json!({"t":"line","dir":"tx","text":"G0"}));
         hub(HubMsg::Status { raw: "<Idle>".into() }, json!({"t":"status","raw":"<Idle>"}));
-        let job = JobInfo { state: JobState::Error, name: "a".into(), acked: 1, total: 2, error: Some("error:2".into()) };
+        let job = JobInfo { state: JobState::Error, name: "a".into(), acked: 1, total: 2, error: Some("error:2".into()), ..Default::default() };
         hub(HubMsg::Job { job: job.clone() }, json!({"t":"job","job":{"state":"error","name":"a","acked":1,"total":2,"error":"error:2"}}));
+        let resumed = JobInfo { state: JobState::Running, name: "r".into(), acked: 0, total: 5, start_line: Some(40), preamble: Some(9), error: None };
+        hub(HubMsg::Job { job: resumed }, json!({"t":"job","job":{"state":"running","name":"r","acked":0,"total":5,"startLine":40,"preamble":9}}));
         hub(HubMsg::Data { rev: 3 }, json!({"t":"data","rev":3}));
         let snap = HubSnapshot { connected: true, port: Some("COM3".into()), last_status: Some("<Idle>".into()), job: JobInfo::default(), rev: 7 };
         hub(

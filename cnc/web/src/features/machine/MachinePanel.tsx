@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  analyzeGcode,
   compile,
   describeResponse,
   gridHomeMissing,
   isCriticalAlarm,
+  jobProgramLine,
   limitAxes,
   teachGridOrigin,
   paramValues,
@@ -22,6 +24,7 @@ import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { MachineOptionRows } from '../../shared/ui/MachineOptionRows';
 import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcProgram, type NcFile } from '../../shared/nc';
 import { NcViewer } from '../../shared/viewer';
+import { ResumePanel } from './ResumePanel';
 import { NumberInput, OptNumberInput } from '@toolbox/cnc-editor';
 
 export interface JobChoice {
@@ -523,8 +526,13 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
   const runName = template?.name ?? nc?.name ?? '';
   const dangers = prog?.analysis.issues.filter((i) => i.level === 'danger') ?? [];
   const mine = !!prog && job.name === runName && job.state !== 'idle';
-  const live = mine ? { done: segmentsDone(prog.analysis.path, job.acked), tool: status && m.connected ? status.wpos : null } : null;
+  const live = mine ? { done: segmentsDone(prog.analysis.path, jobProgramLine(job)), tool: status && m.connected ? status.wpos : null } : null;
   const prepJob = jobOf(data, template, nc);
+  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  const resuming = resumeAt !== null && ready && !active;
+  useEffect(() => setResumeAt(null), [key, active]);
+  const compiledAnalysis = useMemo(() => (resuming && template && gcode ? analyzeGcode(gcode) : null), [resuming, template, gcode]);
+  const view = prog?.analysis ?? compiledAnalysis;
   return (
     <section className="panel flex flex-col gap-3 p-2 pt-0" aria-label="Travail">
       <h2 className="panel-header -mx-2">Programme</h2>
@@ -594,6 +602,9 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
         >
           Lancer
         </ConfirmButton>
+        <button className="tbtn" disabled={!ready || active || resuming} onClick={() => setResumeAt(0)}>
+          Reprendre à partir d’ici…
+        </button>
         <button className="tbtn" disabled={!m.up || job.state !== 'running' || isHeld(m)} onClick={() => run({ kind: 'holdResume' })}>
           Pause
         </button>
@@ -611,11 +622,35 @@ function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
           </div>
           <p className="font-mono text-xs text-c-muted">
             {job.name} · {job.acked}/{job.total} ({pct} %) · {job.state}
+            {job.startLine !== undefined ? ` · reprise ligne ${job.startLine + 1}` : ''}
             {job.error ? ` · ${job.error}` : ''}
           </p>
         </div>
       )}
-      {prog && prog.analysis.path.count > 0 && <NcViewer path={prog.analysis.path} toolDiameter={tools[0]?.diameter ?? 3} live={live} machine={status && m.connected ? status.wpos : null} />}
+      {resuming && view && (
+        <ResumePanel
+          gcode={gcode}
+          path={view.path}
+          at={resumeAt}
+          tools={nc ? tools : view.tools}
+          disabled={!canRun}
+          onClose={() => setResumeAt(null)}
+          onStart={(plan) => {
+            setResumeAt(null);
+            m.send({ t: 'job.start', name: runName, gcode: plan.gcode, startLine: plan.startLine, preamble: plan.preamble.length });
+          }}
+        />
+      )}
+      {view && view.path.count > 0 && (prog || resuming) && (
+        <NcViewer
+          path={view.path}
+          toolDiameter={(nc ? tools : view.tools)[0]?.diameter ?? 3}
+          live={resuming ? null : live}
+          machine={status && m.connected ? status.wpos : null}
+          marks={view.marks}
+          resume={resuming ? { at: resumeAt, onAt: setResumeAt } : null}
+        />
+      )}
     </section>
   );
 }
