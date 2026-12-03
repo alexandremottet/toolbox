@@ -122,3 +122,56 @@ export function cleanContour(c: Contour, eps = 1e-9): Contour {
   while (out.length > 1 && Math.abs(out[0]!.x - out[out.length - 1]!.x) <= eps && Math.abs(out[0]!.y - out[out.length - 1]!.y) <= eps) out.pop();
   return out;
 }
+
+export function distToContour(p: Vec2, c: Contour): number {
+  let d = Infinity;
+  for (let i = 0, j = c.length - 1; i < c.length; j = i++) d = Math.min(d, distToSegment(p, c[j]!, c[i]!));
+  return d;
+}
+
+/** Smallest distance between the edges of two contours (0 when they cross). */
+export function contourDistance(a: Contour, b: Contour): number {
+  let d = Infinity;
+  for (const p of a) d = Math.min(d, distToContour(p, b));
+  for (const p of b) d = Math.min(d, distToContour(p, a));
+  return d;
+}
+
+/** Contours nested in an odd number of others (even-odd holes of a contour set). */
+export function holeContours(contours: Contour[]): Contour[] {
+  return contours.filter((c, i) => c.length > 0 && contours.filter((o, j) => j !== i && pointInContour(c[0]!, o)).length % 2 === 1);
+}
+
+/** Outward offset by d (> 0) with round convex corners, so every point stays within d of the contour; CCW result. */
+export function offsetContour(contour: Contour, d: number, tol = 0.05): Contour {
+  const c = ccw(cleanContour(contour));
+  if (!(d > 0) || c.length < 3) return c;
+  const n = c.length;
+  const out: Contour = [];
+  for (let i = 0; i < n; i++) {
+    const a = c[(i + n - 1) % n]!;
+    const p = c[i]!;
+    const b = c[(i + 1) % n]!;
+    const e0 = { x: p.x - a.x, y: p.y - a.y };
+    const e1 = { x: b.x - p.x, y: b.y - p.y };
+    const l0 = Math.hypot(e0.x, e0.y) || 1;
+    const l1 = Math.hypot(e1.x, e1.y) || 1;
+    // Outward normal of a CCW edge is its direction turned clockwise.
+    const n0 = { x: e0.y / l0, y: -e0.x / l0 };
+    const n1 = { x: e1.y / l1, y: -e1.x / l1 };
+    const turn = Math.atan2(e0.x * e1.y - e0.y * e1.x, e0.x * e1.x + e0.y * e1.y);
+    if (turn > 1e-9) {
+      const a0 = Math.atan2(n0.y, n0.x);
+      const k = Math.max(1, arcSegments(d, turn, tol));
+      for (let s = 0; s <= k; s++) {
+        const t = a0 + (turn * s) / k;
+        out.push({ x: p.x + d * Math.cos(t), y: p.y + d * Math.sin(t) });
+      }
+    } else {
+      const m = { x: n0.x + n1.x, y: n0.y + n1.y };
+      const dot = Math.max(0.2, m.x * n0.x + m.y * n0.y);
+      out.push({ x: p.x + (m.x * d) / dot, y: p.y + (m.y * d) / dot });
+    }
+  }
+  return cleanContour(out, 1e-6);
+}

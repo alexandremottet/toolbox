@@ -221,7 +221,7 @@ export function PrepCanvas(p: Props) {
           )}
           {p.gauge.map((g) => (
             <g key={g.name} pointerEvents="none" data-testid="gauge-piece">
-              <path d={path([g.outline])} fill="var(--c-run)" fillOpacity={0.3} stroke="var(--c-run)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+              <path d={path([g.outline, ...(g.cutouts ?? [])])} fillRule="evenodd" fill="var(--c-run)" fillOpacity={0.3} stroke="var(--c-run)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
               {g.holes.map((h, n) => (
                 <circle key={n} cx={h.x} cy={h.y} r={h.d / 2} fill="var(--c-panel2)" stroke="var(--c-run)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
               ))}

@@ -14,6 +14,8 @@ export interface ProfileHole {
 export interface Profile {
   outline: Contour;
   holes: ProfileHole[];
+  /** Through cut-outs of any shape; must not overlap each other, the holes or the outline. */
+  cutouts?: Contour[];
 }
 
 /** Indexed triangles, mm; counter-clockwise seen from outside. */
@@ -103,6 +105,14 @@ export function extrude(profile: Profile, thickness: number, opts: ExtrudeOption
       flat(cbMid[k]!, locMid[k1]!, locMid[k]!, true);
     }
     topHoles.push(cbHi);
+  }
+  for (const c of profile.cutouts ?? []) {
+    const r = cw(c);
+    const lo = ring(r, 0);
+    const hi = ring(r, thickness);
+    wall(lo, hi);
+    bottomHoles.push(lo);
+    topHoles.push(hi);
   }
   face([outLo, ...bottomHoles], false);
   face([outHi, ...topHoles], true);

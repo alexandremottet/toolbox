@@ -53,11 +53,12 @@ function part(raw: unknown): PrepPart | undefined {
   return {
     id: pid,
     name: str(raw.name, 'Pièce'),
-    kind: raw.kind === 'rect' ? 'rect' : 'dxf',
+    kind: raw.kind === 'rect' || raw.kind === 'step' ? raw.kind : 'dxf',
     contours: cs,
     quantity: Math.round(num(raw.quantity, 1, 0, 10_000)),
     ...(inf ? { info: inf } : {}),
     ...(o && o.x !== undefined && o.y !== undefined ? { origin: { x: o.x, y: o.y } } : {}),
+    ...(fin(raw.thickness) !== undefined && (raw.thickness as number) > 0 ? { thickness: raw.thickness as number } : {}),
   };
 }
 
@@ -110,6 +111,11 @@ function gaugeParams(raw: unknown): GaugeParams {
     counterboreDiameter: num(r.counterboreDiameter, d.counterboreDiameter, 0.5, 80),
     counterboreDepth: num(r.counterboreDepth, d.counterboreDepth, 0, 100),
     cornerRelief: num(r.cornerRelief, d.cornerRelief, 0, 50),
+    // Projects saved before the support existed keep their jig as it was.
+    support: r.support === true,
+    supportThickness: num(r.supportThickness, d.supportThickness, 1, 100),
+    reliefMargin: num(r.reliefMargin, d.reliefMargin, 0, 20),
+    supportInset: num(r.supportInset, d.supportInset, 0, 20),
   };
 }
 

@@ -7,3 +7,4 @@ export * from './mesh';
 export * from './gauge';
 export * from './program';
 export * from './compare';
+export * from './step';

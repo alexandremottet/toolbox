@@ -12,8 +12,11 @@ import {
   freeGauge,
   gapViolations,
   gridGauge,
+  holeContours,
   instanceBBox,
   layoutBBox,
+  outerContours,
+  placedContours,
   quadrantCounts,
   rectContains,
   rectOfBBox,
@@ -171,7 +174,23 @@ export function gaugeFor(project: PrepProject, stock: Rect | null): GaugeResult 
     };
     return freeGauge(ref, { corner: g.corner, thickness: g.thickness, cornerRelief: g.cornerRelief });
   }
+  const placed = g.support ? resolveInstances(project).map(placedContours) : [];
+  const holes = placed.flatMap(holeContours);
   return gridGauge(stock, {
+    ...(holes.length
+      ? {
+          support: {
+            holes,
+            thickness: g.supportThickness,
+            stockThickness: project.params.thickness,
+            reliefMargin: g.reliefMargin,
+            inset: g.supportInset,
+            passScrews: deriveRules(project).chosen,
+            keepOff: placed.flatMap(outerContours),
+            keepOffDistance: project.params.toolDiameter / 2,
+          },
+        }
+      : {}),
     pitchX: project.params.pitch,
     pitchY: project.params.pitch,
     corner: g.corner,

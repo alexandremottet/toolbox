@@ -1,8 +1,9 @@
 import { newId } from '@toolbox/cnc-core';
-import { bboxOfContours, parseDxf, partFromContours, rectanglePart } from '@toolbox/cnc-stock';
+import { bboxOfContours, holeContours, parseDxf, partFromContours, rectanglePart } from '@toolbox/cnc-stock';
 import { useState } from 'react';
 import type { PartInfo, PrepPart, PrepProject } from '../../shared/data';
 import { ConfirmButton, Field, Section, useToast } from '../../shared/ui';
+import { readStepPlate } from './step';
 
 interface Props {
   project: PrepProject;
@@ -56,6 +57,26 @@ export function PartsPanel({ project, onChange }: Props) {
     }
   };
 
+  const [stepBusy, setStepBusy] = useState(false);
+  const importStep = async (file: File) => {
+    setStepBusy(true);
+    try {
+      const plate = await readStepPlate(new Uint8Array(await file.arrayBuffer()));
+      if (!plate) return toast('Aucune plaque plane dans ce STEP.');
+      const id = newId();
+      const sp = partFromContours(plate.contours, baseName(file.name) || 'Pièce', id);
+      const b = bboxOfContours(plate.contours);
+      const thickness = Math.round(plate.thickness * 1000) / 1000;
+      const part: PrepPart = { id, name: sp.name, kind: 'step', contours: sp.contours, quantity: 1, origin: { x: b.minX, y: b.minY }, thickness };
+      // First part: the stock is the plate's material, so its thickness follows.
+      onChange((q) => ({ ...q, parts: [...q.parts, part], ...(q.parts.length ? {} : { params: { ...q.params, thickness } }) }));
+    } catch {
+      toast('STEP illisible.');
+    } finally {
+      setStepBusy(false);
+    }
+  };
+
   const addRect = () => {
     if (!(len > 0 && wid > 0)) return toast('Dimensions invalides.');
     const id = newId();
@@ -93,6 +114,21 @@ export function PartsPanel({ project, onChange }: Props) {
             }}
           />
         </label>
+        <label className="flex flex-col gap-1 border-t border-c-line pt-2 text-sm">
+          <span>Importer un STEP (plaque){stepBusy ? ' : lecture…' : ''}</span>
+          <input
+            type="file"
+            accept=".step,.stp"
+            aria-label="Importer un STEP"
+            className="text-xs"
+            disabled={stepBusy}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void importStep(f);
+            }}
+          />
+        </label>
         <div className="flex flex-col gap-1 border-t border-c-line pt-2">
           <Field label="Longueur L" value={len} onChange={setLen} min={0.1} />
           <Field label="Largeur l" value={wid} onChange={setWid} min={0.1} />
@@ -122,6 +158,11 @@ export function PartsPanel({ project, onChange }: Props) {
                     {l}
                   </p>
                 ))}
+                {p.kind === 'step' && (
+                  <p className="text-xs text-c-muted">
+                    STEP : épaisseur {p.thickness?.toFixed(2) ?? '?'} mm, {holeContours(p.contours).length} trou(s) traversant(s)
+                  </p>
+                )}
                 {p.info && p.info.openChains > 0 && <p className="text-xs text-c-warn">Attention : {p.info.openChains} contour(s) ouvert(s) ignoré(s).</p>}
                 <Field label={`Quantité de ${p.name}`} unit="" value={p.quantity} min={0} step={1} onChange={(n) => setPart(p.id, (q) => ({ ...q, quantity: Math.max(0, Math.round(n)) }))} />
               </li>

@@ -1,5 +1,6 @@
 // Locating jig (patron de calage): printed pieces against the stock reference corner, screwed into grid holes outside it.
-import { type BBox, type Contour, type Rect, type Vec2, bboxOf, ccw } from '../geometry';
+import { writeDxf } from '../dxf';
+import { type BBox, type Contour, type Rect, type Vec2, bboxOf, ccw, contourDistance, distToContour, offsetContour, pointInContour } from '../geometry';
 import { type Mesh, type ProfileHole, extrude, to3mf, toStl, translateMesh } from '../mesh';
 
 export type GaugeCorner = 'bl' | 'br' | 'tl' | 'tr';
@@ -31,9 +32,33 @@ export interface GaugeOptions {
   printer?: PrinterBed;
   /** Segments per relief circle. */
   segments?: number;
+  /** Support plate under the stock (thin parts with through holes); raises the other pieces above it. */
+  support?: SupportOptions;
 }
 
-export const GAUGE_DEFAULTS: Required<GaugeOptions> = {
+export interface SupportOptions {
+  /** Through-hole contours of the placed parts, grid frame. */
+  holes: Contour[];
+  thickness: number;
+  /** Stock thickness: the locating pieces become support + stock tall. */
+  stockThickness: number;
+  /** Relief around each through hole, mm. */
+  reliefMargin?: number;
+  /** Support outline = stock rect inset by this, mm. */
+  inset?: number;
+  /** Stock screws going through the support: plain holes there, no support screw. */
+  passScrews?: Vec2[];
+  passDiameter?: number;
+  /** Contours the support screws keep `keepOffDistance` + counterbore radius away from (cutter paths). */
+  keepOff?: Contour[];
+  keepOffDistance?: number;
+  /** Max support screws, spread to the corners. */
+  maxScrews?: number;
+}
+
+export const SUPPORT_DEFAULTS = { reliefMargin: 1, inset: 0.5, passDiameter: 6.5, keepOffDistance: 0, maxScrews: 4 };
+
+export const GAUGE_DEFAULTS: Required<Omit<GaugeOptions, 'support'>> = {
   pitchX: 50,
   pitchY: 50,
   corner: 'bl',
@@ -54,7 +79,11 @@ export interface GaugePiece {
   /** Counter-clockwise, grid frame (or user frame without grid). */
   outline: Contour;
   holes: ProfileHole[];
+  /** Through cut-outs of any shape (support reliefs). */
+  cutouts?: Contour[];
   bbox: BBox;
+  /** Extrusion height when it differs from the jig thickness. */
+  thickness?: number;
 }
 
 export interface GaugeResult {
@@ -108,7 +137,9 @@ function gridIn(lo: number, hi: number, pitch: number): number[] {
   return out;
 }
 
-function piece(name: string, outline: Contour, holes: Vec2[], o: Required<GaugeOptions>): GaugePiece {
+type Opts = Required<Omit<GaugeOptions, 'support'>>;
+
+function piece(name: string, outline: Contour, holes: Vec2[], o: Opts): GaugePiece {
   const ol = ccw(outline);
   return {
     name,
@@ -153,7 +184,8 @@ function mirrorPiece(p: GaugePiece, mx: boolean, my: boolean): GaugePiece {
 
 /** Jig for a stock on the grid: pieces outside the stock along the two edges of the reference corner. */
 export function gridGauge(stock: Rect, options: GaugeOptions = {}): GaugeResult {
-  const o = { ...GAUGE_DEFAULTS, ...Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined)) } as Required<GaugeOptions>;
+  const { support, ...rest } = options;
+  const o = { ...GAUGE_DEFAULTS, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) } as Opts;
   const warnings: string[] = [];
   const mx = o.corner === 'br' || o.corner === 'tr';
   const my = o.corner === 'tl' || o.corner === 'tr';
@@ -220,8 +252,65 @@ export function gridGauge(stock: Rect, options: GaugeOptions = {}): GaugeResult 
       pieces.push(piece(`Bras Y ${k + 1}`, rect(s.a, y0, s.b, sy), s.holes.map((x) => ({ x, y: yc })), o)),
     );
   }
-  const out = pieces.map((p) => (mx || my ? mirrorPiece(p, mx, my) : p));
+  let out = pieces.map((p) => (mx || my ? mirrorPiece(p, mx, my) : p));
+  if (support) {
+    const s = supportPiece(stock, support, o);
+    warnings.push(...s.warnings);
+    const t = Math.max(o.thickness, support.thickness + support.stockThickness);
+    // Counterbores deepen with the raise so the jig keeps its screw length.
+    const deeper = (h: ProfileHole): ProfileHole => (h.counterbore ? { ...h, counterbore: { ...h.counterbore, depth: h.counterbore.depth + t - o.thickness } } : h);
+    out = [...out.map((p) => ({ ...p, holes: p.holes.map(deeper), thickness: t })), s.piece];
+  }
   return { pieces: out, holeColumnX: mx ? -xc : xc, holeRowY: my ? -yc : yc, warnings };
+}
+
+const gridIn2 = (r: Rect, px: number, py: number): Vec2[] => gridIn(r.x, r.x + r.w, px).flatMap((x) => gridIn(r.y, r.y + r.h, py).map((y) => ({ x, y })));
+
+/** Support plate: inset stock rect, relief cut-outs around the parts' through holes, counterbored screws on free grid holes. */
+export function supportPiece(stock: Rect, s: SupportOptions, o: Opts = GAUGE_DEFAULTS): { piece: GaugePiece; warnings: string[] } {
+  const warnings: string[] = [];
+  const inset = s.inset ?? SUPPORT_DEFAULTS.inset;
+  const margin = s.reliefMargin ?? SUPPORT_DEFAULTS.reliefMargin;
+  const r = { x: stock.x + inset, y: stock.y + inset, w: stock.w - 2 * inset, h: stock.h - 2 * inset };
+  const outline = rect(r.x, r.y, r.x + r.w, r.y + r.h);
+  const inside = (p: Vec2): boolean => p.x > r.x + EPS && p.x < r.x + r.w - EPS && p.y > r.y + EPS && p.y < r.y + r.h - EPS;
+  // Close holes share the gap so their reliefs never overlap.
+  const cutouts: Contour[] = [];
+  s.holes.forEach((h, i) => {
+    const gap = Math.min(Infinity, ...s.holes.filter((_, j) => j !== i).map((g) => contourDistance(h, g)));
+    const c = offsetContour(h, Math.max(0, Math.min(margin, gap / 2 - 0.05)));
+    if (c.every(inside)) cutouts.push(c);
+    else warnings.push('Support : un dégagement sort du support, ignoré.');
+  });
+  const cbr = o.counterboreDiameter / 2;
+  const clear = cbr + o.wall;
+  const pass = s.passScrews ?? [];
+  const keep = s.keepOffDistance ?? SUPPORT_DEFAULTS.keepOffDistance;
+  const near = (p: Vec2, q: Vec2): boolean => Math.abs(p.x - q.x) < EPS && Math.abs(p.y - q.y) < EPS;
+  const free = gridIn2(r, o.pitchX, o.pitchY).filter(
+    (p) =>
+      p.x - r.x >= clear - EPS &&
+      r.x + r.w - p.x >= clear - EPS &&
+      p.y - r.y >= clear - EPS &&
+      r.y + r.h - p.y >= clear - EPS &&
+      !pass.some((q) => near(p, q)) &&
+      cutouts.every((c) => !pointInContour(p, c) && distToContour(p, c) >= clear - EPS) &&
+      (s.keepOff ?? []).every((c) => distToContour(p, c) >= cbr + keep - EPS),
+  );
+  const chosen: Vec2[] = [];
+  for (const [cx, cy] of [[r.x, r.y], [r.x + r.w, r.y + r.h], [r.x + r.w, r.y], [r.x, r.y + r.h]] as const) {
+    if (chosen.length >= (s.maxScrews ?? SUPPORT_DEFAULTS.maxScrews)) break;
+    const best = free.filter((p) => !chosen.includes(p)).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))[0];
+    if (best) chosen.push(best);
+  }
+  if (chosen.length < 2) warnings.push(`Support : ${chosen.length} vis (2 minimum), le brider.`);
+  if (o.counterboreDepth >= s.thickness - 1) warnings.push('Support : lamage presque aussi profond que le support.');
+  const holes: ProfileHole[] = [
+    ...chosen.map((h) => ({ x: h.x, y: h.y, d: o.holeDiameter, counterbore: { d: o.counterboreDiameter, depth: o.counterboreDepth } })),
+    ...pass.filter(inside).map((h) => ({ x: h.x, y: h.y, d: s.passDiameter ?? SUPPORT_DEFAULTS.passDiameter })),
+  ];
+  const ol = ccw(outline);
+  return { piece: { name: 'Support', outline: ol, holes, cutouts, bbox: bboxOf(ol), thickness: s.thickness }, warnings };
 }
 
 export interface FreeGaugeOptions {
@@ -262,7 +351,7 @@ export function freeGauge(reference: Vec2, opts: FreeGaugeOptions = {}): GaugeRe
 
 /** Piece mesh, moved so its bbox min is at the origin (print bed). */
 export function pieceMesh(p: GaugePiece, thickness = GAUGE_DEFAULTS.thickness): Mesh {
-  return translateMesh(extrude({ outline: p.outline, holes: p.holes }, thickness), -p.bbox.minX, -p.bbox.minY);
+  return translateMesh(extrude({ outline: p.outline, holes: p.holes, cutouts: p.cutouts ?? [] }, p.thickness ?? thickness), -p.bbox.minX, -p.bbox.minY);
 }
 
 export const pieceStl = (p: GaugePiece, thickness?: number): Uint8Array => toStl(pieceMesh(p, thickness), p.name);
@@ -277,4 +366,24 @@ export function gauge3mf(pieces: GaugePiece[], thickness?: number): Uint8Array {
       return { name: p.name, mesh };
     }),
   );
+}
+
+const layerName = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Za-z0-9_-]+/g, '_')
+    .toUpperCase() || 'PIECE';
+
+/** R12 DXF in mm, grid frame: one layer per piece (outline, through holes, cut-outs), counterbores on LAMAGES. */
+export function gaugeDxf(pieces: GaugePiece[]): string {
+  const used = new Set<string>();
+  const layers = pieces.map((p, k) => {
+    let name = layerName(p.name);
+    while (used.has(name)) name = `${layerName(p.name)}_${k + 1}`;
+    used.add(name);
+    return { name, color: (k % 6) + 1, contours: [p.outline, ...(p.cutouts ?? [])], circles: p.holes.map((h) => ({ c: { x: h.x, y: h.y }, d: h.d })) };
+  });
+  const cb = pieces.flatMap((p) => p.holes.flatMap((h) => (h.counterbore ? [{ c: { x: h.x, y: h.y }, d: h.counterbore.d }] : [])));
+  return writeDxf(cb.length ? [...layers, { name: 'LAMAGES', color: 8, circles: cb }] : layers);
 }

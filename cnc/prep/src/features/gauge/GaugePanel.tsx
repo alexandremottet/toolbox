@@ -1,6 +1,6 @@
-import { type GaugeResult, gauge3mf, pieceStl } from '@toolbox/cnc-stock';
+import { type GaugeResult, gauge3mf, gaugeDxf, pieceStl } from '@toolbox/cnc-stock';
 import type { GaugeParams, PrepProject } from '../../shared/data';
-import { Field, Section, downloadBytes, safeName } from '../../shared/ui';
+import { Field, Section, downloadBytes, downloadText, safeName } from '../../shared/ui';
 
 interface Props {
   project: PrepProject;
@@ -21,6 +21,7 @@ export function GaugePanel({ project, result, onChange }: Props) {
   const set = (patch: Partial<GaugeParams>) => onChange((p) => ({ ...p, gauge: { ...p.gauge, ...patch } }));
   const base = safeName(project.name);
   const num = (k: keyof GaugeParams) => (n: number) => set({ [k]: n });
+  const hasSupport = !!result?.pieces.some((pc) => pc.cutouts?.length);
   return (
     <div className="flex flex-col gap-3">
       <Section title="Patron de calage">
@@ -55,6 +56,23 @@ export function GaugePanel({ project, result, onChange }: Props) {
         )}
         {!result && <p className="text-c-muted">Il faut d’abord un brut (étape Brut).</p>}
       </Section>
+      {grid && (
+        <Section title="Support">
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={g.support} onChange={(e) => set({ support: e.target.checked })} />
+            Plaque support sous le brut
+          </label>
+          <p className="text-xs text-c-muted">Pour les pièces fines aux trous traversants : dégagements sous chaque trou, vissée sur la grille. Le patron est rehaussé à support + épaisseur du brut ({project.params.thickness} mm).</p>
+          {g.support && (
+            <>
+              <Field label="Épaisseur du support" value={g.supportThickness} min={1} onChange={(n) => set({ supportThickness: n })} />
+              <Field label="Marge des dégagements" value={g.reliefMargin} min={0} onChange={(n) => set({ reliefMargin: n })} />
+              <Field label="Retrait du support" value={g.supportInset} min={0} onChange={(n) => set({ supportInset: n })} />
+              {result && !hasSupport && <p className="text-xs text-c-muted">Aucun trou traversant : pas de support.</p>}
+            </>
+          )}
+        </Section>
+      )}
       {result && (
         <Section title="Téléchargements">
           {result.warnings.map((w) => (
@@ -70,11 +88,14 @@ export function GaugePanel({ project, result, onChange }: Props) {
           <button className="tbtn-accent self-start" onClick={() => downloadBytes(`${base}-patron.3mf`, gauge3mf(result.pieces, g.thickness), 'model/3mf')}>
             Télécharger le 3MF
           </button>
+          <button className="tbtn self-start" onClick={() => downloadText(`${base}-patron.dxf`, gaugeDxf(result.pieces), 'application/dxf')}>
+            DXF du patron
+          </button>
           <ul className="flex flex-col gap-1">
             {result.pieces.map((pc) => (
               <li key={pc.name} className="flex items-center justify-between gap-2 text-sm">
                 <span>
-                  {pc.name} ({(pc.bbox.maxX - pc.bbox.minX).toFixed(0)} × {(pc.bbox.maxY - pc.bbox.minY).toFixed(0)} mm)
+                  {pc.name} ({(pc.bbox.maxX - pc.bbox.minX).toFixed(0)} × {(pc.bbox.maxY - pc.bbox.minY).toFixed(0)} × {(pc.thickness ?? g.thickness).toFixed(0)} mm)
                 </span>
                 <button className="tbtn" aria-label={`STL ${pc.name}`} onClick={() => downloadBytes(`${base}-${safeName(pc.name)}.stl`, pieceStl(pc, g.thickness), 'model/stl')}>
                   STL

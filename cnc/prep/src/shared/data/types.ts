@@ -11,13 +11,15 @@ export interface PartInfo {
 export interface PrepPart {
   id: string;
   name: string;
-  kind: 'dxf' | 'rect';
+  kind: 'dxf' | 'rect' | 'step';
   /** Closed contours in the part frame (bbox min corner at the origin). */
   contours: Contour[];
   quantity: number;
   info?: PartInfo;
   /** DXF coordinates of the part frame origin (bbox min corner); unknown for parts imported before. */
   origin?: { x: number; y: number };
+  /** Plate thickness read from a STEP file, mm. */
+  thickness?: number;
 }
 
 export interface PrepInstance {
@@ -72,6 +74,13 @@ export interface GaugeParams {
   counterboreDepth: number;
   /** Relief circle Ø on the stock corner (badly finished corners), 0 = none. */
   cornerRelief: number;
+  /** Support plate under the stock with reliefs under the parts' through holes (grid mode). */
+  support: boolean;
+  supportThickness: number;
+  /** Relief around each through hole, mm. */
+  reliefMargin: number;
+  /** Support outline = stock rect inset by this, mm. */
+  supportInset: number;
 }
 
 export interface PointingParams {
