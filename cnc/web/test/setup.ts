@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
 // jsdom gap, not behaviour under test.
@@ -10,6 +10,7 @@ beforeEach(() => {
   localStorage.clear();
   history.replaceState(null, '', '/');
 });
+configure({ asyncUtilTimeout: 10000 });
 afterEach(cleanup);
 
 // React Flow needs these in jsdom.

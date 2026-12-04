@@ -1,0 +1,10 @@
+# Desktop shell (`@toolbox/desktop`): features
+
+Launcher page and the Tauri 2 shell shared by every app.
+
+- Launcher: every `<product>/web` package with a `toolbox` field is listed; no registration. `src/apps.ts`, `test/apps.test.ts`
+- One desktop app with all apps and an Apps menu, or one desktop app per product. `scripts/app.mjs`, `scripts/assemble.mjs`
+- `print_page` (macOS webview has no `window.print()`), file save for downloads.
+- B-Analysis dictionary read from disk. `src-tauri/src/dictionary.rs`
+- CNC hub (`src-tauri/src/cnc/`): owns the GRBL serial port and `cnc.json`, streams jobs so they survive a UI disconnect, token-guarded LAN server for phones (port 8765). Portable mode: a `data` folder next to the exe.
+- Release: `scripts/release-tags.mjs` tags each app at its version and opens a GitHub Release.

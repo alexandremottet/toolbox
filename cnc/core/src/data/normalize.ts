@@ -1,10 +1,8 @@
-// Persisted data: defaults, factories, trust-boundary normalization.
-import { FORMULA_MAX_LENGTH, isParamKey, parseNumberLiteral } from './formula';
-import { newId } from './id';
-import { NODE_SPECS, defaultNodeData, exampleCornerSpotGraph, isNodeType, starterGraph } from './nodes';
-import { keyActionSpec, normalizeAction } from './actions';
-import { defaultKeymap } from './keys';
-import { OPTION_KEYS, defaultOptions } from './options';
+import { FORMULA_MAX_LENGTH, isParamKey, parseNumberLiteral } from '../formula';
+import { NODE_SPECS, defaultNodeData, isNodeType } from '../nodes';
+import { keyActionSpec, normalizeAction } from '../actions';
+import { defaultKeymap } from '../keys';
+import { OPTION_KEYS } from '../options';
 import type {
   CncData,
   Fixture,
@@ -12,100 +10,28 @@ import type {
   GraphNode,
   Id,
   KeyBinding,
+  KeyDisplay,
+  MachineHome,
   MachineOptions,
   MachineSettings,
   Numeric,
-  KeyDisplay,
-  MachineHome,
   PointingMeta,
-  Swatch,
   Prefs,
   Project,
+  Swatch,
   Template,
   TemplateGraph,
   TemplateOrigin,
   TemplateParam,
   Vec2,
-} from './types';
-
-export { newId };
-
-export function defaultSettings(): MachineSettings {
-  return {
-    grid: { reference: 'home', pitchX: 50, pitchY: 50, originX: 0, originY: 0, signX: 1, signY: 1, cornerFromMachine: true, indexBase: 1, thread: 'M6' },
-    fixtures: [{ id: newId(), number: 6, name: 'Équerre n°6', dx: 12.5, dy: 12.5 }],
-    probe: { plateThickness: 20, maxTravel: 30, feedFast: 100, feedSlow: 25, retract: 5 },
-    jog: { steps: [0.1, 1, 10, 50], feedXY: 2000, feedZ: 500, continuous: false },
-    safeZ: 5,
-    baud: 115200,
-    keymap: defaultKeymap(),
-    options: defaultOptions(),
-  };
-}
-
-export const DEFAULT_HIGHLIGHT = '#e8890c';
-
-/** Built-in swatches; their ids are the auto swatches of actions (see autoSwatchId). */
-export function defaultPalette(): Swatch[] {
-  return [
-    { id: 'xy', name: 'Jog XY', color: '#7fb2f0' },
-    { id: 'z', name: 'Jog Z', color: '#b49cf0' },
-    { id: 'step', name: 'Pas', color: '#c4ccd4' },
-    { id: 'machine', name: 'Machine', color: '#7fd1a8' },
-    { id: 'safety', name: 'Sécurité', color: '#f08a8d' },
-    { id: 'templates', name: 'Modèles', color: '#f2c46b' },
-  ];
-}
-
-export function defaultPrefs(): Prefs {
-  return { highlight: DEFAULT_HIGHLIGHT, keyColors: {}, palette: defaultPalette(), keySwatch: {}, sticker: { w: 10, h: 10 }, keyDisplay: 'both', keyLabels: {} };
-}
-
-export function newTemplate(name: string): Template {
-  return { id: newId(), name, description: '', graph: starterGraph(), params: [], updatedAt: Date.now() };
-}
-
-export function newProject(name: string): Project {
-  const now = Date.now();
-  return { id: newId(), name, notes: '', templates: [], createdAt: now, updatedAt: now };
-}
-
-export function defaultData(): CncData {
-  const example: Template = {
-    ...newTemplate('Pointage coins 5×3'),
-    description: 'Pointe les 4 coins d’une grille 5×3 au pas de 50 mm.',
-    graph: exampleCornerSpotGraph(),
-    params: [
-      { key: 'dx', label: 'Décalage X (trous)', default: 0 },
-      { key: 'dy', label: 'Décalage Y (trous)', default: 0 },
-    ],
-  };
-  for (const n of example.graph.nodes) if (n.type === 'holeGrid') Object.assign(n.data, { x0: 'dx*pitchX', y0: 'dy*pitchY' });
-  return { version: 1, settings: defaultSettings(), prefs: defaultPrefs(), library: [example], projects: [], pointings: [], pointingMeta: {}, jobFiles: {} };
-}
-
-/** Deep copy with fresh template, node and edge ids. */
-export function cloneTemplate(t: Template, name?: string): Template {
-  const ids = new Map<string, string>();
-  const nodes = t.graph.nodes.map((n) => {
-    const id = newId();
-    ids.set(n.id, id);
-    return { ...structuredClone(n), id } as GraphNode;
-  });
-  const edges = t.graph.edges.flatMap((e): GraphEdge[] => {
-    const source = ids.get(e.source);
-    const target = ids.get(e.target);
-    return source && target ? [{ id: newId(), source, target }] : [];
-  });
-  const extra = { ...(t.kind ? { kind: t.kind } : {}), ...(t.origin ? { origin: { ...t.origin } } : {}) };
-  return { id: newId(), name: name ?? t.name, description: t.description, graph: { nodes, edges }, params: structuredClone(t.params), updatedAt: Date.now(), ...extra };
-}
+} from '../types';
+import { DEFAULT_HIGHLIGHT, defaultPalette, defaultSettings } from './defaults';
 
 /* ---------- normalization ---------- */
 
 type Obj = Record<string, unknown>;
 
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const obj = (v: unknown): Obj => (isObj(v) ? v : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
@@ -169,7 +95,9 @@ function normalizeSettings(raw: unknown): MachineSettings {
         const fid = isObj(f) ? id(f.id) : undefined;
         if (!isObj(f) || !fid) return [];
         const zero = vec2(f.zero);
-        return [{ id: fid, number: num(f.number, 0), name: str(f.name, ''), dx: num(f.dx, 0), dy: num(f.dy, 0), ...(zero ? { zero } : {}) }];
+        return [
+          { id: fid, number: num(f.number, 0), name: str(f.name, ''), dx: num(f.dx, 0), dy: num(f.dy, 0), ...(zero ? { zero } : {}) },
+        ];
       })
     : d.fixtures;
   const steps = Array.isArray(j.steps) ? j.steps.flatMap((s) => (toNum(s) === undefined ? [] : [toNum(s)!])) : d.jog.steps;
@@ -199,7 +127,12 @@ function normalizeSettings(raw: unknown): MachineSettings {
     jog: { steps, feedXY: num(j.feedXY, d.jog.feedXY), feedZ: num(j.feedZ, d.jog.feedZ), continuous: j.continuous === true },
     safeZ: num(r.safeZ, d.safeZ),
     baud: num(r.baud, d.baud),
-    keymap: Array.isArray(r.keymap) ? withJogModeKey(r.keymap.flatMap((b) => normalizeBinding(b) ?? []), j.continuous === undefined) : d.keymap,
+    keymap: Array.isArray(r.keymap)
+      ? withJogModeKey(
+          r.keymap.flatMap((b) => normalizeBinding(b) ?? []),
+          j.continuous === undefined,
+        )
+      : d.keymap,
     options: { ...d.options, ...optionOverrides(r.options) },
   };
 }
@@ -236,7 +169,8 @@ function normalizePrefs(raw: unknown): Prefs {
   const hex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
   const keyColors: Record<string, string> = {};
   if (r.keyColors && typeof r.keyColors === 'object')
-    for (const [code, c] of Object.entries(r.keyColors as Record<string, unknown>)) if (/^[A-Za-z0-9]{1,32}$/.test(code) && hex(c)) keyColors[code] = c.toLowerCase();
+    for (const [code, c] of Object.entries(r.keyColors as Record<string, unknown>))
+      if (/^[A-Za-z0-9]{1,32}$/.test(code) && hex(c)) keyColors[code] = c.toLowerCase();
   const st = (r.sticker ?? {}) as Record<string, unknown>;
   const mm = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 5 && v <= 40 ? v : d);
   const isDisplay = (v: unknown): v is KeyDisplay => v === 'text' || v === 'icon' || v === 'both';
@@ -256,7 +190,11 @@ function normalizePrefs(raw: unknown): Prefs {
     for (const raw of r.palette as unknown[]) {
       const o = (raw ?? {}) as Record<string, unknown>;
       if (typeof o.id !== 'string' || !o.id || palette.some((p) => p.id === o.id) || !hex(o.color)) continue;
-      palette.push({ id: o.id, name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 24) : 'Couleur', color: o.color.toLowerCase() });
+      palette.push({
+        id: o.id,
+        name: typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 24) : 'Couleur',
+        color: o.color.toLowerCase(),
+      });
     }
   } else palette.push(...defaultPalette());
   const keySwatch: Record<string, string> = {};
@@ -375,10 +313,17 @@ export function normalizePointingMeta(raw: unknown): PointingMeta | undefined {
   if (!Array.isArray(raw.screws) || raw.screws.length > MAX_SCREWS) return undefined;
   const screws = raw.screws.flatMap((p) => vec2(p) ?? []);
   const workZero = vec2(raw.workZero);
-  return { refHole: { i: Math.round(i), j: Math.round(j) }, thickness, stock: { x, y, w, h }, screws, pitch, ...(workZero ? { workZero } : {}) };
+  return {
+    refHole: { i: Math.round(i), j: Math.round(j) },
+    thickness,
+    stock: { x, y, w, h },
+    screws,
+    pitch,
+    ...(workZero ? { workZero } : {}),
+  };
 }
 
-function normalizeTemplate(raw: unknown): Template | undefined {
+export function normalizeTemplate(raw: unknown): Template | undefined {
   if (!isObj(raw)) return undefined;
   const tid = id(raw.id);
   if (!tid) return undefined;
@@ -407,7 +352,8 @@ function normalizePointings(rawList: unknown, rawMeta: unknown): Pick<CncData, '
   const pointingMeta: Record<string, PointingMeta> = {};
   const metaSrc = obj(rawMeta);
   for (const t of pointings) {
-    const m = t.id !== '__proto__' && Object.prototype.hasOwnProperty.call(metaSrc, t.id) ? normalizePointingMeta(metaSrc[t.id]) : undefined;
+    const m =
+      t.id !== '__proto__' && Object.prototype.hasOwnProperty.call(metaSrc, t.id) ? normalizePointingMeta(metaSrc[t.id]) : undefined;
     if (m) pointingMeta[t.id] = m;
   }
   return { pointings, pointingMeta };
@@ -425,7 +371,7 @@ function normalizeJobFiles(raw: unknown, pointings: Template[]): Record<Id, stri
   return out;
 }
 
-function normalizeProject(raw: unknown): Project | undefined {
+export function normalizeProject(raw: unknown): Project | undefined {
   if (!isObj(raw)) return undefined;
   const pid = id(raw.id);
   if (!pid) return undefined;
@@ -458,132 +404,4 @@ export function normalizeData(raw: unknown): CncData {
 function pointingsWithFiles(raw: Record<string, unknown>): Pick<CncData, 'pointings' | 'pointingMeta' | 'jobFiles'> {
   const p = normalizePointings(raw.pointings, raw.pointingMeta);
   return { ...p, jobFiles: normalizeJobFiles(raw.jobFiles, p.pointings) };
-}
-
-export const PROJECT_FILE_KIND = 'cnc-project';
-
-/** Serializes one project as a standalone file. */
-export function exportProjectFile(project: Project): string {
-  return JSON.stringify({ kind: PROJECT_FILE_KIND, version: 1, project }, null, 2);
-}
-
-/** Validates an untrusted project file with the same normalizer as normalizeData; throws a French Error. */
-export function parseProjectFile(text: string): Project {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    throw new Error('Fichier projet invalide : JSON illisible.');
-  }
-  if (!isObj(raw) || raw.kind !== PROJECT_FILE_KIND) throw new Error('Fichier projet invalide : ce n’est pas un projet CNC.');
-  if (raw.version !== 1) throw new Error('Fichier projet invalide : version non prise en charge.');
-  const project = normalizeProject(raw.project);
-  if (!project) throw new Error('Fichier projet invalide : projet manquant ou sans identifiant.');
-  return project;
-}
-
-/** Replaces the project with the same id, else appends it. */
-export function importProject(data: CncData, project: Project): CncData {
-  const exists = data.projects.some((p) => p.id === project.id);
-  return { ...data, projects: exists ? data.projects.map((p) => (p.id === project.id ? project : p)) : [...data.projects, project] };
-}
-
-/* ---------- program files (exchanged with Prépa CNC) ---------- */
-
-export const PROGRAM_FILE_KIND = 'cnc-program';
-export const PROGRAM_FILE_EXT = '.cncprog.json';
-
-export interface ProgramFile {
-  program: Template;
-  meta?: PointingMeta;
-}
-
-/** Serializes one program (and its pointing meta) as a standalone file; local import state is left out. */
-export function exportProgramFile(t: Template, meta?: PointingMeta): string {
-  const { importedAt: _local, ...program } = t;
-  return JSON.stringify({ kind: PROGRAM_FILE_KIND, version: 1, program, ...(meta ? { meta } : {}) }, null, 2);
-}
-
-/** Validates an untrusted program file with the template normalizer; throws a French Error. */
-export function parseProgramFile(text: string): ProgramFile {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    throw new Error('Fichier programme invalide : JSON illisible.');
-  }
-  if (!isObj(raw) || raw.kind !== PROGRAM_FILE_KIND) throw new Error('Fichier programme invalide : ce n’est pas un programme CNC.');
-  if (raw.version !== 1) throw new Error('Fichier programme invalide : version non prise en charge.');
-  const t = normalizeTemplate(raw.program);
-  if (!t) throw new Error('Fichier programme invalide : programme manquant ou sans identifiant.');
-  const { importedAt: _ignored, ...program } = t;
-  const meta = program.kind === 'pointing' ? normalizePointingMeta(raw.meta) : undefined;
-  return meta ? { program, meta } : { program };
-}
-
-/** Adds a program to the library, replacing the one with the same id. */
-export function importLibraryProgram(data: CncData, t: Template): { data: CncData; replaced: boolean } {
-  const { kind: _k, importedAt: _i, ...program } = t;
-  const replaced = data.library.some((x) => x.id === program.id);
-  const library = replaced ? data.library.map((x) => (x.id === program.id ? program : x)) : [...data.library, program];
-  return { data: { ...data, library }, replaced };
-}
-
-export type PointingDecision = 'keep' | 'replace' | 'both';
-
-export type PointingImport =
-  | { status: 'added' | 'replaced' | 'kept' | 'both'; data: CncData; templateId: string }
-  | { status: 'conflict'; data: CncData; existing: Template };
-
-/** Pointing still linked to its Prépa project (the last import of it). */
-export function linkedPointing(data: CncData, projectId: string): Template | undefined {
-  return data.pointings.find((p) => p.origin?.projectId === projectId && p.importedAt !== undefined);
-}
-
-/** Edited in the CNC app since it was imported. */
-export const pointingEdited = (t: Template): boolean => t.importedAt === undefined || t.updatedAt !== t.importedAt;
-
-export const BOTH_SUFFIX = ' (Prépa)';
-
-/** Unedited copy of the same Prépa project replaced (id kept for key bindings); edited one = conflict unless `decision`. */
-export function importPointing(data: CncData, t: Template, meta?: PointingMeta, decision?: PointingDecision, now = Date.now()): PointingImport {
-  const incoming: Template = { ...t, id: t.id === '__proto__' ? newId() : t.id, kind: 'pointing', updatedAt: now, importedAt: now };
-  const withMeta = (d: CncData, tid: string): CncData => {
-    const pointingMeta = { ...d.pointingMeta };
-    if (meta) pointingMeta[tid] = meta;
-    else delete pointingMeta[tid];
-    return { ...d, pointingMeta };
-  };
-  const existing = incoming.origin ? linkedPointing(data, incoming.origin.projectId) : undefined;
-  const add = (tpl: Template, status: 'added' | 'both', base: CncData): PointingImport => {
-    const free = !base.pointings.some((p) => p.id === tpl.id);
-    const placed = free ? tpl : { ...tpl, id: newId() };
-    return { status, templateId: placed.id, data: withMeta({ ...base, pointings: [...base.pointings, placed] }, placed.id) };
-  };
-  if (!existing) return add(incoming, 'added', data);
-  const replace = (): PointingImport => {
-    const next = { ...incoming, id: existing.id };
-    return { status: 'replaced', templateId: existing.id, data: withMeta({ ...data, pointings: data.pointings.map((p) => (p.id === existing.id ? next : p)) }, existing.id) };
-  };
-  if (!pointingEdited(existing)) return replace();
-  switch (decision) {
-    case 'replace':
-      return replace();
-    case 'keep':
-      return { status: 'kept', templateId: existing.id, data };
-    case 'both': {
-      const { importedAt: _unlinked, ...detached } = existing;
-      const base = { ...data, pointings: data.pointings.map((p) => (p.id === existing.id ? detached : p)) };
-      return add({ ...incoming, id: newId(), name: `${incoming.name}${BOTH_SUFFIX}` }, 'both', base);
-    }
-    default:
-      return { status: 'conflict', data, existing };
-  }
-}
-
-/** Removes a pointing and its meta. */
-export function deletePointing(data: CncData, templateId: string): CncData {
-  const pointingMeta = { ...data.pointingMeta };
-  delete pointingMeta[templateId];
-  return { ...data, pointings: data.pointings.filter((p) => p.id !== templateId), pointingMeta };
 }

@@ -13,7 +13,7 @@
     "desktop:build": "pnpm --filter @toolbox/desktop desktop:build",
     "desktop:app": "pnpm --filter @toolbox/desktop app",
     "build": "pnpm -r build",
-    "test": "vitest run && pnpm --filter \"./b-analysis/*\" test",
+    "test": "vitest run",
     "typecheck": "pnpm -r typecheck",
     "analyze": "pnpm --filter @toolbox/comptes-core analyze",
     "bana": "pnpm --silent --filter @toolbox/b-analysis-cli bana",

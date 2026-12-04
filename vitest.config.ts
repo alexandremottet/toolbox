@@ -1,20 +1,24 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
+import { timeouts } from './vitest.shared';
 
-// One process and one worker pool for every package on vitest 5, so suites no longer compete for the CPU (pnpm -r ran four vitest pools at once).
-// Packages still on vitest 2 (b-analysis) run on their own.
-const onVitest5 = (dir: string): boolean => {
+// One process and one worker pool for every package, so suites do not compete for the CPU (pnpm -r ran one vitest pool per package).
+const pkgOf = (dir: string): { name?: string; scripts?: { test?: string } } | undefined => {
   try {
-    const pkg = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
-    return /^\^?5\./.test(pkg.devDependencies?.vitest ?? '') && !!pkg.scripts?.test;
+    return JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
   } catch {
-    return false;
+    return undefined;
   }
 };
 
 const projects = readdirSync('.', { withFileTypes: true })
   .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'node_modules')
-  .flatMap((d) => readdirSync(d.name, { withFileTypes: true }).filter((c) => c.isDirectory()).map((c) => `${d.name}/${c.name}`))
-  .filter(onVitest5);
+  .flatMap((d) =>
+    readdirSync(d.name, { withFileTypes: true })
+      .filter((c) => c.isDirectory())
+      .map((c) => `${d.name}/${c.name}`),
+  )
+  .filter((dir) => !!pkgOf(dir)?.scripts?.test)
+  .map((dir) => (existsSync(`${dir}/vitest.config.ts`) ? dir : { test: { name: pkgOf(dir)!.name, root: dir, ...timeouts } }));
 
 export default defineConfig({ test: { projects, passWithNoTests: true } });

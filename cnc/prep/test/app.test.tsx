@@ -33,7 +33,7 @@ describe('prep app', () => {
     await user.click(screen.getByRole('button', { name: 'Supprimer' }));
     await user.click(screen.getByRole('button', { name: 'Oui' }));
     expect(screen.queryByLabelText(/Nom de Lapins/)).toBeNull();
-    await waitFor(() => expect(kv.map.has(PREP_KEY)).toBe(true), { timeout: 2000 });
+    await waitFor(() => expect(kv.map.has(PREP_KEY)).toBe(true));
   });
 
   it('imports a DXF and shows units, ignored entities and the part', async () => {
@@ -59,7 +59,7 @@ describe('prep app', () => {
     await user.click(await screen.findByRole('button', { name: 'Ajouter le rectangle' }));
     await user.click(screen.getByRole('button', { name: '2 Agencement' }));
     await user.click(screen.getByRole('button', { name: 'Agencer auto' }));
-    await waitFor(() => expect(screen.getByTestId('stock-size')).toBeInTheDocument(), { timeout: 30000 });
+    await waitFor(() => expect(screen.getByTestId('stock-size')).toBeInTheDocument());
     const count = () => Number(screen.getByTestId('count-screws').textContent);
     expect(count()).toBeGreaterThanOrEqual(4);
     expect(screen.getByTestId('no-violation')).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe('prep app', () => {
     for (const s of screws.slice(1)) await user.click(s);
     expect(count()).toBe(0);
     expect(within(screen.getByLabelText('Violations')).getByText(/0 vis, minimum 4/)).toBeInTheDocument();
-  }, 60000);
+  });
 
   it('fills a given stock: N parts, forced stock, valid screws', async () => {
     const user = userEvent.setup();
@@ -97,14 +97,14 @@ describe('prep app', () => {
     await user.clear(h);
     await user.type(h, '250');
     await user.click(screen.getByRole('button', { name: 'Remplir ce brut' }));
-    const n = await screen.findByTestId('fill-count', {}, { timeout: 30000 });
+    const n = await screen.findByTestId('fill-count', {});
     const count = Number(n.textContent!.replace(/\D/g, ''));
     expect(count).toBeGreaterThanOrEqual(4);
     expect(screen.getByTestId('count-instances')).toHaveTextContent(String(count));
     expect(screen.getByTestId('stock-size')).toHaveTextContent(/^400\.0 × 250\.0/);
     expect(screen.getByTestId('no-violation')).toBeInTheDocument();
     expect(Number(screen.getByTestId('count-screws').textContent)).toBeGreaterThanOrEqual(4);
-  }, 60000);
+  });
 
   it('screw footprint field: auto placeholder, value saved, empty = auto', async () => {
     const { user, kv } = await openSeeded();
@@ -113,9 +113,9 @@ describe('prep app', () => {
     expect(f).toHaveAttribute('placeholder', 'auto 22');
     await user.type(f, '30');
     const saved = () => (kv.map.get(PREP_KEY) as { projects: { params: { screwFootprint: number | null } }[] }).projects[0]!.params.screwFootprint;
-    await waitFor(() => expect(saved()).toBe(30), { timeout: 2000 });
+    await waitFor(() => expect(saved()).toBe(30));
     await user.clear(f);
-    await waitFor(() => expect(saved()).toBeNull(), { timeout: 2000 });
+    await waitFor(() => expect(saved()).toBeNull());
   });
 
   it('rotates and deletes a selected instance', async () => {

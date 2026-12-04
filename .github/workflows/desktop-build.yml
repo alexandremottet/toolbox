@@ -1,6 +1,7 @@
 # Desktop builds (Windows / macOS / Linux), manual only.
 # Run from a release tag ("Use workflow from" → @toolbox/cnc@x.y.z): the app comes from the tag and the files go to its GitHub Release.
-# Run from a branch: the "app" input is used and the files stay as workflow artifacts.
+# Run from a branch: the "app" input is used, the files stay as workflow artifacts, and the full test suite runs first.
+# Tests are skipped from a tag: the Release workflow already ran them on that commit.
 name: Desktop build
 
 on:
@@ -60,9 +61,8 @@ jobs:
   # Tests on Linux, so the time-limited Windows runner only builds.
   test:
     needs: plan
+    if: ${{ github.ref_type != 'tag' }}
     runs-on: ubuntu-latest
-    env:
-      APP: ${{ needs.plan.outputs.app }}
     steps:
       - uses: actions/checkout@v4
 
@@ -76,11 +76,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Tests
-        run: |
-          if [ "$APP" = "all" ]; then pnpm test; else pnpm --filter "./$APP/*" test; fi
+        run: pnpm test
 
   build:
     needs: [plan, test]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}

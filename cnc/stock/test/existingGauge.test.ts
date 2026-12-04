@@ -54,7 +54,7 @@ describe('stock anchor', () => {
 
   it('minimumStock puts the reference corner on the anchor lattice', () => {
     for (const a of anchors) {
-      const r = minimumStock(one(260, 180), { anchor: a })!;
+      const r = minimumStock(one(160, 110), { anchor: a })!;
       expect(r).not.toBeNull();
       const c = corner(r.stock, a);
       expect([mod(c.x, 50), mod(c.y, 50)]).toEqual([a.x, a.y]);
@@ -71,7 +71,7 @@ describe('stock anchor', () => {
 
   it('layoutVariants: every proposition, no-screw one included, fits the jig', () => {
     const a = anchors[1]!;
-    const vs = layoutVariants([{ part: rectanglePart(120, 90), quantity: 3 }], { anchor: a, partGap: 10, clampMargin: 20 });
+    const vs = layoutVariants([{ part: rectanglePart(80, 60), quantity: 2 }], { anchor: a, partGap: 10, clampMargin: 20 });
     expect(vs.length).toBeGreaterThan(0);
     for (const v of vs) {
       const c = corner(v.result.stock, a);

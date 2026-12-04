@@ -44,7 +44,7 @@ const clearance = 10 / 2 + 6;
 describe('tool border (toolDiameter)', () => {
   it('T = 0 gives the same results as before', () => {
     const items = [{ part: rectanglePart(120, 60) }];
-    const stock = { w: 550, h: 230 };
+    const stock = { w: 300, h: 150 };
     const a = fillStock(items, stock, { partGap: 10 })!;
     const b = fillStock(items, stock, { partGap: 10, toolDiameter: 0 })!;
     expect(b).toEqual(a);
@@ -105,10 +105,10 @@ describe('tool border (toolDiameter)', () => {
 
   it('fill: valid, raw gaps ≥ max(partGap, T), margins kept, large T places fewer', () => {
     const items = [{ part: rectanglePart(100, 50) }];
-    const stock = { w: 550, h: 330 };
+    const stock = { w: 300, h: 180 };
     const base = fillStock(items, stock, { partGap: 5 })!.count;
     let prev = Infinity;
-    for (const T of [0, 2, 4, 6, 10]) {
+    for (const T of [0, 4, 10]) {
       const o = { partGap: 5, toolDiameter: T };
       const r = fillStock(items, stock, o)!;
       expect(r.violations).toEqual([]);

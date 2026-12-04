@@ -122,14 +122,14 @@ describe('fill target (UI)', () => {
     const box = screen.getByLabelText('Viser les quantités');
     expect(box).not.toBeChecked();
     await user.click(box);
-    await waitFor(() => expect(saved(kv).params.fillTarget).toBe(true), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).params.fillTarget).toBe(true));
     await user.click(screen.getByRole('button', { name: 'Remplir ce brut' }));
-    await screen.findByTestId('fill-count', {}, { timeout: 30000 });
+    await screen.findByTestId('fill-count', {});
     expect(screen.getByTestId('fill-target')).toHaveTextContent(/\/ 20 visées, \d+ hors brut/);
     expect(screen.getByTestId('count-parked')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(/placées, \d+ hors brut/);
     expect(screen.getByLabelText('Propositions')).toHaveTextContent(/\d+ \/ 20 · \d+ hors brut/);
-    await waitFor(() => expect(saved(kv).instances.filter((i) => i.parked).length).toBeGreaterThan(0), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).instances.filter((i) => i.parked).length).toBeGreaterThan(0));
     expect(screen.queryByLabelText('Violations')).toBeNull();
-  }, 40000);
+  });
 });

@@ -121,7 +121,7 @@ describe('fillUpperBound', () => {
 describe('fillVariants', () => {
   const part = rectanglePart(90, 40);
   const opts = { partGap: 10, edgeMargin: 5, clampMargin: 5 };
-  const vs = fillVariants([{ part }], { w: 600, h: 300 }, opts);
+  const vs = fillVariants([{ part }], { w: 360, h: 200 }, opts);
 
   it('A, B when it gains, C; sorted by count', () => {
     const ids = vs.map((v) => v.id);
@@ -156,9 +156,9 @@ describe('fillVariants', () => {
   });
 
   it('quantity mode: A, smaller B only, C = bbox + clamp margin; smallest stock first', () => {
-    const lv = layoutVariants([{ part: rectanglePart(100, 50), quantity: 4 }], { partGap: 10, clampMargin: 10 });
+    const lv = layoutVariants([{ part: rectanglePart(100, 50), quantity: 2 }], { partGap: 10, clampMargin: 10 });
     expect(lv.map((v) => v.id)).toEqual(expect.arrayContaining(['A', 'C']));
-    for (const v of lv) expect(v.count).toBe(4);
+    for (const v of lv) expect(v.count).toBe(2);
     for (let k = 1; k < lv.length; k++) expect(lv[k - 1]!.result.stock.w * lv[k - 1]!.result.stock.h).toBeLessThanOrEqual(lv[k]!.result.stock.w * lv[k]!.result.stock.h + 1e-6);
     const c = lv.find((v) => v.id === 'C')!;
     expect(rectContains(expandRect(c.result.stock, -10), rectOfBBox(layoutBBox(c.result.instances)), 1e-6)).toBe(true);

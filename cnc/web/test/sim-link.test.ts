@@ -1,11 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HubMsg } from '@toolbox/cnc-core';
 import { createLink, createSimLink } from '../src/shared/link';
 
-const until = async (fn: () => boolean) => {
-  for (let i = 0; i < 200 && !fn(); i++) await new Promise((r) => setTimeout(r, 5));
-  expect(fn()).toBe(true);
-};
+const until = (fn: () => boolean) => vi.waitFor(() => expect(fn()).toBe(true), { timeout: 10000 });
 
 afterEach(() => {
   localStorage.clear();

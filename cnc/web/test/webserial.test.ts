@@ -29,10 +29,7 @@ function fakeSerial() {
   return { port, serial, written, push, handlers };
 }
 
-const until = async (fn: () => boolean) => {
-  for (let i = 0; i < 100 && !fn(); i++) await new Promise((r) => setTimeout(r, 5));
-  expect(fn()).toBe(true);
-};
+const until = (fn: () => boolean) => vi.waitFor(() => expect(fn()).toBe(true), { timeout: 10000 });
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, 'serial');

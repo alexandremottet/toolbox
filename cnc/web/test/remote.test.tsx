@@ -43,7 +43,7 @@ describe('remote adapter', () => {
     render(<App link={createRemoteLink('tok')} />);
     await user.type(await screen.findByLabelText('Nom du nouveau projet'), 'Local');
     await user.click(screen.getByRole('button', { name: 'Nouveau projet' }));
-    await waitFor(() => expect(screen.getByText('Modifié ailleurs, rechargé')).toBeInTheDocument(), { timeout: 3000 });
+    await waitFor(() => expect(screen.getByText('Modifié ailleurs, rechargé')).toBeInTheDocument());
     expect(await screen.findByText('Venu du serveur')).toBeInTheDocument();
     expect(screen.queryByText('Local')).not.toBeInTheDocument();
   });

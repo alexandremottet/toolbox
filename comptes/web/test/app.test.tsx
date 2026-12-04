@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { get } from 'idb-keyval';
 import { describe, expect, it } from 'vitest';
 import { fixtureData, fixtureOfx } from './fixture';
@@ -172,8 +172,7 @@ describe('persistence', () => {
   it('saves UI state with app data and restores it on reload', async () => {
     const first = await renderApp(fixtureData());
     await first.user.click(tab('Brands'));
-    await act(() => new Promise((r) => setTimeout(r, 500)));
-    expect((await get('comptes-app-data'))?.ui).toEqual({ tab: 'brands' });
+    await waitFor(async () => expect((await get('comptes-app-data'))?.ui).toEqual({ tab: 'brands' }));
     first.unmount();
     await renderApp('keep');
     expect(tab('Brands')).toHaveAttribute('aria-current', 'page');

@@ -57,7 +57,7 @@ describe('compare two projects', () => {
     expect(screen.getByTestId('shared-count')).toHaveTextContent('13 vis communes');
     await user.click(screen.getByRole('button', { name: 'Appliquer aux deux projets' }));
     await user.click(screen.getByRole('button', { name: 'Oui' }));
-    await waitFor(() => expect((kv.map.get(PREP_KEY) as PrepData | undefined)?.projects[0]?.sharedWith).toBeDefined(), { timeout: 2000 });
+    await waitFor(() => expect((kv.map.get(PREP_KEY) as PrepData | undefined)?.projects[0]?.sharedWith).toBeDefined());
     const [a, b] = normalizePrepData(kv.map.get(PREP_KEY)).projects as [PrepProject, PrepProject];
     const da = derive(a);
     const db = derive(b);

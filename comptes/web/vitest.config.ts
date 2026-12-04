@@ -1,9 +1,10 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import vite from './vite.config';
+import { timeouts } from '../../vitest.shared';
 
 export default mergeConfig(
   vite,
   defineConfig({
-    test: { environment: 'jsdom', testTimeout: 15000, setupFiles: ['test/setup.ts'], include: ['test/**/*.test.{ts,tsx}'] },
+    test: { environment: 'jsdom', ...timeouts, setupFiles: ['test/setup.ts'], include: ['test/**/*.test.{ts,tsx}'] },
   }),
 );

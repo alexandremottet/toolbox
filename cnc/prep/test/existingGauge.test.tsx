@@ -82,7 +82,7 @@ describe('existing jig', () => {
     expect(await screen.findByTestId('existing-summary')).toHaveTextContent('Patron de « Ancien » : L, coin avant gauche, pas 50 mm, coin du brut à X 40 / Y 40 mm');
     expect(screen.getByText(/Rien à imprimer/)).toBeInTheDocument();
     expect(screen.queryByLabelText('Plaque support sous le brut')).toBeNull();
-    await waitFor(() => expect((kv.map.get(PREP_KEY) as PrepData).projects.find((p) => p.id === 'new')!.gauge.existing).toMatchObject({ source: 'project', projectId: 'old', offsetX: 40 }), { timeout: 2000 });
+    await waitFor(() => expect((kv.map.get(PREP_KEY) as PrepData).projects.find((p) => p.id === 'new')!.gauge.existing).toMatchObject({ source: 'project', projectId: 'old', offsetX: 40 }));
     await user.click(screen.getByRole('button', { name: 'Nouveau patron' }));
     expect(screen.queryByTestId('existing-summary')).toBeNull();
   });

@@ -19,13 +19,10 @@ async function openPointings() {
   return { user, link, upload: (f: File) => user.upload(screen.getByLabelText('Fichier programme'), f) };
 }
 
-// editor saves after 300 ms
-const settle = () => act(() => new Promise((r) => setTimeout(r, 400)));
-
-async function editRow(user: ReturnType<typeof userEvent.setup>, idx: number) {
+async function editRow(user: ReturnType<typeof userEvent.setup>, link: ReturnType<typeof createWebLink>, idx: number) {
   await user.click(within(rows()[idx]!).getByRole('button', { name: 'Ouvrir' }));
   await user.click(within(await screen.findByLabelText('Palette de blocs')).getByRole('button', { name: /Pause/ }));
-  await settle();
+  await waitFor(async () => expect((await link.loadData()).data?.pointings[idx]?.graph.nodes.some((n) => n.type === 'pause')).toBe(true));
   await user.click(screen.getByRole('button', { name: '← Retour' }));
 }
 
@@ -50,8 +47,8 @@ describe('pointings', () => {
     expect(rows()[0]).toHaveTextContent('V2');
 
     // edit persists
-    await editRow(user, 0);
-    await waitFor(async () => expect((await link.loadData()).data?.pointings[0]?.graph.nodes.some((n) => n.type === 'pause')).toBe(true), { timeout: 3000 });
+    await editRow(user, link, 0);
+    await waitFor(async () => expect((await link.loadData()).data?.pointings[0]?.graph.nodes.some((n) => n.type === 'pause')).toBe(true));
     expect(rows()[0]).toHaveTextContent('modifié');
 
     // edited → dialog: keep
@@ -73,7 +70,7 @@ describe('pointings', () => {
     await upload(fileOf(pointing('V5'), meta));
     await waitFor(() => expect(rows()[1]).toHaveTextContent('V5'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await editRow(user, 1);
+    await editRow(user, link, 1);
     await upload(fileOf(pointing('V6'), meta));
     dialog = await screen.findByRole('dialog', { name: 'Pointage modifié' });
     await user.click(within(dialog).getByRole('button', { name: 'Remplacer' }));

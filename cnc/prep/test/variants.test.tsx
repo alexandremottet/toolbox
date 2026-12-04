@@ -32,12 +32,12 @@ describe('fixing propositions', () => {
     await setField(user, 'Brut donné largeur (X)', '400');
     await setField(user, 'Brut donné hauteur (Y)', '250');
     await user.click(screen.getByRole('button', { name: 'Remplir ce brut' }));
-    await screen.findByTestId('fill-count', {}, { timeout: 30000 });
+    await screen.findByTestId('fill-count', {});
     expect(screen.getByTestId('fill-bound')).toHaveTextContent(/max théorique ≤ \d+/);
     const list = screen.getByLabelText('Propositions');
     const a = within(list).getByRole('button', { name: /Grille, vis complètes/ });
     expect(a).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(saved(kv).fixing.variantId).toBe('A'), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).fixing.variantId).toBe('A'));
 
     const c = within(list).getByRole('button', { name: /Sans vis, patron \+ sauterelles/ });
     expect(c).toHaveTextContent(/0 vis \+ 2 sauterelles/);
@@ -45,7 +45,7 @@ describe('fixing propositions', () => {
     expect(c).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('count-screws')).toHaveTextContent('0');
     expect(screen.getByTestId('no-violation')).toBeInTheDocument();
-    await waitFor(() => expect(saved(kv).fixing.kind).toBe('none'), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).fixing.kind).toBe('none'));
     await user.click(screen.getByRole('button', { name: '5 Travail' }));
     expect(screen.getByTestId('no-pointing')).toHaveTextContent('Aucun pointage : pas de vis.');
     await user.click(screen.getByRole('button', { name: '4 Patron' }));
@@ -55,12 +55,12 @@ describe('fixing propositions', () => {
     const b = within(screen.getByLabelText('Propositions')).queryAllByRole('button', { name: /peu de vis/ });
     if (b.length) {
       await user.click(b[0]!);
-      await waitFor(() => expect(saved(kv).fixing.kind).toBe('few'), { timeout: 2000 });
+      await waitFor(() => expect(saved(kv).fixing.kind).toBe('few'));
       expect(screen.getByTestId('no-violation')).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: '5 Travail' }));
       expect(screen.getByRole('button', { name: 'Générer le programme de pointage' })).toBeEnabled();
     }
-  }, 60000);
+  });
 
   it('quantity mode lists propositions too, full rules by default', async () => {
     const user = userEvent.setup();
@@ -70,10 +70,10 @@ describe('fixing propositions', () => {
     await user.click(await screen.findByRole('button', { name: 'Ajouter le rectangle' }));
     await user.click(screen.getByRole('button', { name: '2 Agencement' }));
     await user.click(screen.getByRole('button', { name: 'Agencer auto' }));
-    const list = await screen.findByLabelText('Propositions', {}, { timeout: 30000 });
+    const list = await screen.findByLabelText('Propositions', {});
     expect(within(list).getByRole('button', { name: /Grille, vis complètes/ })).toHaveAttribute('aria-pressed', 'true');
     expect(within(list).getByRole('button', { name: /Sans vis/ })).toBeInTheDocument();
-  }, 60000);
+  });
 });
 
 describe('manual mode', () => {
@@ -88,7 +88,7 @@ describe('manual mode', () => {
     expect(screen.queryByRole('button', { name: 'Agencer auto' })).toBeNull();
     // Current screws kept as a starting point.
     expect(Number(screen.getByTestId('count-screws').textContent)).toBe(before);
-    await waitFor(() => expect(saved(kv).layoutMode).toBe('manual'), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).layoutMode).toBe('manual'));
     expect(saved(kv).manualScrews).toHaveLength(before);
     expect(screen.getByTestId('no-violation')).toHaveTextContent('Aucune alerte.');
 
@@ -115,7 +115,7 @@ describe('manual mode', () => {
     expect(alerts().getByText(/dépassent du brut/)).toBeInTheDocument();
     await setField(user, 'Brut libre largeur (X)', '220');
     expect(screen.getByTestId('no-violation')).toBeInTheDocument();
-    await waitFor(() => expect(saved(kv).stockRect?.w).toBe(220), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).stockRect?.w).toBe(220));
 
     // Every screw off: rules warn, pointing says none.
     await user.click(screen.getByRole('button', { name: 'Retirer toutes les vis' }));
@@ -134,7 +134,7 @@ describe('manual mode', () => {
     await user.click(screen.getByRole('button', { name: 'Exporter vers CNC' }));
     const [, text] = vi.mocked(dl.downloadText).mock.calls[0]!;
     expect(parseProjectFile(text as string).templates).toHaveLength(1);
-  }, 60000);
+  });
 });
 
 describe('stock drag', () => {
@@ -162,7 +162,7 @@ describe('stock drag', () => {
     expect((x1 * 2) % 1).toBe(0);
     // Parts did not move, so they now leave the stock.
     expect(within(screen.getByLabelText('Violations')).getByText(/dépassent du brut/)).toBeInTheDocument();
-    await waitFor(() => expect(saved(kv).instances[0]).toMatchObject({ x: 0, y: 0 }), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).instances[0]).toMatchObject({ x: 0, y: 0 }));
     await user.click(screen.getByRole('button', { name: 'Aimanter à la grille' }));
     drag(-33, 17);
     expect(Math.abs(num('Brut libre X') % 25)).toBe(0);

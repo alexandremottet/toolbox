@@ -1,0 +1,121 @@
+# CNC (`@toolbox/cnc`): features
+
+Everything the CNC app offers its user, screen by screen. Labels in quotes are the French labels of the UI. Technical background: [../README.md](../README.md).
+
+Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a phone (through the desktop), or as a plain web page (editing and export only).
+
+## Projets and Bibliothèque: G-code programs without writing G-code
+
+- Group templates ("modèles") in projects; keep reusable ones in a global library ("Bibliothèque") and copy them into a project.
+- Create, rename, delete projects and templates; notes per project.
+- Build a program as a chain of blocks:
+  - **Départ**: start of the program, safe Z.
+  - **Grille de trous**: a rectangle of bed holes, all or perimeter only, drilled in serpentine order.
+  - **Points**: a free list of X Y points.
+  - **Perçage / Pointage**: drill or spot the points, with pecks and dwell.
+  - **Broche**: spindle on / off and speed.
+  - **Déplacement**: move to a position.
+  - **Pause**: stop with a message shown full screen until confirmed.
+  - **Palpage Z**: stops the spindle, waits for the probe plate, probes, sets Z0, waits for the plate to be removed.
+  - **Home machine**: homing inside a program, work origin kept.
+  - **Équerre / gabarit**: go to a fixture and make its corner (or its own zero) X0 Y0.
+  - **Origine grille**: set the work origin on a bed hole plus a fixture, then go there.
+- Launch parameters ("params") and formulas in any block field: one template serves several sizes, values asked at launch.
+- Live result while editing: generated G-code, 2D preview with the current machine position, errors and warnings (missing spindle, unreachable block, drilling after a pause without restart, retract too high…).
+- Click a block: its G-code lines and its part of the preview are highlighted.
+- Every number field has ▲ / ▼ buttons and arrow-key steps (Shift ×10).
+- Export the program as a `.nc` file.
+- Export a project to a file and import it on another computer (same project is replaced, a new one is added).
+- Machine options per project, overriding the global ones.
+
+## Machine: drive the router
+
+**Connection**
+- Pick the port and baud rate, connect, disconnect; status bar with the machine state everywhere in the app.
+- "Autoriser un port USB…" in Chrome / Edge.
+
+**Position**
+- Large position readout, switchable between work position and position since the last homing.
+- Click a work coordinate to type its value: the current position takes that value.
+- Zero an axis or all axes ("Zéro pièce"); go back to the work zero.
+- "Aller à": type X / Y / Z work coordinates and rapid there after confirmation, Z lifted first.
+
+**Moving**
+- Jog buttons for X, Y, Z: by steps (choice of step sizes) or continuous while held; cancel jog; jog speeds set in Réglages.
+- Homing ("Origine machine"), Z probe ("Palpage Z") on a plate of known thickness.
+- "Effacer l'alarme": get out of a limit-switch alarm and jog off the switch; the panel shows which switches are pressed.
+
+**Bed grid**
+- The app learns the machine home and its corner from the machine on connect, and from each real homing.
+- "Le trou 1·1 est ici": teach the first bed hole from the current spindle position.
+- "Origine depuis la grille": give hole X, hole Y and a fixture; the work origin is set there and the machine goes to it.
+
+**Programme: run a job**
+- Choose what to run: a project template, a library template (with its parameters), a Prépa pointing, or an imported .nc file.
+- Preview before running: G-code, 2D / 3D path, estimated time, alerts to confirm.
+- Start, pause / resume, stop. Progress on the G-code and on the 3D view: machined part coloured, tool drawn at the machine position.
+- Program pauses (tool change, probe plate, message) shown full screen; Enter resumes.
+- "Reprendre à partir d'ici…": restart a program part way after a broken tool, a stop or a power cut. Drag the 3D timeline to the restart point (marks for tool changes and pauses, elapsed / remaining time); the app shows the tool to mount and the warnings, then approaches safely and continues.
+- Prépa job: "Aller au 0 0 du travail" puts X0 Y0 on the stock corner in one click; the CAM .nc files attached to the job are run from the same panel.
+- Leaving the page or quitting the app during a job is blocked or explained; on desktop the job keeps running if the phone or the window drops.
+
+**Options and console**
+- Machine options on the control screen: stop the spindle when a job is paused, keep the current Z on XY moves. Each falls back to the project, then to Réglages.
+- Console of lines sent and received, with a field to send a command.
+
+## Pointages: programs coming from Prépa CNC
+
+- Import the program file exported by Prépa: listed with its stock, thickness, screws and reference hole.
+- Open a pointing in the block editor to adapt it.
+- Re-import after a change in Prépa: an untouched copy is replaced silently; an edited one asks "Garder ma version / Remplacer / Garder les deux".
+- Other program files go to the library.
+
+## Fichiers .nc: G-code from CAM (Fusion 360 "Grbl" post)
+
+- Import several files at once; a file with the same name is replaced; delete.
+- For each file: tools, number of lines, estimated time, cut zone.
+- Checks before running: codes that would move the work origin set by hand (G10, G92, G55 to G59), G28 / G30, G53, inches, codes GRBL refuses (M6, canned cycles…), tool change without pause, plunge without spindle.
+- A Fusion setup sheet imported alongside gives the tool diameters to the operation files.
+- 3D view of rapids and cuts with a simulation slider, orthographic by default.
+- Files stay on the device; the phone has its own list.
+
+## Clavier: run the machine from a keyboard or a USB keypad
+
+- Any key (by physical position, AZERTY-safe) can be bound to: jog, jog step, step / continuous, cancel jog, homing, unlock, Z probe, pause / resume, stop, zero, set a work coordinate, go to the work zero, go to a position, go to a bed hole, run a given template, pick a template, run a given program, pick a program, step-by-step project, go to the job 0 0, origin from the grid.
+- Dangerous actions ask for a second press on a full-screen overlay; stop and pause never ask; keys are ignored while typing in a field.
+- "Choisir un modèle": list of every template, arrows, Enter, type the parameters, Enter to run.
+- "Projet pas à pas": pick a project and a template; each block runs as its own job, shown full screen with its G-code; Enter for the next block, Escape stops with the spindle off.
+- "Origine depuis la grille": type hole X, Enter, hole Y, Enter, pick the fixture, Enter.
+- A short on-screen display confirms each key action.
+
+## Personnalisation: your keyboard
+
+- Drawing of the keyboard with every bound key.
+- Bind by pressing a key; edit or remove a binding from the key or from the shortcut table; identify mode shows which key was pressed without moving the machine.
+- Drag a key onto another to swap their actions, colours and texts.
+- Key faces: icon or text, globally or per key; custom text.
+- Colours: a palette of swatches, automatic colour per action, accent colour of the app.
+- Print one sticker per bound key at the chosen size (10 mm by default).
+
+## Réglages
+
+- **Grille du plateau**: hole pitch in X and Y, first index, home corner (read from the machine or picked on a square), "Grille depuis le home machine".
+- **Équerres** (fixtures): add, rename, delete; offset from the hole; optional own zero.
+- **Sens des axes**: read the machine settings and invert an axis with one checkbox, homing kept consistent.
+- **Jog et liaison**: jog speeds, step sizes, baud rate.
+- **Palpage Z**: plate thickness, slow and fast feed, retract.
+- **Comportement machine**: the global machine options.
+- **Données**: export and import all the data.
+
+## Accès téléphone
+
+- On the desktop app: "Démarrer" shows a QR code; scan it and the phone becomes a pendant for the same machine (wifi, or USB tethering).
+- Access protected by a token in the address; "Arrêter" closes it.
+
+## Simulator (development)
+
+- `?sim` gives a simulated GRBL machine: speed ×1 to ×100 and injected faults (limit switch, soft limit, error on the next line, probe without contact, power cut).
+
+## Where the code is
+
+`src/features/<screen>/` per screen (`projects`, `library`, `editor`, `machine`, `pointings`, `ncfiles`, `keyboard`, `personalize`, `settings`, `phone`), `src/shared/` for the machine link and viewers, one test file per feature in `test/`. Logic without UI: [`@toolbox/cnc-core`](../core/FEATURES.md).

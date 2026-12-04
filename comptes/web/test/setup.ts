@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 import { renderCounts } from '../src/shared/lib/renderCount';
 
@@ -18,4 +18,5 @@ beforeEach(() => {
   history.replaceState(null, '', '/');
   renderCounts.clear();
 });
+configure({ asyncUtilTimeout: 10000 });
 afterEach(cleanup);

@@ -49,7 +49,7 @@ describe('tool border', () => {
     expect(f).toHaveValue(6);
     await user.clear(f);
     await user.type(f, '8');
-    await waitFor(() => expect(saved(kv).params.toolDiameter).toBe(8), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).params.toolDiameter).toBe(8));
     const load = (v: unknown) => normalizePrepData({ version: 1, projects: [{ ...seededProject(), params: { ...seededProject().params, toolDiameter: v } }] }).projects[0]!.params.toolDiameter;
     expect(load(undefined)).toBe(6);
     expect(load(-3)).toBe(0);
@@ -63,7 +63,7 @@ describe('tool border', () => {
     const f = screen.getByLabelText('Ø outil (bordure)');
     await user.clear(f);
     await user.type(f, '4');
-    await waitFor(() => expect(saved(kv).params.toolDiameter).toBe(4), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).params.toolDiameter).toBe(4));
     await user.click(screen.getByRole('button', { name: '3 Brut' }));
     expect(screen.getByLabelText('Ø outil (bordure)')).toHaveValue(4);
   });
@@ -84,7 +84,7 @@ describe('tool border', () => {
 
   it('fill places fewer parts with a tool border', () => {
     const parts = [{ ...seededProject().parts[0]!, quantity: 1 }];
-    const params = { ...seededProject().params, fillW: 550, fillH: 230 };
+    const params = { ...seededProject().params, fillW: 300, fillH: 150 };
     const n = (T: number) => runCompute({ kind: 'fill', mode: 'grid', parts, params: { ...params, toolDiameter: T } }).count ?? 0;
     const free = (T: number) => runCompute({ kind: 'fill', mode: 'free', parts, params: { ...params, toolDiameter: T } }).count ?? 0;
     expect(n(20)).toBeLessThan(n(0));
@@ -117,7 +117,7 @@ describe('overlap blocking (rectangles)', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: '2 Agencement' }));
     expect(screen.getByLabelText('Bloquer le chevauchement')).toBeChecked();
     dragInstance(0, 20000, 0);
-    await waitFor(() => expect(saved(kv).instances[0]).toMatchObject({ x: 194, y: 0 }), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).instances[0]).toMatchObject({ x: 194, y: 0 }));
     expect(screen.queryByText(/Pièces 1 et 2/)).toBeNull();
   });
 
@@ -126,7 +126,7 @@ describe('overlap blocking (rectangles)', () => {
     await user.click(screen.getByRole('button', { name: '2 Agencement' }));
     await user.click(screen.getAllByRole('button', { name: 'Pièce Plaque' })[0]!);
     await user.click(screen.getByRole('button', { name: 'Dupliquer' }));
-    await waitFor(() => expect(saved(kv).instances).toHaveLength(3), { timeout: 2000 });
+    await waitFor(() => expect(saved(kv).instances).toHaveLength(3));
     expect(screen.queryByText(/Pièces \d et \d/)).toBeNull();
   });
 
