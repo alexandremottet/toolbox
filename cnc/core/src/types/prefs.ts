@@ -72,10 +72,15 @@ export interface MachineOptions {
   keepZ: boolean;
 }
 
+/** How machine coordinates are shown: GRBL's raw MPos, or counted from the home. */
+export type MachineCoords = 'grbl' | 'home';
+
 export interface MachineSettings {
   grid: GridSettings;
   /** MPos of the homing position, kept across sessions; grid 'home' reference. */
   machineHome?: MachineHome;
+  /** Display only: no command or stored value depends on it. */
+  machineCoords: MachineCoords;
   fixtures: Fixture[];
   probe: ProbeSettings;
   jog: JogSettings;
@@ -123,6 +128,8 @@ export type KeyAction =
   | { kind: 'runProgram'; fileId: Id; name: string }
   /** List every imported .nc file, pick one with the arrows and launch it. */
   | { kind: 'pickProgram' }
+  /** List every template then every imported .nc file; a template goes through param entry, a program through the confirmation. */
+  | { kind: 'pickAny' }
   /** Pick a project then a template, and run it block by block, Enter between blocks. */
   | { kind: 'stepProject' }
   /** projectId null = global library template, or the pointings when scope is 'pointings'. */

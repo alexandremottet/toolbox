@@ -1,0 +1,25 @@
+import { useEffect, useState } from 'react';
+import type { JobInfo } from '@toolbox/cnc-core';
+
+/** "4:07" or "1:02:09": whole seconds, since a stopwatch needs more than formatDuration's minutes. */
+export function formatStopwatch(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(h ? 2 : 1, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/** Run time of a job from the hub's clock: live while active, frozen once ended; null without `startedAt`. */
+export function useJobElapsed(job: Pick<JobInfo, 'state' | 'startedAt' | 'endedAt'>): number | null {
+  const [now, setNow] = useState(() => Date.now());
+  const ticking = job.startedAt !== undefined && job.endedAt === undefined && (job.state === 'running' || job.state === 'paused');
+  useEffect(() => {
+    if (!ticking) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [ticking]);
+  if (job.startedAt === undefined) return null;
+  return (job.endedAt ?? now) - job.startedAt;
+}

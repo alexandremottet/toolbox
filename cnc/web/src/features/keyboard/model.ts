@@ -2,6 +2,8 @@ import type { KeyBinding, Template, TemplateParam } from '@toolbox/cnc-core';
 
 export const CONFIRM_MS = 5000;
 export const HUD_MS = 900;
+/** Window for the second Escape that cancels what the machine is doing. */
+export const ESCAPE_MS = 1500;
 export const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
 
 export const editable = (t: EventTarget | null) => {

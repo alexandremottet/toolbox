@@ -11,36 +11,29 @@ import {
   templateGroup,
   paramValues,
   matchBinding,
-  stepGcode,
   workOriginFromGrid,
-  type CncData,
   type KeyAction,
   type KeyBinding,
-  type Project,
   type Template,
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
 import { programRefs, useNc } from '../../shared/nc';
-import { isKeyCapturing, runBlocker, useMachine, useRunAction } from '../../shared/machine';
-import { buildStepRun, StepRunOverlay, type StepRun } from './StepRun';
-import {
-  CONFIRM_MS,
-  HUD_MS,
-  MODIFIERS,
-  editable,
-  inRange,
-  lineCount,
-  type Entry,
-  type GridEntry,
-  type Pending,
-  type Picker,
-} from './model';
+import { isKeyCapturing, useMachine, useRunAction } from '../../shared/machine';
+import { StepRunOverlay, type StepRun } from './StepRun';
+import { CONFIRM_MS, HUD_MS, MODIFIERS, editable, lineCount, type Entry, type GridEntry, type Pending, type Picker } from './model';
 import { PickerOverlay } from './PickerOverlay';
 import { GridOverlay } from './GridOverlay';
 import { EntryOverlay } from './EntryOverlay';
 import { ConfirmOverlay } from './ConfirmOverlay';
 import { PauseOverlay } from './PauseOverlay';
 import { Hud } from './Hud';
+import type { KeyCtx } from './ctx';
+import { useEscapeCancel } from './escape';
+import { entryKeyHandler } from './entryKeys';
+import { gridKeyHandler } from './gridKeys';
+import { pickerKeyHandler, pickProject } from './pickerKeys';
+import { stepKeyHandler } from './stepKeys';
+
 
 /** Global keyboard shortcuts: executes bound actions, HUD feedback and big confirmation overlay. */
 export function KeyboardShortcuts() {
@@ -104,6 +97,7 @@ export function KeyboardShortcuts() {
   };
 
   const say = (text: string) => setHud((h) => ({ text, n: (h?.n ?? 0) + 1 }));
+  const escapeCancel = useEscapeCancel(live, say);
 
   useEffect(() => {
     if (!hud) return;
@@ -174,98 +168,6 @@ export function KeyboardShortcuts() {
       });
       return true;
     };
-
-    const launch = (en: Entry) => {
-      const { m, data } = live.current;
-      const r = compile(en.template.graph, data.settings, { params: en.params, values: en.vals });
-      if (r.errors.length) return 'Erreurs de compilation : lancement refusé';
-      const blocked = runBlocker(m);
-      if (blocked) return blocked;
-      m.setRunValues(en.template.id, en.vals);
-      m.send({ t: 'job.start', name: en.template.name, gcode: r.gcode });
-      say(`Lancement : ${en.template.name}`);
-      return null;
-    };
-
-    const onEntryKey = (e: KeyboardEvent, en: Entry) => {
-      const { data } = live.current;
-      if (e.key === 'Escape') return setEntry(null);
-      if (en.stage === 'summary') {
-        if (e.repeat) return;
-        if (e.key === 'Enter' || matchBinding(data.settings.keymap, e)?.id === en.binding.id) {
-          if (en.mode === 'step') {
-            const r = buildStepRun(en.template, en.where, data.settings, en.params, en.vals);
-            if (typeof r === 'string') return setEntry({ ...en, error: r });
-            live.current.m.setRunValues(en.template.id, en.vals);
-            setEntry(null);
-            return setStep(r);
-          }
-          const err = launch(en);
-          return setEntry(err ? { ...en, error: err } : null);
-        }
-        if ((e.key === 'Backspace' || e.key === 'ArrowUp') && en.params.length > 0)
-          return setEntry({ ...en, stage: 'input', idx: en.params.length - 1, buf: '', error: undefined });
-        return;
-      }
-      const go = (idx: number) => setEntry({ ...en, idx: (idx + en.params.length) % en.params.length, buf: '', error: undefined });
-      const p = en.params[en.idx]!;
-      if (/^[0-9]$/.test(e.key)) return setEntry({ ...en, buf: en.buf + e.key, error: undefined });
-      if (e.key === 'Backspace') return setEntry({ ...en, buf: en.buf.slice(0, -1), error: undefined });
-      if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) return go(en.idx + 1);
-      if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) return go(en.idx - 1);
-      if (e.key === 'Enter') {
-        if (e.repeat) return;
-        let vals = en.vals;
-        if (en.buf !== '') {
-          const n = Number(en.buf);
-          if (!Number.isFinite(n)) return setEntry({ ...en, error: 'Valeur invalide' });
-          if (!inRange(p, n)) return setEntry({ ...en, error: `Hors plage (${p.min ?? '…'} à ${p.max ?? '…'})` });
-          vals = { ...vals, [p.key]: n };
-        }
-        const last = en.idx >= en.params.length - 1;
-        setEntry({ ...en, vals, buf: '', error: undefined, idx: last ? en.idx : en.idx + 1, stage: last ? 'summary' : 'input' });
-      }
-    };
-
-    const applyGrid = async (g: GridEntry) => {
-      const { data, exec } = live.current;
-      const fixtureId = data.settings.fixtures[g.fix - 1]?.id ?? null;
-      const r = await exec({ kind: 'gridHole', i: g.i, j: g.j, fixtureId, mode: 'both' });
-      if (!r.ok) return r.text;
-      lastGrid.current = { i: g.i, j: g.j, fixtureId };
-      say(`Origine trou ${g.i}·${g.j} — déplacement`);
-      return null;
-    };
-
-    const onGridKey = (e: KeyboardEvent, g: GridEntry) => {
-      const { data } = live.current;
-      if (e.key === 'Escape') return setGrid(null);
-      if (g.stage === 'fixture') {
-        const n = data.settings.fixtures.length + 1;
-        if (e.key === 'ArrowDown') return setGrid({ ...g, fix: (g.fix + 1) % n, error: undefined });
-        if (e.key === 'ArrowUp') return setGrid({ ...g, fix: (g.fix - 1 + n) % n, error: undefined });
-        if (e.key === 'Backspace') return setGrid({ ...g, stage: 'y', buf: '', error: undefined });
-        if (e.key === 'Enter' && !e.repeat) {
-          return void applyGrid(g).then((err) => setGrid(err ? { ...g, error: err } : null));
-        }
-        return;
-      }
-      if (/^[0-9]$/.test(e.key)) return setGrid({ ...g, buf: g.buf + e.key, error: undefined });
-      if (e.key === 'Backspace') {
-        if (g.buf !== '') return setGrid({ ...g, buf: g.buf.slice(0, -1), error: undefined });
-        if (g.stage === 'y') return setGrid({ ...g, stage: 'x', error: undefined });
-        return;
-      }
-      if (e.key === 'Enter' && !e.repeat) {
-        const v = g.buf === '' ? (g.stage === 'x' ? g.i : g.j) : Number(g.buf);
-        return setGrid(
-          g.stage === 'x'
-            ? { ...g, i: v, stage: 'y', buf: '', error: undefined }
-            : { ...g, j: v, stage: 'fixture', buf: '', error: undefined },
-        );
-      }
-    };
-
     /** Param entry for a template; with no params it opens straight on the summary. */
     const openEntry = (binding: KeyBinding, template: Template, where: string, mode: Entry['mode'] = 'run') => {
       const { m } = live.current;
@@ -283,63 +185,11 @@ export function KeyboardShortcuts() {
       });
     };
 
-    const onPickerKey = (e: KeyboardEvent, p: Picker) => {
-      if (e.key === 'Escape') return setPicker(null);
-      const n = p.items.length;
-      if (e.key === 'ArrowDown') return setPicker({ ...p, idx: (p.idx + 1) % n });
-      if (e.key === 'ArrowUp') return setPicker({ ...p, idx: (p.idx - 1 + n) % n });
-      if (e.key === 'Enter' && !e.repeat) {
-        setPicker(null);
-        p.pick(p.idx);
-      }
-    };
-
-    const pickProject = (b: KeyBinding, data: CncData) => {
-      if (!data.projects.length) return say('Aucun projet');
-      const chooseTemplate = (project: Project) => {
-        if (!project.templates.length) return say('Projet sans modèle');
-        if (project.templates.length === 1) return openEntry(b, project.templates[0]!, project.name, 'step');
-        setPicker({
-          title: `Modèle de « ${project.name} »`,
-          items: project.templates.map((t) => ({ id: t.id, label: t.name, sub: `${t.graph.nodes.length} blocs` })),
-          idx: 0,
-          pick: (k) => openEntry(b, project.templates[k]!, project.name, 'step'),
-        });
-      };
-      setPicker({
-        title: 'Projet pas à pas',
-        items: data.projects.map((p) => ({
-          id: p.id,
-          label: p.name,
-          sub: `${p.templates.length} modèle${p.templates.length > 1 ? 's' : ''}`,
-        })),
-        idx: 0,
-        pick: (k) => chooseTemplate(data.projects[k]!),
-      });
-    };
-
-    const onStepKey = (e: KeyboardEvent, r: StepRun) => {
-      const { m, data } = live.current;
-      const b = matchBinding(data.settings.keymap, e);
-      if (e.key === 'Escape' || b?.action.kind === 'stop') {
-        if (r.phase === 'running') {
-          m.send({ t: 'job.stop' });
-          return say('Arrêt du programme');
-        }
-        return leaveStep();
-      }
-      if (b?.action.kind === 'holdResume') return run(b.action);
-      if (e.key !== 'Enter' || e.repeat) return;
-      if (r.phase === 'done') return setStep(null);
-      if (r.phase !== 'ready') return;
-      const step = r.steps[r.idx]!;
-      if (!step.lines.length) return setStep({ ...r, idx: r.idx + 1, error: undefined });
-      const blocked = runBlocker(m);
-      if (blocked) return setStep({ ...r, error: blocked });
-      const jobName = `${r.template.name} · ${r.idx + 1}/${r.steps.length} ${step.title}`;
-      setStep({ ...r, phase: 'running', jobName, before: m.job, error: undefined });
-      m.send({ t: 'job.start', name: jobName, gcode: stepGcode(step) });
-    };
+    const ctx: KeyCtx = { live, say, setEntry, setGrid, setPicker, setStep, setPending, run, openEntry, leaveStep };
+    const onEntryKey = entryKeyHandler(ctx);
+    const onGridKey = gridKeyHandler(ctx, lastGrid);
+    const onPickerKey = pickerKeyHandler(ctx);
+    const onStepKey = stepKeyHandler(ctx);
 
     const onKey = (e: KeyboardEvent) => {
       if (editable(e.target) || isKeyCapturing()) return;
@@ -378,11 +228,12 @@ export function KeyboardShortcuts() {
         if (b && b.id === pending.binding.id) run(pending.binding.action);
         return;
       }
+      if (e.code === 'Escape' && escapeCancel(e)) return;
       const b = matchBinding(data.settings.keymap, e);
       if (!b) return;
       e.preventDefault();
       if (e.repeat) return;
-      if (b.action.kind === 'stepProject') return ready(b.action) && pickProject(b, data);
+      if (b.action.kind === 'stepProject') return ready(b.action) && pickProject(ctx, b, data);
       if (openList(b)) return;
       if (b.action.kind === 'runTemplate') {
         const t = findTemplate(data, b.action.projectId, b.action.templateId, b.action.scope);

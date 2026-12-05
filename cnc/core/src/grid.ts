@@ -1,6 +1,6 @@
 // Bed hole grid math and work-origin commands.
 import { formatNumber as f } from './format';
-import type { GridSettings, HomeCorner, MachineSettings, PointingMeta, Vec2 } from './types';
+import type { GridSettings, MachineCoords, HomeCorner, MachineSettings, PointingMeta, Vec2 } from './types';
 
 /** Machine XY (MPos) of hole (i, j), indices counted from `indexBase`; `home` is used by the 'home' reference. */
 export function holeMachinePos(grid: GridSettings, i: number, j: number, home: Vec2 = { x: 0, y: 0 }): Vec2 {
@@ -85,7 +85,9 @@ export function setWorkOriginXYCommands(pos: Vec2): string[] {
 
 /** Current position takes these work coordinates. */
 export function setHereCommands(values: Partial<Record<'x' | 'y' | 'z', number>>): string[] {
-  const words = (['x', 'y', 'z'] as const).filter((a) => values[a] !== undefined && Number.isFinite(values[a])).map((a) => `${a.toUpperCase()}${f(values[a]!)}`);
+  const words = (['x', 'y', 'z'] as const)
+    .filter((a) => values[a] !== undefined && Number.isFinite(values[a]))
+    .map((a) => `${a.toUpperCase()}${f(values[a]!)}`);
   return words.length ? [`G10 L20 P1 ${words.join(' ')}`] : [];
 }
 
@@ -136,4 +138,10 @@ export function jobCornerOffset(meta: JobMeta): Vec2 {
 export function jobWorkZeroCommands(meta: JobMeta, opts: MoveOptions = {}): string[] {
   const o = jobCornerOffset(meta);
   return [...gotoWorkCommands({ x: o.x, y: o.y }, opts), ...zeroHereCommands(['x', 'y'])];
+}
+
+/** MPos of one axis as printed to the user; 'home' counts from the home (undefined when that axis's home is unknown). Display only. */
+export function machineCoordDisplay(mpos: number, home: number | undefined, mode: MachineCoords): number | undefined {
+  if (mode === 'grbl') return mpos;
+  return home === undefined ? undefined : mpos - home;
 }

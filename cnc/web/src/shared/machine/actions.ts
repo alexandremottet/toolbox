@@ -146,6 +146,7 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
       }
       case 'pickTemplate':
       case 'pickProgram':
+      case 'pickAny':
       case 'stepProject':
       case 'gridOrigin':
         return done('');

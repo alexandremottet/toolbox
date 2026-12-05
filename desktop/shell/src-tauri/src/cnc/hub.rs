@@ -76,6 +76,7 @@ impl Shared {
             return None;
         }
         self.job.state = state;
+        self.job.ended_at = Some(now_ms());
         self.job.error = error;
         self.job_lines.clear();
         self.job_dirty = false;
@@ -224,7 +225,9 @@ impl Hub {
             } else {
                 let total = lines.len() as u64;
                 let state = if total == 0 { JobState::Done } else { JobState::Running };
-                s.job = JobInfo { state, name, acked: 0, total, start_line, preamble, error: None };
+                let started_at = now_ms();
+                let ended_at = (total == 0).then_some(started_at);
+                s.job = JobInfo { state, name, acked: 0, total, start_line, preamble, started_at: Some(started_at), ended_at, error: None };
                 s.job_lines = lines;
                 s.job_next = 0;
                 s.job_dirty = false;
@@ -427,6 +430,7 @@ impl Hub {
                 s.job.acked += 1;
                 if s.job.acked >= s.job.total {
                     s.job.state = JobState::Done;
+                    s.job.ended_at = Some(now_ms());
                     s.job_lines.clear();
                     s.job_dirty = false;
                     Some(HubMsg::Job { job: s.job.clone() })
@@ -461,6 +465,11 @@ impl Hub {
             self.emit_opt(msg);
         }
     }
+}
+
+/// Wall-clock epoch milliseconds, the clock of `JobInfo.startedAt` / `endedAt`.
+fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
 fn spawn(name: &str, f: impl FnOnce() + Send + 'static) {
@@ -551,6 +560,7 @@ mod tests {
         hub.submit(ClientMsg::JobStart { name: "a".into(), gcode: "G21 ; mm\n\nG0 X1\nG0 X2\n".into(), start_line: Some(7), preamble: Some(1) });
         let job = wait_job(&hub, |j| !j.state.active() && j.total > 0);
         assert_eq!((job.state, job.acked, job.total, job.start_line, job.preamble), (JobState::Done, 3, 3, Some(7), Some(1)));
+        assert!(job.started_at.is_some_and(|s| job.ended_at.is_some_and(|e| e >= s)));
         assert!(hub.snapshot().connected);
 
         hub.submit(ClientMsg::JobStart { name: "b".into(), gcode: "G0\nBAD\nG1".into(), start_line: None, preamble: None });
@@ -582,6 +592,7 @@ mod tests {
         hub.submit(ClientMsg::JobStop);
         let job = hub.snapshot().job;
         assert_eq!(job.state, JobState::Stopped);
+        assert!(job.started_at.is_some() && job.ended_at.is_some());
         assert!(job.acked < job.total);
     }
 }

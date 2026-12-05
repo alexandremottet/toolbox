@@ -108,6 +108,18 @@ export function invertAxisCommands(axis: Axis, dirMask: number, homingMask: numb
   return [`$3=${dirMask ^ b}`, `$23=${homingMask ^ b}`, '$$'];
 }
 
+/** French message when the homing speeds ($25 seek, $24 feed) cannot be saved, else undefined. */
+export function homingSpeedError(seek: number, feed: number): string | undefined {
+  if (!Number.isFinite(seek) || !Number.isFinite(feed) || seek <= 0 || feed <= 0) return 'Les vitesses doivent être des nombres positifs.';
+  if (feed > seek) return 'L’approche (lente) ne peut pas dépasser la recherche (rapide).';
+  return undefined;
+}
+
+/** Sets the homing seek ($25) and feed ($24) in mm/min, then re-reads. */
+export function homingSpeedCommands(seek: number, feed: number): string[] {
+  return [`$25=${seek}`, `$24=${feed}`, '$$'];
+}
+
 const AXES: readonly Axis[] = ['x', 'y', 'z'];
 
 /** Axes whose limit switch is pressed, from a status `Pn:` field. */

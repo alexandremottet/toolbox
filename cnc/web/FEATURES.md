@@ -36,6 +36,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 
 **Position**
 - Large position readout, switchable between work position and position since the last homing.
+- Setting "Coordonnées machine" (Réglages): the machine column shows GRBL's raw MPos (negative) or the position since the home (0 0 at the home, positive away from it, "—" while the home is unknown); "Voir depuis home" is hidden in that mode. Display only: commands and the grid never change.
 - Click a work coordinate to type its value: the current position takes that value.
 - Zero an axis or all axes ("Zéro pièce"); go back to the work zero.
 - "Aller à": type X / Y / Z work coordinates and rapid there after confirmation, Z lifted first.
@@ -57,6 +58,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - Program pauses (tool change, probe plate, message) shown full screen; Enter resumes.
 - "Reprendre à partir d'ici…": restart a program part way after a broken tool, a stop or a power cut. Drag the 3D timeline to the restart point (marks for tool changes and pauses, elapsed / remaining time); the app shows the tool to mount and the warnings, then approaches safely and continues.
 - Prépa job: "Aller au 0 0 du travail" puts X0 Y0 on the stock corner in one click; the CAM .nc files attached to the job are run from the same panel.
+- Stopwatch of the run in the progress line: live while the job runs or is paused, frozen once it is done, stopped or in error, until another job starts. Times come from the hub (`startedAt` / `endedAt`), so a reload or a phone joining mid-job shows the right value; nothing is shown when an older hub sends none.
 - Leaving the page or quitting the app during a job is blocked or explained; on desktop the job keeps running if the phone or the window drops.
 
 **Options and console**
@@ -81,9 +83,11 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 
 ## Clavier: run the machine from a keyboard or a USB keypad
 
-- Any key (by physical position, AZERTY-safe) can be bound to: jog, jog step, step / continuous, cancel jog, homing, unlock, Z probe, pause / resume, stop, zero, set a work coordinate, go to the work zero, go to a position, go to a bed hole, run a given template, pick a template, run a given program, pick a program, step-by-step project, go to the job 0 0, origin from the grid.
+- Any key (by physical position, AZERTY-safe) can be bound to: jog, jog step, step / continuous, cancel jog, homing, unlock, Z probe, pause / resume, stop, zero, set a work coordinate, go to the work zero, go to a position, go to a bed hole, run a given template, pick a template, run a given program, pick a program, pick a template or a program from one list, step-by-step project, go to the job 0 0, origin from the grid.
 - Dangerous actions ask for a second press on a full-screen overlay; stop and pause never ask; keys are ignored while typing in a field.
 - "Choisir un modèle": list of every template, arrows, Enter, type the parameters, Enter to run.
+- "Choisir un modèle ou un programme": one list with every template then every imported .nc program, each row marked "Modèle" or "Programme"; a template goes through the parameters, a program through the confirmation. It can have a key of its own; the two separate lists stay available on their own keys.
+- Double Échap cancels the command in progress, without any binding: the first press shows "Échap encore pour annuler" (only when something can be cancelled), a second press within 1.5 s cancels. Jog: jog cancel. Origin search ($H): soft reset, the machine ends in alarm and needs "Effacer l’alarme". Program running or paused: stop. Manual move (go to, grid hole, probe): feed hold, then a reset once the machine has stopped, so the position is kept. Idle: nothing. With a list, confirmation or entry open, Échap only closes it. An Échap bound to anything but "Arrêt" keeps its own action and has no double press; with the default "Arrêt" on Échap, a jog or a program stops on the first press as before, and the double press adds the origin search and the manual move.
 - "Projet pas à pas": pick a project and a template; each block runs as its own job, shown full screen with its G-code; Enter for the next block, Escape stops with the spindle off.
 - "Origine depuis la grille": type hole X, Enter, hole Y, Enter, pick the fixture, Enter.
 - A short on-screen display confirms each key action.
@@ -102,6 +106,8 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - **Grille du plateau**: hole pitch in X and Y, first index, home corner (read from the machine or picked on a square), "Grille depuis le home machine".
 - **Équerres** (fixtures): add, rename, delete; offset from the hole; optional own zero.
 - **Sens des axes**: read the machine settings and invert an axis with one checkbox, homing kept consistent.
+- **Vitesses de prise d’origine**: read and change the homing seek ($25, fast) and feed ($24, slow) speeds saved in the machine; the field shows the value read back; a slow speed above the fast one is refused.
+- **Coordonnées machine** (in the grid section): GRBL (negative) or from the home.
 - **Jog et liaison**: jog speeds, step sizes, baud rate.
 - **Palpage Z**: plate thickness, slow and fast feed, retract.
 - **Comportement machine**: the global machine options.

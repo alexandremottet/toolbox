@@ -122,4 +122,21 @@ describe('machine panel', () => {
     await user.click(await screen.findByRole('button', { name: 'Machine' }));
     expect(await screen.findByRole('button', { name: 'Jog X+' })).toBeDisabled();
   });
+
+  it('counts machine coordinates from the home when the setting asks for it', async () => {
+    const user = userEvent.setup();
+    const { link, emit } = fakeLink();
+    render(<App link={link} />);
+    await user.click(await screen.findByRole('button', { name: 'Réglages' }));
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Coordonnées machine' }), 'home');
+    await user.click(screen.getByRole('button', { name: 'Machine' }));
+    await screen.findByText('Idle');
+    expect(screen.getByText('Machine (depuis home)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Voir depuis home' })).not.toBeInTheDocument();
+    act(() => emit({ t: 'status', raw: '<Home|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:-300.000,-200.000,-1.000|FS:0,0>' }));
+    act(() => emit({ t: 'status', raw: '<Idle|MPos:-290.000,-195.500,-1.000|FS:0,0>' }));
+    expect(await screen.findByText('10.000')).toBeInTheDocument();
+    expect(screen.getByText('4.500')).toBeInTheDocument();
+  });
 });

@@ -25,6 +25,7 @@ export function defaultSettings(): MachineSettings {
     jog: { steps: [0.1, 1, 10, 50], feedXY: 2000, feedZ: 500, continuous: false },
     safeZ: 5,
     baud: 115200,
+    machineCoords: 'grbl',
     keymap: defaultKeymap(),
     options: defaultOptions(),
   };

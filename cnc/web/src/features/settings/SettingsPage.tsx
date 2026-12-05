@@ -7,6 +7,7 @@ import { MachineOptionRows } from '../../shared/ui/MachineOptionRows';
 import { NumberInput } from '@toolbox/cnc-editor';
 import { useMachine } from '../../shared/machine';
 import { GrblAxes } from './GrblAxes';
+import { GrblHoming } from './GrblHoming';
 import { HomeCornerPicker } from './HomeCornerPicker';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -40,7 +41,8 @@ export function SettingsPage() {
   const homeText = s.machineHome
     ? `MPos X${s.machineHome.x} Y${s.machineHome.y}, ${s.machineHome.measured ? 'mesuré au dernier $H' : 'calculé depuis les réglages GRBL'}`
     : 'lu automatiquement à la connexion de la machine';
-  const fixture = (id: string, patch: Partial<Fixture>) => set((x) => ({ ...x, fixtures: x.fixtures.map((f) => (f.id === id ? { ...f, ...patch } : f)) }));
+  const fixture = (id: string, patch: Partial<Fixture>) =>
+    set((x) => ({ ...x, fixtures: x.fixtures.map((f) => (f.id === id ? { ...f, ...patch } : f)) }));
 
   const importFile = async (f: File) => {
     try {
@@ -58,18 +60,50 @@ export function SettingsPage() {
         <Num label="Pas X" value={s.grid.pitchX} step={0.1} onChange={(n) => grid({ pitchX: n })} />
         <Num label="Pas Y" value={s.grid.pitchY} step={0.1} onChange={(n) => grid({ pitchY: n })} />
         <Row label="Grille depuis le home machine">
-          <input type="checkbox" aria-label="Grille depuis le home machine" checked={home} onChange={(e) => grid({ reference: e.target.checked ? 'home' : 'mpos' })} />
+          <input
+            type="checkbox"
+            aria-label="Grille depuis le home machine"
+            checked={home}
+            onChange={(e) => grid({ reference: e.target.checked ? 'home' : 'mpos' })}
+          />
         </Row>
         <p className="-mt-2 text-xs text-c-muted">
           {s.grid.reference === 'home'
             ? `Trous mesurés depuis le home machine (${homeText}), quelle que soit l’origine pièce G54.`
             : 'Origine en coordonnées machine brutes.'}
         </p>
+        <Row label="Coordonnées machine">
+          <select
+            className="tfield"
+            aria-label="Coordonnées machine"
+            value={s.machineCoords}
+            onChange={(e) => set((x) => ({ ...x, machineCoords: e.target.value as MachineSettings['machineCoords'] }))}
+          >
+            <option value="grbl">GRBL (négatives)</option>
+            <option value="home">Depuis le home (0 0 au home)</option>
+          </select>
+        </Row>
+        <p className="-mt-2 text-xs text-c-muted">Affichage seulement : les commandes et la grille ne changent pas.</p>
         <HomeCornerPicker grid={s.grid} onChange={grid} />
-        <Num label={home ? 'Distance home → 1er trou X' : 'Origine X (MPos)'} value={s.grid.originX} step={0.1} onChange={(n) => grid({ originX: n })} />
-        <Num label={home ? 'Distance home → 1er trou Y' : 'Origine Y (MPos)'} value={s.grid.originY} step={0.1} onChange={(n) => grid({ originY: n })} />
+        <Num
+          label={home ? 'Distance home → 1er trou X' : 'Origine X (MPos)'}
+          value={s.grid.originX}
+          step={0.1}
+          onChange={(n) => grid({ originX: n })}
+        />
+        <Num
+          label={home ? 'Distance home → 1er trou Y' : 'Origine Y (MPos)'}
+          value={s.grid.originY}
+          step={0.1}
+          onChange={(n) => grid({ originY: n })}
+        />
         <Row label="Premier index">
-          <select className="tfield" aria-label="Premier index" value={s.grid.indexBase} onChange={(e) => grid({ indexBase: Number(e.target.value) as 0 | 1 })}>
+          <select
+            className="tfield"
+            aria-label="Premier index"
+            value={s.grid.indexBase}
+            onChange={(e) => grid({ indexBase: Number(e.target.value) as 0 | 1 })}
+          >
             <option value={0}>0</option>
             <option value={1}>1</option>
           </select>
@@ -84,10 +118,32 @@ export function SettingsPage() {
         <ul className="flex flex-col gap-2">
           {s.fixtures.map((f) => (
             <li key={f.id} className="row flex flex-wrap items-center gap-1.5 p-2" aria-label={`Équerre ${f.number}`}>
-              <NumberInput className="tfield w-16" label={`Numéro ${f.name}`} value={f.number} onChange={(n) => fixture(f.id, { number: n })} />
-              <input className="tfield min-w-0 flex-1" aria-label={`Nom ${f.number}`} value={f.name} onChange={(e) => fixture(f.id, { name: e.target.value })} />
-              <NumberInput className="tfield w-20 text-right" label={`dx ${f.name}`} value={f.dx} step={0.1} onChange={(n) => fixture(f.id, { dx: n })} />
-              <NumberInput className="tfield w-20 text-right" label={`dy ${f.name}`} value={f.dy} step={0.1} onChange={(n) => fixture(f.id, { dy: n })} />
+              <NumberInput
+                className="tfield w-16"
+                label={`Numéro ${f.name}`}
+                value={f.number}
+                onChange={(n) => fixture(f.id, { number: n })}
+              />
+              <input
+                className="tfield min-w-0 flex-1"
+                aria-label={`Nom ${f.number}`}
+                value={f.name}
+                onChange={(e) => fixture(f.id, { name: e.target.value })}
+              />
+              <NumberInput
+                className="tfield w-20 text-right"
+                label={`dx ${f.name}`}
+                value={f.dx}
+                step={0.1}
+                onChange={(n) => fixture(f.id, { dx: n })}
+              />
+              <NumberInput
+                className="tfield w-20 text-right"
+                label={`dy ${f.name}`}
+                value={f.dy}
+                step={0.1}
+                onChange={(n) => fixture(f.id, { dy: n })}
+              />
               <label className="flex items-center gap-1 text-sm">
                 <input
                   type="checkbox"
@@ -99,11 +155,27 @@ export function SettingsPage() {
               </label>
               {f.zero && (
                 <>
-                  <NumberInput className="tfield w-20 text-right" label={`0 X ${f.name}`} value={f.zero.x} step={0.1} onChange={(n) => fixture(f.id, { zero: { x: n, y: f.zero!.y } })} />
-                  <NumberInput className="tfield w-20 text-right" label={`0 Y ${f.name}`} value={f.zero.y} step={0.1} onChange={(n) => fixture(f.id, { zero: { x: f.zero!.x, y: n } })} />
+                  <NumberInput
+                    className="tfield w-20 text-right"
+                    label={`0 X ${f.name}`}
+                    value={f.zero.x}
+                    step={0.1}
+                    onChange={(n) => fixture(f.id, { zero: { x: n, y: f.zero!.y } })}
+                  />
+                  <NumberInput
+                    className="tfield w-20 text-right"
+                    label={`0 Y ${f.name}`}
+                    value={f.zero.y}
+                    step={0.1}
+                    onChange={(n) => fixture(f.id, { zero: { x: f.zero!.x, y: n } })}
+                  />
                 </>
               )}
-              <button className="tbtn-danger" aria-label={`Supprimer ${f.name}`} onClick={() => set((x) => ({ ...x, fixtures: x.fixtures.filter((y) => y.id !== f.id) }))}>
+              <button
+                className="tbtn-danger"
+                aria-label={`Supprimer ${f.name}`}
+                onClick={() => set((x) => ({ ...x, fixtures: x.fixtures.filter((y) => y.id !== f.id) }))}
+              >
                 ×
               </button>
             </li>
@@ -112,7 +184,13 @@ export function SettingsPage() {
         <button
           className="tbtn self-start"
           onClick={() =>
-            set((x) => ({ ...x, fixtures: [...x.fixtures, { id: newId(), number: Math.max(0, ...x.fixtures.map((f) => f.number)) + 1, name: 'Nouvelle équerre', dx: 0, dy: 0 }] }))
+            set((x) => ({
+              ...x,
+              fixtures: [
+                ...x.fixtures,
+                { id: newId(), number: Math.max(0, ...x.fixtures.map((f) => f.number)) + 1, name: 'Nouvelle équerre', dx: 0, dy: 0 },
+              ],
+            }))
           }
         >
           Ajouter une équerre
@@ -136,7 +214,10 @@ export function SettingsPage() {
             aria-label="Pas de jog"
             defaultValue={s.jog.steps.join(', ')}
             onBlur={(e) => {
-              const steps = e.target.value.split(/[,;\s]+/).map(Number).filter((n) => Number.isFinite(n) && n > 0);
+              const steps = e.target.value
+                .split(/[,;\s]+/)
+                .map(Number)
+                .filter((n) => Number.isFinite(n) && n > 0);
               if (steps.length) jog({ steps });
             }}
           />
@@ -150,10 +231,15 @@ export function SettingsPage() {
       <section className="panel flex flex-col gap-3 p-3 pt-0" aria-label="Comportement machine">
         <h2 className="panel-header -mx-3">Comportement machine</h2>
         <p className="text-xs text-c-muted">Valeurs par défaut ; chaque projet, puis l’écran Machine, peut les changer.</p>
-        <MachineOptionRows level="global" resolved={resolveOptions(s)} onChange={(k, v) => v !== undefined && set((x) => ({ ...x, options: { ...x.options, [k]: v } }))} />
+        <MachineOptionRows
+          level="global"
+          resolved={resolveOptions(s)}
+          onChange={(k, v) => v !== undefined && set((x) => ({ ...x, options: { ...x.options, [k]: v } }))}
+        />
       </section>
 
       {enabled && <GrblAxes />}
+      {enabled && <GrblHoming />}
 
       <section className="panel flex flex-col gap-3 p-3 pt-0 md:col-span-2" aria-label="Données">
         <h2 className="panel-header -mx-3">Données</h2>
@@ -177,7 +263,10 @@ export function SettingsPage() {
             }}
           />
         </div>
-        <p className="text-xs text-c-muted">L’export contient tout : projets, bibliothèque, réglages machine, raccourcis clavier et personnalisation (couleurs, palette, étiquettes, textes et icônes des touches). L’import remplace tout.</p>
+        <p className="text-xs text-c-muted">
+          L’export contient tout : projets, bibliothèque, réglages machine, raccourcis clavier et personnalisation (couleurs, palette,
+          étiquettes, textes et icônes des touches). L’import remplace tout.
+        </p>
       </section>
     </div>
   );

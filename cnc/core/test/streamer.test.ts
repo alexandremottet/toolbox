@@ -85,7 +85,7 @@ describe('GrblHub', () => {
   it('streams a job with throttled progress', () => {
     ready();
     hub.handle({ t: 'job.start', name: 'a', gcode: 'G21 ; mm\n\nG0 X1\nG0 X2\n' });
-    expect(lastJob()).toEqual({ state: 'running', name: 'a', acked: 0, total: 3 });
+    expect(lastJob()).toMatchObject({ state: 'running', name: 'a', acked: 0, total: 3 });
     expect(lines()).toEqual(['G21']);
     hub.rx('ok\n');
     hub.rx('ok\n');
@@ -93,7 +93,7 @@ describe('GrblHub', () => {
     hub.tick();
     expect(lastJob()).toMatchObject({ state: 'running', acked: 2 });
     hub.rx('ok\n');
-    expect(lastJob()).toEqual({ state: 'done', name: 'a', acked: 3, total: 3 });
+    expect(lastJob()).toMatchObject({ state: 'done', name: 'a', acked: 3, total: 3 });
     expect(lines()).toEqual(['G21', 'G0 X1', 'G0 X2']);
     expect(msgs.some((m) => m.t === 'line' && (m.dir === 'tx' || m.text === 'ok'))).toBe(false);
     hub.tick();
@@ -103,11 +103,11 @@ describe('GrblHub', () => {
   it('echoes the resume offset of a job and keeps it to the end', () => {
     ready();
     hub.handle({ t: 'job.start', name: 'r', gcode: 'G21\nG0 X1\nG0 X2', startLine: 40, preamble: 1 });
-    expect(lastJob()).toEqual({ state: 'running', name: 'r', acked: 0, total: 3, startLine: 40, preamble: 1 });
+    expect(lastJob()).toMatchObject({ state: 'running', name: 'r', acked: 0, total: 3, startLine: 40, preamble: 1 });
     hub.rx('ok\nok\nok\n');
-    expect(lastJob()).toEqual({ state: 'done', name: 'r', acked: 3, total: 3, startLine: 40, preamble: 1 });
+    expect(lastJob()).toMatchObject({ state: 'done', name: 'r', acked: 3, total: 3, startLine: 40, preamble: 1 });
     hub.handle({ t: 'job.start', name: 's', gcode: 'G0', startLine: -1 });
-    expect(lastJob()).toEqual({ state: 'running', name: 's', acked: 0, total: 1 });
+    expect(lastJob()).toMatchObject({ state: 'running', name: 's', acked: 0, total: 1 });
   });
 
   it('ends the job on error:N', () => {
@@ -213,5 +213,31 @@ describe('GrblHub', () => {
     hub.handle({ t: 'connect', port: 'x', baud: 115200 });
     hub.handle({ t: 'disconnect' });
     expect(msgs).toEqual([]);
+  });
+
+  it('reports the start and end of a finished job', () => {
+    ready();
+    t = 5000;
+    hub.handle({ t: 'job.start', name: 'a', gcode: 'G0 X1\nG0 X2' });
+    expect(lastJob()).toMatchObject({ state: 'running', startedAt: 5000 });
+    expect(lastJob()?.endedAt).toBeUndefined();
+    t = 9000;
+    hub.rx('ok\r\n');
+    t = 12000;
+    hub.rx('ok\r\n');
+    expect(lastJob()).toMatchObject({ state: 'done', startedAt: 5000, endedAt: 12000 });
+  });
+
+  it('reports the end of a stopped job, and a new job starts over', () => {
+    ready();
+    t = 5000;
+    hub.handle({ t: 'job.start', name: 'a', gcode: 'G0 X1\nG0 X2' });
+    t = 7000;
+    hub.handle({ t: 'job.stop' });
+    expect(lastJob()).toMatchObject({ state: 'stopped', startedAt: 5000, endedAt: 7000 });
+    t = 20000;
+    hub.handle({ t: 'job.start', name: 'b', gcode: 'G0 X3' });
+    expect(lastJob()).toMatchObject({ state: 'running', startedAt: 20000 });
+    expect(lastJob()?.endedAt).toBeUndefined();
   });
 });

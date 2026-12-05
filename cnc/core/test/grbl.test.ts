@@ -4,6 +4,8 @@ import {
   continuousJogCommand,
   defaultSettings,
   describeResponse,
+  homingSpeedCommands,
+  homingSpeedError,
   invertAxisCommands,
   isCriticalAlarm,
   jogCommand,
@@ -82,5 +84,16 @@ describe('alarms and limit pins', () => {
     expect(alarmCode('ok')).toBeUndefined();
     expect(isCriticalAlarm(2)).toBe(true);
     expect(isCriticalAlarm(9)).toBe(false);
+  });
+
+  it('sets the homing seek and feed, then re-reads', () => {
+    expect(homingSpeedCommands(1500, 120)).toEqual(['$25=1500', '$24=120', '$$']);
+  });
+
+  it('refuses non-positive homing speeds and a slow feed above the seek', () => {
+    expect(homingSpeedError(1000, 100)).toBeUndefined();
+    expect(homingSpeedError(0, 100)).toMatch(/positifs/);
+    expect(homingSpeedError(1000, Number.NaN)).toMatch(/positifs/);
+    expect(homingSpeedError(100, 200)).toMatch(/ne peut pas dépasser/);
   });
 });

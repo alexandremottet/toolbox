@@ -116,6 +116,7 @@ function normalizeSettings(raw: unknown): MachineSettings {
       ...legacyOrigin(g),
     },
     ...machineHome(r.machineHome),
+    machineCoords: r.machineCoords === 'home' || r.machineCoords === 'grbl' ? r.machineCoords : d.machineCoords,
     fixtures,
     probe: {
       plateThickness: num(p.plateThickness, d.probe.plateThickness),

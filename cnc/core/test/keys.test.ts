@@ -35,9 +35,9 @@ describe('keys', () => {
   it('lists every action once', () => {
     expect(KEY_ACTIONS.map((a) => a.kind)).toEqual([
       'jog', 'step', 'jogMode', 'jogCancel', 'home', 'unlock', 'probe', 'holdResume', 'stop', 'zero',
-      'setWork', 'gotoZero', 'goto', 'gridHole', 'runTemplate', 'pickTemplate', 'runProgram', 'pickProgram', 'stepProject', 'workZero', 'gridOrigin',
+      'setWork', 'gotoZero', 'goto', 'gridHole', 'runTemplate', 'pickTemplate', 'runProgram', 'pickProgram', 'pickAny', 'stepProject', 'workZero', 'gridOrigin',
     ]);
-    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['jogMode', 'jogCancel', 'holdResume', 'stop', 'pickTemplate', 'pickProgram', 'stepProject', 'gridOrigin']);
+    expect(KEY_ACTIONS.filter((a) => !a.confirmAllowed).map((a) => a.kind)).toEqual(['jogMode', 'jogCancel', 'holdResume', 'stop', 'pickTemplate', 'pickProgram', 'pickAny', 'stepProject', 'gridOrigin']);
     expect(KEY_ACTIONS.filter((a) => a.wizard).map((a) => a.kind)).toEqual(['stepProject', 'gridOrigin']);
   });
 
@@ -69,6 +69,23 @@ describe('keys', () => {
     expect(files.items).toEqual([{ id: 'f1', label: 'cadre.nc', sub: '120 lignes · ≈ 10 min · ⚠ 1 alerte', action: { kind: 'runProgram', fileId: 'f1', name: 'cadre.nc' } }]);
     expect(actionChoices({ kind: 'pickProgram' }, { data, programs: [] })!.items).toEqual([]);
     expect(findProgram(programs, { fileId: 'old', name: 'cadre.nc' })?.id).toBe('f1');
+  });
+
+  it('lists every template then every program, each saying which it is', () => {
+    const data = defaultData();
+    const project = newProject('Projet A');
+    const template = newTemplate('Gabarit A');
+    project.templates.push(template);
+    data.projects.push(project);
+    const programs = [{ id: 'f1', name: 'cadre.nc', lineCount: 120, seconds: 0, dangers: 0, noCode: false }];
+    const list = actionChoices({ kind: 'pickAny' }, { data, programs })!;
+    const kinds = list.items.map((c) => c.sub.split(' · ')[0]);
+    expect(kinds.at(-1)).toBe('Programme');
+    expect(kinds.slice(0, -1).every((k) => k === 'Modèle')).toBe(true);
+    expect(list.items[0]!.label).toBe('Gabarit A');
+    expect(list.items[0]!.action).toEqual({ kind: 'runTemplate', projectId: project.id, templateId: template.id });
+    expect(list.items.at(-1)!.action).toEqual({ kind: 'runProgram', fileId: 'f1', name: 'cadre.nc' });
+    expect(actionChoices({ kind: 'pickAny' }, { data: { ...defaultData(), projects: [], library: [], pointings: [] }, programs: [] })!.items).toEqual([]);
   });
 
   it('has a conflict-free default keymap', () => {

@@ -7,6 +7,8 @@ export * from './compile';
 export * from './grid';
 export * from './grbl';
 export * from './actions';
+export * from './choices';
+export * from './templates';
 export * from './keys';
 export * from './options';
 export * from './streamer';

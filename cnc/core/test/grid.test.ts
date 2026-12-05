@@ -10,6 +10,7 @@ import {
   holeMachinePos,
   jobCornerOffset,
   jobWorkZeroCommands,
+  machineCoordDisplay,
   homeFromGrblSettings,
   migrateGrid,
   normalizeData,
@@ -126,5 +127,18 @@ describe('job work zero', () => {
     });
     expect(d.pointingMeta.p1!.workZero).toEqual({ x: 24.7, y: -24.7 });
     expect(d.jobFiles).toEqual({ p1: ['a.nc'] });
+  });
+
+  it('prints machine coordinates raw, or counted from the home when it is known', () => {
+    expect(machineCoordDisplay(-290, -300, 'grbl')).toBe(-290);
+    expect(machineCoordDisplay(-290, -300, 'home')).toBe(10);
+    expect(machineCoordDisplay(-300, -300, 'home')).toBe(0);
+    expect(machineCoordDisplay(-290, undefined, 'home')).toBeUndefined();
+  });
+
+  it('keeps raw machine coordinates for old saves', () => {
+    expect(normalizeData({ version: 1, settings: { safeZ: 5 } }).settings.machineCoords).toBe('grbl');
+    expect(normalizeData({ version: 1, settings: { machineCoords: 'home' } }).settings.machineCoords).toBe('home');
+    expect(normalizeData({ version: 1, settings: { machineCoords: 'x' } }).settings.machineCoords).toBe('grbl');
   });
 });

@@ -18,6 +18,7 @@ import { ResumePanel } from './ResumePanel';
 import { NumberInput } from '@toolbox/cnc-editor';
 import { PrepJob } from './PrepJob';
 import { type JobChoice } from './shared';
+import { formatStopwatch, useJobElapsed } from './JobStopwatch';
 
 const NO_PARAMS: TemplateParam[] = [];
 
@@ -57,6 +58,7 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
   const active = job.state === 'running' || job.state === 'paused';
   const ready = template ? !!result && result.errors.length === 0 : !!prog && !prog.analysis.noCode;
   const canRun = ready && runBlocker(m) === null;
+  const elapsed = useJobElapsed(job);
   const pct = job.total ? Math.round((job.acked / job.total) * 100) : 0;
   const runName = template?.name ?? nc?.name ?? '';
   const dangers = prog?.analysis.issues.filter((i) => i.level === 'danger') ?? [];
@@ -179,6 +181,7 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
           </div>
           <p className="font-mono text-xs text-c-muted">
             {job.name} · {job.acked}/{job.total} ({pct} %) · {job.state}
+            {elapsed !== null ? ` · ${formatStopwatch(elapsed)}` : ''}
             {job.startLine !== undefined ? ` · reprise ligne ${job.startLine + 1}` : ''}
             {job.error ? ` · ${job.error}` : ''}
           </p>

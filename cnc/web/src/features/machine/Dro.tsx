@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type Axis } from '@toolbox/cnc-core';
+import { machineCoordDisplay, type Axis } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
 import { useMachine, useRunAction } from '../../shared/machine';
 import { fmt } from './shared';
@@ -50,27 +50,38 @@ export function Dro() {
   const { data } = useData();
   const home = measured ?? data.settings.machineHome;
   const canSet = m.up && m.connected && m.job.state !== 'running' && m.job.state !== 'paused';
-  const [fromHome, setFromHome] = useState(false);
+  const homeCoords = data.settings.machineCoords === 'home';
+  const [fromHomeToggle, setFromHome] = useState(false);
+  const fromHome = fromHomeToggle && !homeCoords;
   const axes = ['x', 'y', 'z'] as const;
   const big = (a: Axis) => {
     if (!status) return '—';
     if (!fromHome) return fmt(status.wpos[a]);
-    const h = home?.[a];
-    return h === undefined ? '—' : fmt(status.mpos[a] - h);
+    const v = machineCoordDisplay(status.mpos[a], home?.[a], 'home');
+    return v === undefined ? '—' : fmt(v);
+  };
+  const machine = (a: Axis) => {
+    if (!status) return '—';
+    const v = machineCoordDisplay(status.mpos[a], home?.[a], data.settings.machineCoords);
+    return v === undefined ? '—' : fmt(v);
   };
   return (
     <section className="panel flex flex-col" aria-label="Positions">
       <div className="panel-header">
         <span>Position</span>
         {status?.pins && <span className="ml-auto font-mono normal-case tracking-normal">Pn:{status.pins}</span>}
-        <button className={`tbtn ${status?.pins ? '' : 'ml-auto'}`} aria-pressed={fromHome} onClick={() => setFromHome((v) => !v)}>
-          {fromHome ? 'Voir pièce' : 'Voir depuis home'}
-        </button>
+        {!homeCoords && (
+          <button className={`tbtn ${status?.pins ? '' : 'ml-auto'}`} aria-pressed={fromHome} onClick={() => setFromHome((v) => !v)}>
+            {fromHome ? 'Voir pièce' : 'Voir depuis home'}
+          </button>
+        )}
       </div>
       <div className="m-2 grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 gap-y-1 border border-c-line bg-c-screen px-3 py-2 font-mono tabular-nums text-c-screen-fg">
         <span />
         <span className="text-right text-xs uppercase tracking-wide text-c-screen-muted">{fromHome ? 'Depuis home' : 'WPos pièce'}</span>
-        <span className="min-w-24 text-right text-xs uppercase tracking-wide text-c-screen-muted">MPos machine</span>
+        <span className="min-w-24 text-right text-xs uppercase tracking-wide text-c-screen-muted">
+          {homeCoords ? 'Machine (depuis home)' : 'MPos machine'}
+        </span>
         {axes.map((a) => (
           <div key={a} className="contents">
             <span className="text-2xl font-bold uppercase text-c-accent">{a}</span>
@@ -79,7 +90,7 @@ export function Dro() {
             ) : (
               <span className="text-right text-4xl leading-tight">{big(a)}</span>
             )}
-            <span className="text-right text-sm text-c-screen-muted">{status ? fmt(status.mpos[a]) : '—'}</span>
+            <span className="text-right text-sm text-c-screen-muted">{machine(a)}</span>
           </div>
         ))}
       </div>
@@ -88,10 +99,10 @@ export function Dro() {
           Cliquez une coordonnée pièce pour la saisir : la position actuelle prend cette valeur (Entrée valide, Échap annule).
         </p>
       )}
-      {fromHome && (!home || home.z === undefined) && (
+      {(fromHome || homeCoords) && (!home || home.z === undefined) && (
         <p className="px-2 text-xs text-c-muted">Faites un home ($H) pour mesurer depuis l’origine machine.</p>
       )}
-      {fromHome && home && !measured && (
+      {(fromHome || homeCoords) && home && !measured && (
         <p className="px-2 text-xs text-c-muted">Home calculé depuis les réglages GRBL ; un $H le mesure.</p>
       )}
       {status && (

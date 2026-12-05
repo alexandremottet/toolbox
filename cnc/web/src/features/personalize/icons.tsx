@@ -163,6 +163,18 @@ function body(action: KeyAction): ReactNode {
           <path d="M2 9V3l4 3z" fill="currentColor" />
         </>
       );
+    case 'pickAny':
+      return (
+        <>
+          <path d="M9 3h9l4 4v14H9z" />
+          <path d="M12.5 10h6M12.5 14h6" />
+          <path d="M2.5 9V3l4 3z" fill="currentColor" />
+          <g fill="currentColor" stroke="none">
+            <circle cx="4.5" cy="12" r="1.3" />
+            <circle cx="4.5" cy="18" r="1.3" />
+          </g>
+        </>
+      );
     case 'pickTemplate':
       return (
         <>

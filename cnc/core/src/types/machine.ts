@@ -54,6 +54,9 @@ export interface JobInfo {
   startLine?: number;
   /** Resumed job: lines of the preamble at the head of the streamed G-code. */
   preamble?: number;
+  /** Epoch ms when the job started and, once it is done, stopped or in error, when it ended (set by the hub). */
+  startedAt?: number;
+  endedAt?: number;
   error?: string;
 }
 

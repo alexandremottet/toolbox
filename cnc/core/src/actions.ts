@@ -1,24 +1,15 @@
 // Machine actions: one registry shared by the machine panel buttons and the keyboard shortcuts.
 import { compile } from './compile';
 import { formatNumber } from './format';
+import { programSub, findProgram, programChoices, templateChoices, anyChoices, type ChoiceList, type ProgramRef } from './choices';
+import { findTemplate, templateGroup, POINTINGS_LABEL } from './templates';
 import { homeCommands, jogCommand, probeZCommands } from './grbl';
 import { gotoMachineXYCommands, gotoWorkCommands, type MoveOptions, gotoWorkZeroCommands, jobWorkZeroCommands, setHereCommands, setWorkOriginXYCommands, workOriginFromGrid, zeroHereCommands } from './grid';
-import type { Axis, CncData, GridHoleMode, Id, KeyAction, KeyActionKind, MachineOptions, MachineSettings, Project, Template } from './types';
+import type { Axis, CncData, GridHoleMode, KeyAction, KeyActionKind, MachineOptions, MachineSettings } from './types';
 
 export type ActionOf<K extends KeyActionKind> = Extract<KeyAction, { kind: K }>;
 
 type Raw = Record<string, unknown>;
-
-/** Imported .nc file as the actions see it; the files live on the device, not in CncData. */
-export interface ProgramRef {
-  id: Id;
-  name: string;
-  lineCount: number;
-  seconds: number;
-  /** Danger-level issues found in the file. */
-  dangers: number;
-  noCode: boolean;
-}
 
 /** What actions may read beyond the action itself. */
 export interface ActionEnv {
@@ -29,21 +20,6 @@ export interface ActionEnv {
 }
 
 const moveOpts = (env: ActionEnv): MoveOptions => ({ keepZ: (env.options ?? env.data.settings.options).keepZ });
-
-/** One entry of a list opened at the press of a key; picking it runs `action`. */
-export interface Choice {
-  id: string;
-  label: string;
-  sub: string;
-  action: KeyAction;
-}
-
-export interface ChoiceList {
-  title: string;
-  /** Said instead of opening an empty list. */
-  empty: string;
-  items: Choice[];
-}
 
 export interface ActionDef<K extends KeyActionKind> {
   label: string;
@@ -62,49 +38,6 @@ export interface ActionDef<K extends KeyActionKind> {
   parse(raw: Raw): ActionOf<K> | undefined;
   /** List to pick from at each press, or null when the action runs as is. */
   choices?(a: ActionOf<K>, env: ActionEnv): ChoiceList | null;
-}
-
-/* ---------- template lookup ---------- */
-
-/** Found template; `pointing` set for the pointings. */
-export interface FoundTemplate {
-  template: Template;
-  project: Project | null;
-  pointing?: true;
-}
-
-export const POINTINGS_LABEL = 'Pointages';
-
-/** Group label: project name, Pointages or Bibliothèque. */
-export const templateGroup = (f: Pick<FoundTemplate, 'project' | 'pointing'>): string => (f.project ? f.project.name : f.pointing ? POINTINGS_LABEL : 'Bibliothèque');
-
-/** Template of a project, of the library when `projectId` is null, or of the pointings with scope 'pointings'. */
-export function findTemplate(data: CncData, projectId: Id | null, templateId: Id, scope?: 'pointings'): FoundTemplate | undefined {
-  if (scope === 'pointings') {
-    const template = data.pointings.find((t) => t.id === templateId);
-    return template && projectId === null ? { template, project: null, pointing: true } : undefined;
-  }
-  if (projectId === null) {
-    const template = data.library.find((t) => t.id === templateId);
-    return template ? { template, project: null } : undefined;
-  }
-  const project = data.projects.find((p) => p.id === projectId);
-  const template = project?.templates.find((t) => t.id === templateId);
-  return project && template ? { template, project } : undefined;
-}
-
-/** Every template: projects, then the library, then the pointings. */
-export function allTemplates(data: CncData): FoundTemplate[] {
-  return [
-    ...data.projects.flatMap((project) => project.templates.map((template) => ({ template, project }))),
-    ...data.library.map((template) => ({ template, project: null })),
-    ...data.pointings.map((template) => ({ template, project: null, pointing: true as const })),
-  ];
-}
-
-/** runTemplate action for a found template. */
-export function runTemplateAction(f: FoundTemplate): ActionOf<'runTemplate'> {
-  return f.pointing ? { kind: 'runTemplate', projectId: null, templateId: f.template.id, scope: 'pointings' } : { kind: 'runTemplate', projectId: f.project?.id ?? null, templateId: f.template.id };
 }
 
 /* ---------- helpers ---------- */
@@ -135,17 +68,6 @@ const axisChoices = <K extends 'zero' | 'gotoZero'>(kind: K, title: string, env:
   }),
 });
 
-export const formatSeconds = (seconds: number): string => {
-  const m = Math.round(seconds / 60);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
-};
-
-const programSub = (p: ProgramRef): string =>
-  [`${p.lineCount} lignes`, p.seconds ? `≈ ${formatSeconds(p.seconds)}` : null, p.dangers ? `⚠ ${p.dangers} alerte${p.dangers > 1 ? 's' : ''}` : null, p.noCode ? 'sans G-code' : null].filter(Boolean).join(' · ');
-
-/** The file of a runProgram action: by id, or by name after a re-import. */
-export const findProgram = (programs: ProgramRef[], a: Pick<ActionOf<'runProgram'>, 'fileId' | 'name'>): ProgramRef | undefined =>
-  programs.find((p) => p.id === a.fileId) ?? programs.find((p) => p.name === a.name);
 const coordsOf = (raw: unknown): Partial<Record<Axis, number>> => (isObj(raw) ? Object.fromEntries(AXES.filter((a) => finite(raw[a])).map((a) => [a, raw[a]])) : {});
 const hasCoords = (c: Partial<Record<Axis, number>>): boolean => AXES.some((a) => c[a] !== undefined);
 /** "X10 Y-2.5", with `sep` between axes. */
@@ -383,11 +305,7 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
     short: () => 'Modèles',
     details: () => 'Liste des modèles, ↑/↓ puis Entrée',
     parse: () => ({ kind: 'pickTemplate' }),
-    choices: (_a, { data }) => ({
-      title: 'Choisir un modèle',
-      empty: 'Aucun modèle',
-      items: allTemplates(data).map((f) => ({ id: f.template.id, label: f.template.name, sub: templateGroup(f), action: runTemplateAction(f) })),
-    }),
+    choices: (_a, { data }) => templateChoices(data),
   },
   runProgram: {
     ...base,
@@ -414,11 +332,19 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
     short: () => 'Progr.',
     details: () => 'Liste des programmes importés, ↑/↓ puis Entrée',
     parse: () => ({ kind: 'pickProgram' }),
-    choices: (_a, { programs }) => ({
-      title: 'Choisir un programme',
-      empty: 'Aucun programme importé',
-      items: programs.map((p) => ({ id: p.id, label: p.name, sub: programSub(p), action: { kind: 'runProgram', fileId: p.id, name: p.name } })),
-    }),
+    choices: (_a, { programs }) => programChoices(programs),
+  },
+  pickAny: {
+    ...base,
+    label: 'Choisir un modèle ou un programme',
+    confirmAllowed: false,
+    sample: { kind: 'pickAny' },
+    swatch: () => 'templates',
+    describe: () => 'Choisir un modèle ou un programme',
+    short: () => 'Modèle/Progr.',
+    details: () => 'Liste des modèles puis des programmes importés, ↑/↓ puis Entrée',
+    parse: () => ({ kind: 'pickAny' }),
+    choices: (_a, { data, programs }) => anyChoices(data, programs),
   },
   stepProject: {
     ...base,

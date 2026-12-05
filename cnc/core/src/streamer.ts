@@ -168,7 +168,7 @@ export class GrblHub {
     this.queue = [];
     this.inflight = null;
     if (!active(this.job.state)) return undefined;
-    this.job = { ...this.job, state };
+    this.job = { ...this.job, state, endedAt: this.now() };
     if (error !== undefined) this.job.error = error;
     else delete this.job.error;
     this.jobLines = [];
@@ -225,7 +225,8 @@ export class GrblHub {
     if (!this.isConnected) return this.rxLine('error: not connected');
     if (active(this.job.state)) return this.rxLine('error: job running');
     const lines = cleanGcode(gcode);
-    this.job = { state: lines.length ? 'running' : 'done', name, acked: 0, total: lines.length };
+    this.job = { state: lines.length ? 'running' : 'done', name, acked: 0, total: lines.length, startedAt: this.now() };
+    if (!lines.length) this.job.endedAt = this.job.startedAt;
     if (count(startLine)) this.job.startLine = startLine;
     if (count(preamble)) this.job.preamble = preamble;
     this.jobLines = lines;
@@ -284,6 +285,7 @@ export class GrblHub {
       this.job.acked++;
       if (this.job.acked >= this.job.total) {
         this.job.state = 'done';
+        this.job.endedAt = this.now();
         this.jobLines = [];
         this.jobDirty = false;
         this.emitJob();
