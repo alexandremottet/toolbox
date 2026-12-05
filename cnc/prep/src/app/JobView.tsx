@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrepCanvas, type CanvasInstance } from '../shared/canvas';
 import { compute, defaultVariant, type ComputeRequest, type FillCount, type ComputeResult, type VariantSummary } from '../shared/compute';
 import { defaultFixing, useData, type PrepProject } from '../shared/data';
-import { type ClipItem, constrainMove, derive, gaugeFor, moveInstance, screwKey, snapToAnchor, stockAnchor, workZero } from '../shared/prep';
+import { type ClipItem, constrainMove, derive, gaugeFor, moveInstance, rotateStock, screwKey, snapToAnchor, stockAnchor, workZero } from '../shared/prep';
 import { useToast } from '../shared/ui';
 import { GaugePanel } from '../features/gauge';
 import { LayoutPanel } from '../features/layout';
@@ -109,6 +109,10 @@ export function JobView({ project, onBack }: { project: PrepProject; onBack: () 
       const stockRect = a ? { ...moved, ...snapToAnchor(moved, a, p.params.pitch) } : moved;
       return { ...p, stockRect, ...(p.layoutMode === 'fill' ? { params: { ...p.params, fillX: stockRect.x, fillY: stockRect.y } } : {}) };
     });
+  const turnStock = () => {
+    change((p) => rotateStock(p, derive(p).stock));
+    setFitN((n) => n + 1);
+  };
   const toggle = (s: Screw) => {
     const key = screwKey(s);
     if (manual) {
@@ -175,6 +179,7 @@ export function JobView({ project, onBack }: { project: PrepProject; onBack: () 
               onChange={change}
               onMinimum={() => void run({ kind: 'minimum', instances: d.instances, params: project.params, anchor })}
               onSnap={() => void run({ kind: 'snap', instances: d.instances, params: project.params })}
+              onRotate={d.stock ? turnStock : undefined}
             />
           )}
           {step === 'gauge' && <GaugePanel project={project} projects={data.projects} result={gauge} onChange={change} />}

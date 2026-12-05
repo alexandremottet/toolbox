@@ -29,6 +29,7 @@ A project is worked through six steps; the plan on the right shows stock, parts,
 - Stock size, thickness, margins at the edge and for clamps; maximum stock the machine takes.
 - With the bed grid ("Vis sur la grille"): the stock is positioned so that screws fall on bed holes; minimum number of screws in total and per quarter; screw head diameter, margin, footprint.
 - Without grid: stock corner on a reference point, clamps only.
+- "Tourner le brut de 90°": stock, parts and screws turn together, counter-clockwise; the front-left corner stays in place (to the nearest bed hole with the grid, so every screw keeps its place on the parts).
 - Drag the stock on the plan (magnet snap); click a hole to remove or put back a screw; every broken rule is listed as a violation.
 
 ## 4 Patron
@@ -47,6 +48,7 @@ A project is worked through six steps; the plan on the right shows stock, parts,
 ## 6 Programmes
 
 - Pointing program ("Pointage des vis"): spots every screw hole so it can be drilled by hand; drill diameter and depth from the stock top.
+- "Fin du pointage, X / Y" (step 5): where the bit goes after the last hole, spindle stopped, before the pause for screwing; from the work zero, empty = it stays above the last hole. Changing it marks the generated program as out of date.
 - "Export vers l'appli CNC": one file that carries the program, the work zero and the job data; the CNC app lists it under Pointages. A job without screws still exports its work zero.
 - Also `.nc` export, and other programs of the project edited with the same block editor as the CNC app.
 

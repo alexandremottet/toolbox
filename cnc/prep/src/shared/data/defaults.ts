@@ -41,7 +41,7 @@ export const defaultGaugeParams = (): GaugeParams => ({
   existing: null,
 });
 
-export const defaultPointingParams = (): PointingParams => ({ depth: DEFAULT_POINTING_DEPTH, drillDiameter: 6.5, refI: 1, refJ: 1, templateId: null, sourceKey: '', generatedAt: 0 });
+export const defaultPointingParams = (): PointingParams => ({ depth: DEFAULT_POINTING_DEPTH, drillDiameter: 6.5, endX: null, endY: null, refI: 1, refJ: 1, templateId: null, sourceKey: '', generatedAt: 0 });
 
 export const defaultFixing = (): Fixing => ({ kind: 'full', minTotal: 1, variantId: '', label: '' });
 

@@ -3,7 +3,7 @@ import type { Screw } from '@toolbox/cnc-stock';
 import { MAX_OVERSHOOT, clampDepth, type Rect } from '@toolbox/cnc-stock';
 import type { PrepProject } from '../../shared/data';
 import { CORNER_LABEL, buildPointing, jigCorner, compileNc, pointingAnchor, pointingKey, pointingProgramFile, refHoleOf, workZero } from '../../shared/prep';
-import { ConfirmButton, Field, Section, downloadText, safeName } from '../../shared/ui';
+import { ConfirmButton, Field, OptField, Section, downloadText, safeName } from '../../shared/ui';
 
 const fmt = (n: number): string => String(Math.round(n * 100) / 100);
 const sign = (n: number): string => (n > 0 ? `+${n}` : String(n));
@@ -22,7 +22,7 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
   const anchor = pointingAnchor(project, stock);
   const zero = workZero(project, stock);
   const ref = refHoleOf(project, stock);
-  const sig = pointingKey(screws, zero);
+  const sig = pointingKey(screws, zero, pt);
   const pitch = project.params.pitch;
   const offset = { x: zero.x - anchor.x, y: zero.y - anchor.y };
   const holes = screws
@@ -84,6 +84,9 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
             hint={`Pointage puis perçage à la main. Max ${maxDepth} mm (épaisseur + ${MAX_OVERSHOOT} mm, pas de martyr)`}
           />
           <Field label="Ø perçage" value={pt.drillDiameter} min={0.5} onChange={(n) => setP({ drillDiameter: n })} />
+          <OptField label="Fin du pointage, X" value={pt.endX} onChange={(n) => setP({ endX: n })} />
+          <OptField label="Fin du pointage, Y" value={pt.endY} onChange={(n) => setP({ endY: n })} />
+          <p className="text-xs text-c-muted">Après le dernier trou, broche arrêtée, la mèche remonte et va à ce point (depuis le 0 0 du travail) avant la pause pour visser. Vide = elle reste au-dessus du dernier trou.</p>
           <p className="text-xs" data-testid="pointing-holes">
             Vis, en trous depuis le trou du patron : {holes.map((h) => `${sign(h.i)}·${sign(h.j)}`).join('  ')}
           </p>
@@ -101,7 +104,7 @@ export function PointingPanel({ project, screws, stock, onChange, onEdit }: Prop
         )}
         {stale && (
           <p className="text-xs text-c-warn" role="alert">
-            Les vis, le brut ou le patron ont changé depuis la génération.
+            Les vis, le brut, le patron ou la fin du pointage ont changé depuis la génération.
           </p>
         )}
         {tpl && (

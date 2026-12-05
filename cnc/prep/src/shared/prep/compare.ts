@@ -64,6 +64,6 @@ export function withScrews(p: PrepProject, screws: Screw[], otherId: string, poi
 export function applyShared(a: PrepProject, b: PrepProject, screws: Screw[], program: boolean): [PrepProject, PrepProject] {
   const zero = workZero(a, derive(a).stock);
   const t = program ? buildPointing(a, screws, zero) : null;
-  const key = pointingKey(screws, zero);
+  const key = pointingKey(screws, zero, a.pointing);
   return [withScrews(a, screws, b.id, t, key), withScrews(b, screws, a.id, t && { ...t, id: newId() }, key)];
 }

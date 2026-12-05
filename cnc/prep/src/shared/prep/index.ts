@@ -2,6 +2,7 @@ export { derive, effectiveGauge, fixingOptions, gaugeFor, jigCorner, resolveInst
 export { existingFrom, jigOf } from './jig';
 export * from './instances';
 export * from './park';
+export * from './rotate';
 export * from './program';
 export * from './compare';
 export * from './layoutDxf';

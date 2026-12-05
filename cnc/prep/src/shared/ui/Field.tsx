@@ -1,4 +1,4 @@
-import { NumberInput } from '@toolbox/cnc-editor';
+import { NumberInput, OptNumberInput } from '@toolbox/cnc-editor';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -18,6 +18,19 @@ export function Field({ label, value, onChange, min, max, step, unit = 'mm', hin
     <div className="flex items-center justify-between gap-2 text-sm" title={hint}>
       <span className="min-w-0 flex-1">{label}</span>
       <NumberInput label={label} value={value} onChange={onChange} {...(min !== undefined ? { min } : {})} {...(max !== undefined ? { max } : {})} {...(step !== undefined ? { step } : {})} className="tfield w-20 text-right" />
+      <span className="w-7 text-xs text-c-muted">{unit}</span>
+    </div>
+  );
+}
+
+/** Labelled number field that can stay empty. */
+export function OptField({ label, value, onChange, placeholder, unit = 'mm', hint }: { label: string; value: number | null; onChange: (n: number | null) => void; placeholder?: string; unit?: string; hint?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-2 text-sm" title={hint}>
+      <span className="min-w-0 flex-1">{label}</span>
+      <span className="flex w-20">
+        <OptNumberInput label={label} value={value ?? undefined} onChange={(n) => onChange(n ?? null)} {...(placeholder !== undefined ? { placeholder } : {})} />
+      </span>
       <span className="w-7 text-xs text-c-muted">{unit}</span>
     </div>
   );

@@ -24,6 +24,8 @@ export interface PointingOptions {
   retract?: number;
   safeZ?: number;
   pauseMessage?: string;
+  /** Where the bit goes after the last hole, before the pause (work coords, safe Z); null axis = unchanged. */
+  endAt?: { x: number | null; y: number | null };
 }
 
 const id = (): string => crypto.randomUUID();
@@ -54,7 +56,7 @@ export const DEFAULT_POINTING_DEPTH = 2;
 export const clampDepth = (v: number | undefined, thickness: number): number =>
   Math.min(thickness + MAX_OVERSHOOT, Math.max(0.1, v ?? DEFAULT_POINTING_DEPTH));
 
-/** start → [probeZ] → [gridOrigin(holeX, holeY, 0)] → M3 → points (mm from ref hole) → drill `depth` from the stock top → M5 → M0. */
+/** start → [probeZ] → [gridOrigin(holeX, holeY, 0)] → M3 → points (mm from ref hole) → drill `depth` from the stock top → M5 → [move to endAt] → M0. */
 export function pointingTemplate(screws: Vec2[], opts: PointingOptions): Template {
   const depth = clampDepth(opts.depth, opts.thickness);
   const ref = opts.referenceHole ?? { i: 1, j: 1 };
@@ -86,6 +88,7 @@ export function pointingTemplate(screws: Vec2[], opts: PointingOptions): Templat
       dwell: 0,
     }),
     createNode('spindle', at(k++), { on: false }),
+    ...(opts.endAt ? [createNode('move', at(k++), { x: opts.endAt.x, y: opts.endAt.y, z: null })] : []),
     createNode('pause', at(k++), { message: opts.pauseMessage ?? 'Visser les vis M6' }),
   );
   const edges: GraphEdge[] = nodes.slice(1).map((n, i) => ({ id: id(), source: nodes[i]!.id, target: n.id }));

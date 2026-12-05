@@ -154,6 +154,8 @@ function pointingParams(raw: unknown, templateIds: Set<string>): PointingParams 
   return {
     depth: num(r.depth, d.depth, 0.1, 501),
     drillDiameter: num(r.drillDiameter, d.drillDiameter, 0.5, 50),
+    endX: opt(r.endX, -1e6, 1e6),
+    endY: opt(r.endY, -1e6, 1e6),
     refI: Math.round(num(r.refI, d.refI, -1000, 1000)),
     refJ: Math.round(num(r.refJ, d.refJ, -1000, 1000)),
     templateId: tid && templateIds.has(tid) ? tid : null,

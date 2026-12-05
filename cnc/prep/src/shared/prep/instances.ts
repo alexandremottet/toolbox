@@ -54,7 +54,7 @@ export function rotationBlocked(project: PrepProject, id: string, rotation: numb
   return !!before && !!after && obstacles(project, id).some((o) => !boxesClash(before, o, gap) && boxesClash(after, o, gap));
 }
 
-const norm = (a: number): number => ((Math.round(a * 1000) / 1000) % 360 + 360) % 360;
+export const norm = (a: number): number => ((Math.round(a * 1000) / 1000) % 360 + 360) % 360;
 
 /** Sets the absolute rotation, keeping the bbox centre where it is. */
 export function rotateTo(project: PrepProject, id: string, rotation: number): PrepProject {

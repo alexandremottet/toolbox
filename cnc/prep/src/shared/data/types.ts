@@ -116,6 +116,9 @@ export interface PointingParams {
   /** Drill depth from the stock top, mm. */
   depth: number;
   drillDiameter: number;
+  /** Where the bit goes after the last hole, from the work zero, mm; null = that axis stays. */
+  endX: number | null;
+  endY: number | null;
   /** Reference hole index as the CNC app counts it (holeX / holeY). */
   refI: number;
   refJ: number;

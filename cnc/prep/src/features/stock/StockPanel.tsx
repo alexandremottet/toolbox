@@ -11,9 +11,11 @@ interface Props {
   onChange: (fn: (p: PrepProject) => PrepProject) => void;
   onMinimum: () => void;
   onSnap: () => void;
+  /** Absent = no stock to turn. */
+  onRotate?: (() => void) | undefined;
 }
 
-export function StockPanel({ project, busy, bbox, onChange, onMinimum, onSnap }: Props) {
+export function StockPanel({ project, busy, bbox, onChange, onMinimum, onSnap, onRotate }: Props) {
   const prm = project.params;
   const set = (k: keyof StockParams) => (n: number) => onChange((p) => ({ ...p, params: { ...p.params, [k]: n } }));
   const setRect = (patch: Partial<Rect>) =>
@@ -24,6 +26,14 @@ export function StockPanel({ project, busy, bbox, onChange, onMinimum, onSnap }:
     });
   const grid = project.stockMode === 'grid';
   const r = project.stockRect;
+  const turn = (
+    <>
+      <button className="tbtn self-start" disabled={!onRotate} onClick={onRotate}>
+        Tourner le brut de 90°
+      </button>
+      <p className="text-xs text-c-muted">Le brut, les pièces et les vis tournent ensemble (sens anti-horaire) ; le coin avant gauche reste en place{grid ? ', au trou de grille près' : ''}.</p>
+    </>
+  );
 
   return (
     <div className="flex flex-col gap-3">
@@ -88,6 +98,7 @@ export function StockPanel({ project, busy, bbox, onChange, onMinimum, onSnap }:
               </button>
             </div>
             <p className="text-xs text-c-muted">Clique un trou sur le plan pour retirer ou remettre une vis.</p>
+            {turn}
           </Section>
         </>
       ) : (
@@ -99,6 +110,7 @@ export function StockPanel({ project, busy, bbox, onChange, onMinimum, onSnap }:
             Caler sur la référence
           </button>
           <p className="text-xs text-c-muted">Le coin avant gauche du brut va sur le point de référence.</p>
+          {turn}
         </Section>
       )}
     </div>

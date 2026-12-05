@@ -53,8 +53,12 @@ export const CORNER_LABEL: Record<PrepProject['gauge']['corner'], string> = { bl
 
 const from = (o: Vec2) => (v: Vec2): Vec2 => ({ x: v.x - o.x, y: v.y - o.y });
 
-/** Screws and work zero the stored program was built from. */
-export const pointingKey = (screws: Screw[], zero: Vec2): string => `${screwsSignature(screws)}@${zero.x},${zero.y}`;
+type EndAt = Pick<PrepProject['pointing'], 'endX' | 'endY'>;
+const hasEnd = (e: EndAt): boolean => e.endX !== null || e.endY !== null;
+
+/** Screws, work zero and end position the stored program was built from. */
+export const pointingKey = (screws: Screw[], zero: Vec2, end: EndAt = { endX: null, endY: null }): string =>
+  `${screwsSignature(screws)}@${zero.x},${zero.y}${hasEnd(end) ? `>${end.endX ?? ''},${end.endY ?? ''}` : ''}`;
 
 /** Points in work coordinates (from `zero`); the program leaves the origin alone ("Aller au 0 0 du travail" sets it). */
 export function buildPointing(project: PrepProject, screws: Vec2[], zero: Vec2): Template {
@@ -66,6 +70,7 @@ export function buildPointing(project: PrepProject, screws: Vec2[], zero: Vec2):
     depth: p.depth,
     drillDiameter: p.drillDiameter,
     origin: 'current',
+    ...(hasEnd(p) ? { endAt: { x: p.endX, y: p.endY } } : {}),
   });
 }
 
