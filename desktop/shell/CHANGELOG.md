@@ -1,5 +1,11 @@
 # @toolbox/desktop
 
+## 0.7.1
+
+### Patch Changes
+
+- 4bb31b8: CNC desktop: the window that follows another machine stayed on "Chargement…"; it now shows the monitor.
+
 ## 0.7.0
 
 ### Minor Changes
