@@ -4,13 +4,15 @@ import {
   compile,
   jobProgramLine,
   paramValues,
+  remainingMs,
   segmentsDone,
   type CncData,
   type Template,
   type TemplateParam,
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
-import { formatStopwatch, isHeld, runBlocker, useJobElapsed, useMachine, useRunAction } from '../../shared/machine';
+import { formatRemaining, formatStopwatch, isHeld, runBlocker, useJobElapsed, useJobProgram, useMachine, useRunAction } from '../../shared/machine';
+import { useLink } from '../../shared/link';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcProgram, type NcFile } from '../../shared/nc';
 import { NcViewer } from '../../shared/viewer';
@@ -30,6 +32,7 @@ function jobOf(data: CncData, template: Template | undefined, nc: NcFile | undef
 
 export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: string }) {
   const m = useMachine();
+  const link = useLink();
   const run = useRunAction();
   const { data } = useData();
   const [key, setKey] = useState(initialKey ?? jobs[0]?.key ?? '');
@@ -65,6 +68,14 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
   const live = mine
     ? { done: segmentsDone(prog.analysis.path, jobProgramLine(job)), tool: status && m.connected ? status.wpos : null }
     : null;
+  const hubProgram = useJobProgram(link, job, m.up);
+  const left = remainingMs(job, {
+    profile: hubProgram?.profile,
+    path: mine ? prog.analysis.path : null,
+    line: jobProgramLine(job),
+    startLine: job.startLine,
+    elapsedMs: elapsed,
+  });
   const prepJob = jobOf(data, template, nc);
   const [resumeAt, setResumeAt] = useState<number | null>(null);
   const resuming = resumeAt !== null && ready && !active;
@@ -181,6 +192,7 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
           <p className="font-mono text-xs text-c-muted">
             {job.name} · {job.acked}/{job.total} ({pct} %) · {job.state}
             {elapsed !== null ? ` · ${formatStopwatch(elapsed)}` : ''}
+            {left ? ` · reste ${formatRemaining(left)}` : ''}
             {job.startLine !== undefined ? ` · reprise ligne ${job.startLine + 1}` : ''}
             {job.error ? ` · ${job.error}` : ''}
           </p>

@@ -1,15 +1,15 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { HubSnapshot } from '@toolbox/cnc-core';
+import type { HubSnapshot, RunProfile } from '@toolbox/cnc-core';
 import { App } from '../src/app/App';
 import { createLink, type Link } from '../src/shared/link';
 import { fakeLink } from './helpers';
 
-function monitor(snap?: Partial<HubSnapshot>, lines: string[] = []) {
+function monitor(snap?: Partial<HubSnapshot>, lines: string[] = [], profile?: RunProfile) {
   const f = fakeLink(snap);
   const loadData = vi.fn(f.link.loadData);
-  const link: Link = { ...f.link, kind: 'remote', role: 'monitor', loadData, jobProgram: async () => ({ lines }) };
+  const link: Link = { ...f.link, kind: 'remote', role: 'monitor', loadData, jobProgram: async () => ({ lines, profile }) };
   return { ...f, link, loadData };
 }
 
@@ -65,6 +65,23 @@ describe('monitor', () => {
     const m = monitor({ job: { state: 'running', name: 'a.nc', acked: 2, total: 4 } }, ['G21 G90', 'G0 X10 Y0', 'G1 X20 F300', 'G1 Y10']);
     render(<App link={m.link} />);
     expect(await screen.findByRole('region', { name: 'Vue 3D' })).toBeInTheDocument();
+  });
+
+  it('gives the time left from the last run of the same program', async () => {
+    const profile = { total: 4, marks: [10_000, 20_000, 30_000, 40_000] };
+    const m = monitor({ job: { state: 'running', name: 'a.nc', acked: 1, total: 4 } }, ['G0 X0 Y0 Z0', 'G1 X100 F600', 'G1 X200', 'G1 X300'], profile);
+    render(<App link={m.link} />);
+    expect(await screen.findByText('0:30')).toBeInTheDocument();
+    expect(screen.getByText(/^d’après la dernière exécution · fin vers \d\d:\d\d$/)).toBeInTheDocument();
+    act(() => m.emit({ t: 'job', job: { state: 'running', name: 'a.nc', acked: 3, total: 4 } }));
+    expect(screen.getByText('0:10')).toBeInTheDocument();
+  });
+
+  it('marks the time left as an estimate for a program never run before', async () => {
+    const m = monitor({ job: { state: 'running', name: 'a.nc', acked: 2, total: 4 } }, ['G0 X0 Y0 Z0', 'G1 X100 F600', 'G1 X200', 'G1 X300']);
+    render(<App link={m.link} />);
+    expect(await screen.findByText('≈ 0:20')).toBeInTheDocument();
+    expect(screen.getByText(/^estimation · fin vers/)).toBeInTheDocument();
   });
 
   it('opens as a monitor from a ?monitor= address and identifies itself with the code', async () => {

@@ -3,6 +3,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::runs::RunProfile;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Realtime {
@@ -91,6 +93,9 @@ pub struct JobInfo {
     pub started_at: Option<u64>,
     #[serde(default, rename = "endedAt", skip_serializing_if = "Option::is_none")]
     pub ended_at: Option<u64>,
+    /// Run time without the holds, ms: what a run profile is measured in.
+    #[serde(default, rename = "activeMs", skip_serializing_if = "Option::is_none")]
+    pub active_ms: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }
@@ -169,6 +174,9 @@ pub struct ServerInfo {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct JobProgram {
     pub lines: Vec<String>,
+    /// The last complete run of the same program, when there was one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<RunProfile>,
 }
 
 #[cfg(test)]
@@ -218,8 +226,8 @@ mod tests {
         let job = JobInfo { state: JobState::Error, name: "a".into(), acked: 1, total: 2, error: Some("error:2".into()), ..Default::default() };
         hub(HubMsg::Job { job: job.clone() }, json!({"t":"job","job":{"state":"error","name":"a","acked":1,"total":2,"error":"error:2"}}));
         let resumed = JobInfo { state: JobState::Running, name: "r".into(), acked: 0, total: 5, start_line: Some(40), preamble: Some(9), error: None, ..Default::default() };
-        let timed = JobInfo { state: JobState::Done, name: "t".into(), acked: 2, total: 2, started_at: Some(1000), ended_at: Some(4500), ..Default::default() };
-        hub(HubMsg::Job { job: timed }, json!({"t":"job","job":{"state":"done","name":"t","acked":2,"total":2,"startedAt":1000,"endedAt":4500}}));
+        let timed = JobInfo { state: JobState::Done, name: "t".into(), acked: 2, total: 2, started_at: Some(1000), ended_at: Some(4500), active_ms: Some(3000), ..Default::default() };
+        hub(HubMsg::Job { job: timed }, json!({"t":"job","job":{"state":"done","name":"t","acked":2,"total":2,"startedAt":1000,"endedAt":4500,"activeMs":3000}}));
         hub(HubMsg::Job { job: resumed }, json!({"t":"job","job":{"state":"running","name":"r","acked":0,"total":5,"startLine":40,"preamble":9}}));
         hub(HubMsg::Data { rev: 3 }, json!({"t":"data","rev":3}));
         let snap = HubSnapshot { connected: true, port: Some("COM3".into()), last_status: Some("<Idle>".into()), job: JobInfo::default(), rev: 7, now: Some(99) };

@@ -10,6 +10,9 @@ export function formatStopwatch(ms: number): string {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
+/** "≈ 12:30" for an estimate, "12:30" when it comes from a previous run. */
+export const formatRemaining = (r: { ms: number; measured: boolean }): string => `${r.measured ? '' : '≈ '}${formatStopwatch(r.ms)}`;
+
 /** Run time of a job from the hub's clock: live while active, frozen once ended; null without `startedAt`. `skew` = hub clock minus this one. */
 export function useJobElapsed(job: Pick<JobInfo, 'state' | 'startedAt' | 'endedAt'>, skew = 0): number | null {
   const [now, setNow] = useState(() => Date.now());

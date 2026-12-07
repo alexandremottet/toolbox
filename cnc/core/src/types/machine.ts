@@ -57,6 +57,8 @@ export interface JobInfo {
   /** Epoch ms when the job started and, once it is done, stopped or in error, when it ended (set by the hub). */
   startedAt?: number;
   endedAt?: number;
+  /** Run time without the holds, ms (desktop hub only): what a run profile is measured in. */
+  activeMs?: number;
   error?: string;
 }
 
@@ -84,8 +86,15 @@ export interface HubSnapshot {
 }
 
 /** G-code of the current (or last) job as streamed, for a client that did not start it. */
+/** How long a program took on its last complete run: `marks[k]` = active ms once `(k + 1) / marks.length` of the lines were acknowledged. */
+export interface RunProfile {
+  total: number;
+  marks: number[];
+}
+
 export interface JobProgram {
   lines: string[];
+  profile?: RunProfile;
 }
 
 export interface Revisioned {

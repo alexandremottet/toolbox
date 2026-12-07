@@ -12,5 +12,6 @@ Pure TypeScript, no DOM. Everything the CNC apps compute. One test file per modu
 - **Simulator** (`src/sim.ts`): `GrblSim`, GRBL 1.1 byte for byte. `test/sim.test.ts`
 - **G-code analysis** (`src/gcode.ts`): toolpath, tools, bounds, issues of an imported .nc file. `test/gcode.test.ts`
 - **Resume** (`src/resume.ts`): modal state at a line, preamble, timeline. `test/resume.test.ts`
+- **Remaining time** (`src/remaining.ts`): time left of a running job from the profile of its last run (`RunProfile`, recorded by the desktop hub), else from the toolpath estimate scaled by the pace seen so far. `test/remaining.test.ts`
 - **Keyboard model** (`src/keys.ts`, `src/actions.ts`, `src/choices.ts`, `src/templates.ts`): action registry shared by buttons and shortcuts, default keymap, conflicts, key colours; the lists opened by a key (`pickTemplate`, `pickProgram`, and `pickAny`: every template then every imported program, each row saying "Modèle" or "Programme"). `test/keys.test.ts`
 - **Machine options** (`src/options.ts`): control, then project, then global. `test/options.test.ts`

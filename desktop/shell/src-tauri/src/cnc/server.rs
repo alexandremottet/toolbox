@@ -252,7 +252,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("toolbox-cnc-srv-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("index.html"), "<html>cnc</html>").unwrap();
-        let hub = Hub::new(super::super::store::Store::open(None), Box::new(|_| {}));
+        let hub = Hub::new(super::super::store::Store::open(None), super::super::runs::Runs::open(None), Box::new(|_| {}));
         let run = tauri::async_runtime::block_on(start(hub, Assets::Dir(dir.clone()), "/cnc/".into(), "ABCD2345".into())).unwrap();
         let (port, tok) = (run.info.port, run.info.token.clone());
         assert!(http(port, "GET /api/data HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").starts_with("HTTP/1.1 401"));

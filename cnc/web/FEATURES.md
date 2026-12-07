@@ -59,6 +59,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - "Reprendre à partir d'ici…": restart a program part way after a broken tool, a stop or a power cut. Drag the 3D timeline to the restart point (marks for tool changes and pauses, elapsed / remaining time); the app shows the tool to mount and the warnings, then approaches safely and continues.
 - Prépa job: "Aller au 0 0 du travail" puts X0 Y0 on the stock corner in one click; the CAM .nc files attached to the job are run from the same panel.
 - Stopwatch of the run in the progress line: live while the job runs or is paused, frozen once it is done, stopped or in error, until another job starts. Times come from the hub (`startedAt` / `endedAt`), so a reload or a phone joining mid-job shows the right value; nothing is shown when an older hub sends none.
+- Time left, next to the stopwatch ("reste 12:30"): on the desktop app, a program that already ran to its end gives the time its last run still needed from the current line, pauses and tool changes excluded. A program never run before, or a resumed one, gives the G-code estimate corrected by the pace seen so far, marked "≈".
 - Leaving the page or quitting the app during a job is blocked or explained; on desktop the job keeps running if the phone or the window drops.
 
 **Options and console**
@@ -123,7 +124,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 ## Moniteur: follow a job from another computer
 
 - Opened with the monitor address (`http://<ip>:8765/?monitor=<code>`) in any browser on the same network. No tabs, no data, no keyboard shortcuts.
-- Shows the link and machine state, the program name and state, progress (percent and lines), the run time on the hub clock (right even when the two computers disagree on the time), the work position, and the 3D view of the program with the machined part coloured and the tool at the machine position. The program comes from the hub, so nothing has to be imported on the monitor.
+- Shows the link and machine state, the program name and state, progress (percent and lines), the time left (from the last run of the same program, else an estimate marked "≈") with the expected end time, the run time on the hub clock (right even when the two computers disagree on the time), the work position, and the 3D view of the program with the machined part coloured and the tool at the machine position. The program comes from the hub, so nothing has to be imported on the monitor.
 - "Arrêt d’urgence": one button, confirmed by a second click. It stops the program and the spindle (same as Stop: soft reset, so the machine ends in alarm when it was moving). It does not replace the emergency stop of the machine.
 - The hub refuses everything else from a monitor: jog, commands, starting a program, reading or writing the data.
 

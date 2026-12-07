@@ -30,6 +30,14 @@ describe('job stopwatch', () => {
     expect(await screen.findByText(/stopped · 1:02:05/)).toBeInTheDocument();
   });
 
+  it('shows the time left when the hub has a previous run of the program', async () => {
+    const f = fakeLink();
+    f.link.jobProgram = async () => ({ lines: [], profile: { total: 4, marks: [10_000, 20_000, 30_000, 40_000] } });
+    await openMachine(f);
+    act(() => f.emit({ t: 'job', job: { state: 'running', name: 'a', acked: 1, total: 4, startedAt: Date.now() } }));
+    expect(await screen.findByText(/running · \d:\d\d · reste 0:30$/)).toBeInTheDocument();
+  });
+
   it('shows no time when the hub sent none', async () => {
     const f = fakeLink();
     await openMachine(f);

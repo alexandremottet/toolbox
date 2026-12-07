@@ -2,6 +2,7 @@
 
 use super::gcode::{self, LineSplitter, Rx};
 use super::protocol::*;
+use super::runs::{Recorder, RunProfile, Runs};
 use super::store::{SaveError, Store};
 use serde_json::Value;
 use serialport::{SerialPort, SerialPortType};
@@ -61,6 +62,9 @@ struct Shared {
     job_lines: Vec<String>,
     job_next: usize,
     job_dirty: bool,
+    rec: Option<Recorder>,
+    /// Last complete run of the program now streaming.
+    prev: Option<RunProfile>,
     last_status: Option<String>,
     last_status_at: Option<Instant>,
 }
@@ -92,15 +96,16 @@ pub struct Hub {
     wake: Condvar,
     sink: Sink,
     store: Store,
+    runs: Runs,
     tx: broadcast::Sender<HubMsg>,
     cmds: Sender<ClientMsg>,
 }
 
 impl Hub {
-    pub fn new(store: Store, sink: Sink) -> Arc<Self> {
+    pub fn new(store: Store, runs: Runs, sink: Sink) -> Arc<Self> {
         let (tx, _) = broadcast::channel(512);
         let (cmds, rx) = mpsc::channel();
-        let hub = Arc::new(Hub { shared: Mutex::default(), wake: Condvar::new(), sink, store, tx, cmds });
+        let hub = Arc::new(Hub { shared: Mutex::default(), wake: Condvar::new(), sink, store, runs, tx, cmds });
         let worker = hub.clone();
         spawn("cnc-cmd", move || rx.iter().for_each(|m| worker.handle(m)));
         hub
@@ -149,7 +154,8 @@ impl Hub {
 
     /// Lines stay after the job ends, so a monitor that joins late still sees what ran.
     pub fn job_program(&self) -> JobProgram {
-        JobProgram { lines: self.lock().job_lines.clone() }
+        let s = self.lock();
+        JobProgram { lines: s.job_lines.clone(), profile: s.prev.clone() }
     }
 
     pub fn load_data(&self) -> Revisioned {
@@ -232,7 +238,10 @@ impl Hub {
                 let state = if total == 0 { JobState::Done } else { JobState::Running };
                 let started_at = now_ms();
                 let ended_at = (total == 0).then_some(started_at);
-                s.job = JobInfo { state, name, acked: 0, total, start_line, preamble, started_at: Some(started_at), ended_at, error: None };
+                s.job = JobInfo { state, name, acked: 0, total, start_line, preamble, started_at: Some(started_at), ended_at, active_ms: Some(0), error: None };
+                let rec = Recorder::new(&lines, Instant::now());
+                s.prev = self.runs.get(&rec.key);
+                s.rec = Some(rec);
                 s.job_lines = lines;
                 s.job_next = 0;
                 s.job_dirty = false;
@@ -342,6 +351,11 @@ impl Hub {
                 }
                 s.last_status = Some(raw.to_string());
                 let now = Instant::now();
+                if s.job.state.active() {
+                    if let Some(rec) = s.rec.as_mut() {
+                        rec.on_status(raw, now);
+                    }
+                }
                 // GRBL sends the new WCO in one report only (then every 10-30): dropping it freezes WPos.
                 if !raw.contains("|WCO:") && s.last_status_at.is_some_and(|t| now - t < STATUS_MIN_GAP) {
                     return;
@@ -430,13 +444,20 @@ impl Hub {
         if conn.epoch.load(Ordering::SeqCst) != epoch || !s.job.state.active() {
             return;
         }
+        let mut finished = None;
         let msg = match ack {
             Ack::Ok => {
                 s.job.acked += 1;
+                let acked = s.job.acked;
+                if let Some(active) = s.rec.as_mut().map(|r| r.on_ack(acked, Instant::now())) {
+                    s.job.active_ms = Some(active);
+                }
                 if s.job.acked >= s.job.total {
                     s.job.state = JobState::Done;
-                    s.job.ended_at = Some(now_ms());
+                    let ended = now_ms();
+                    s.job.ended_at = Some(ended);
                     s.job_dirty = false;
+                    finished = s.rec.take().map(|r| (r.key.clone(), r.profile(ended)));
                     Some(HubMsg::Job { job: s.job.clone() })
                 } else {
                     s.job_dirty = true;
@@ -449,6 +470,9 @@ impl Hub {
             }
         };
         drop(s);
+        if let Some((key, profile)) = finished {
+            self.runs.put(key, profile);
+        }
         self.emit_opt(msg);
     }
 
@@ -543,7 +567,7 @@ mod tests {
         fake_grbl(master);
         let log = Arc::new(Mutex::new(Vec::new()));
         let sink_log = log.clone();
-        let hub = Hub::new(Store::open(None), Box::new(move |m| sink_log.lock().unwrap().push(m.clone())));
+        let hub = Hub::new(Store::open(None), Runs::open(None), Box::new(move |m| sink_log.lock().unwrap().push(m.clone())));
         hub.disconnect(None, None);
         hub.attach("pty".into(), Box::new(slave));
         (hub, log)
@@ -568,7 +592,15 @@ mod tests {
         assert_eq!((job.state, job.acked, job.total, job.start_line, job.preamble), (JobState::Done, 3, 3, Some(7), Some(1)));
         assert!(job.started_at.is_some_and(|s| job.ended_at.is_some_and(|e| e >= s)));
         assert!(hub.snapshot().connected);
-        assert_eq!(hub.job_program().lines, vec!["G21", "G0 X1", "G0 X2"]);
+        let first = hub.job_program();
+        assert_eq!(first.lines, vec!["G21", "G0 X1", "G0 X2"]);
+        assert_eq!(first.profile, None);
+        assert!(job.active_ms.is_some());
+
+        hub.submit(ClientMsg::JobStart { name: "again".into(), gcode: "G21\nG0 X1\nG0 X2".into(), start_line: None, preamble: None });
+        wait_job(&hub, |j| j.name == "again" && !j.state.active());
+        let profile = hub.job_program().profile.expect("profile of the first run");
+        assert_eq!((profile.total, profile.marks.len()), (3, 3));
 
         hub.submit(ClientMsg::JobStart { name: "b".into(), gcode: "G0\nBAD\nG1".into(), start_line: None, preamble: None });
         let job = wait_job(&hub, |j| j.name == "b" && !j.state.active());

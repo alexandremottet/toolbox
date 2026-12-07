@@ -1,10 +1,10 @@
-import { segmentsDone, type JobState, type MachineState } from '@toolbox/cnc-core';
+import { useMemo } from 'react';
+import { analyzeGcode, remainingMs, segmentsDone, type JobState, type MachineState } from '@toolbox/cnc-core';
 import { useLink } from '../../shared/link';
-import { formatStopwatch, useJobElapsed } from '../../shared/machine';
+import { formatRemaining, formatStopwatch, useJobElapsed, useJobProgram } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { NcViewer } from '../../shared/viewer';
 import { useHub } from './useHub';
-import { useJobProgram } from './useJobProgram';
 
 const JOB_LABEL: Record<JobState, string> = {
   idle: 'Aucun programme',
@@ -33,8 +33,11 @@ export function MonitorPage() {
   const link = useLink();
   const hub = useHub(link);
   const { job, status } = hub;
-  const loaded = useJobProgram(link, job, hub.up);
+  const program = useJobProgram(link, job, hub.up);
+  const analysis = useMemo(() => (program?.lines.length ? analyzeGcode(program.lines.join('\n')) : null), [program]);
   const elapsed = useJobElapsed(job, hub.skew);
+  const left = remainingMs(job, { profile: program?.profile, path: analysis?.path, elapsedMs: elapsed });
+  const endsAt = left ? new Date(Date.now() + left.ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : null;
   const pct = job.total ? Math.round((job.acked / job.total) * 100) : 0;
   const online = hub.up && hub.connected;
   const linkText = !hub.up ? 'Liaison perdue' : hub.connected ? 'Machine connectée' : 'Machine déconnectée';
@@ -67,6 +70,7 @@ export function MonitorPage() {
               <Figure label="Avancement" value={job.total ? `${pct} %` : '—'} />
               <Figure label="Lignes" value={job.total ? `${job.acked}/${job.total}` : '—'} />
               <Figure label="Écoulé" value={elapsed !== null ? formatStopwatch(elapsed) : '—'} />
+              <Figure label="Restant" value={left ? formatRemaining(left) : '—'} note={left ? `${left.measured ? 'd’après la dernière exécution' : 'estimation'} · fin vers ${endsAt}` : undefined} />
             </dl>
             {job.error && <p className="text-sm text-c-alarm">{job.error}</p>}
           </section>
@@ -85,13 +89,13 @@ export function MonitorPage() {
             </span>
           </section>
 
-          {loaded && loaded.analysis.path.count > 0 && (
+          {analysis && analysis.path.count > 0 && (
             <section className="panel p-2" aria-label="Vue 3D">
               <NcViewer
-                path={loaded.analysis.path}
-                toolDiameter={loaded.analysis.tools[0]?.diameter ?? 3}
-                live={{ done: segmentsDone(loaded.analysis.path, job.acked), tool: status && hub.connected ? status.wpos : null }}
-                marks={loaded.analysis.marks}
+                path={analysis.path}
+                toolDiameter={analysis.tools[0]?.diameter ?? 3}
+                live={{ done: segmentsDone(analysis.path, job.acked), tool: status && hub.connected ? status.wpos : null }}
+                marks={analysis.marks}
               />
             </section>
           )}
@@ -101,11 +105,12 @@ export function MonitorPage() {
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="flex flex-col">
       <dt className="font-sans text-xs text-c-muted">{label}</dt>
       <dd className="text-xl">{value}</dd>
+      {note && <dd className="font-sans text-xs text-c-muted">{note}</dd>}
     </div>
   );
 }

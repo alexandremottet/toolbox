@@ -4,6 +4,7 @@ mod auth;
 mod gcode;
 mod hub;
 mod protocol;
+mod runs;
 mod server;
 mod settings;
 mod store;
@@ -38,7 +39,7 @@ pub fn init(app: &AppHandle) -> Cnc {
         }
         let _ = handle.emit("cnc", m);
     });
-    Cnc { hub: Hub::new(store::Store::open(dir.clone()), sink), server: Default::default(), settings: Settings::open(dir) }
+    Cnc { hub: Hub::new(store::Store::open(dir.clone()), runs::Runs::open(dir.clone()), sink), server: Default::default(), settings: Settings::open(dir) }
 }
 
 /// Starts the LAN server at launch when the user asked for it; call once the state is managed.
