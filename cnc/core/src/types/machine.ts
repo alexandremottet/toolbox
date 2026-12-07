@@ -79,6 +79,13 @@ export interface HubSnapshot {
   lastStatus?: string;
   job: JobInfo;
   rev: number;
+  /** Hub clock (epoch ms): a client on another computer corrects its own with it for the job times. */
+  now?: number;
+}
+
+/** G-code of the current (or last) job as streamed, for a client that did not start it. */
+export interface JobProgram {
+  lines: string[];
 }
 
 export interface Revisioned {

@@ -112,6 +112,9 @@ pub struct HubSnapshot {
     pub last_status: Option<String>,
     pub job: JobInfo,
     pub rev: u64,
+    /// Hub clock (epoch ms), so a client on another computer can correct its own for the job times.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub now: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -153,10 +156,19 @@ pub struct Revisioned {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ServerInfo {
     pub port: u16,
     pub token: String,
     pub urls: Vec<String>,
+    pub monitor_code: String,
+    pub monitor_urls: Vec<String>,
+}
+
+/// The G-code of the current (or last) job as streamed, for a client that did not start it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct JobProgram {
+    pub lines: Vec<String>,
 }
 
 #[cfg(test)]
@@ -210,10 +222,10 @@ mod tests {
         hub(HubMsg::Job { job: timed }, json!({"t":"job","job":{"state":"done","name":"t","acked":2,"total":2,"startedAt":1000,"endedAt":4500}}));
         hub(HubMsg::Job { job: resumed }, json!({"t":"job","job":{"state":"running","name":"r","acked":0,"total":5,"startLine":40,"preamble":9}}));
         hub(HubMsg::Data { rev: 3 }, json!({"t":"data","rev":3}));
-        let snap = HubSnapshot { connected: true, port: Some("COM3".into()), last_status: Some("<Idle>".into()), job: JobInfo::default(), rev: 7 };
+        let snap = HubSnapshot { connected: true, port: Some("COM3".into()), last_status: Some("<Idle>".into()), job: JobInfo::default(), rev: 7, now: Some(99) };
         hub(
             HubMsg::Snapshot { snap },
-            json!({"t":"snapshot","snap":{"connected":true,"port":"COM3","lastStatus":"<Idle>","job":{"state":"idle","name":"","acked":0,"total":0},"rev":7}}),
+            json!({"t":"snapshot","snap":{"connected":true,"port":"COM3","lastStatus":"<Idle>","job":{"state":"idle","name":"","acked":0,"total":0},"rev":7,"now":99}}),
         );
     }
 

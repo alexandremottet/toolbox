@@ -1,28 +1,40 @@
-import type { ClientMsg, CncData, HubMsg, HubSnapshot, Revisioned } from '@toolbox/cnc-core';
+import type { ClientMsg, CncData, HubMsg, HubSnapshot, JobProgram, Revisioned } from '@toolbox/cnc-core';
 import { ConflictError, type Link } from './types';
 
 const TOKEN_KEY = 'cnc-token';
+const MONITOR_KEY = 'cnc-monitor';
 
-/** Token from `?token=` (stored per tab, stripped from the URL) or from a previous visit. */
-export function readToken(): string | null {
+export interface Access {
+  key: string;
+  role?: 'monitor';
+}
+
+/** Key from `?token=` (pendant) or `?monitor=` (read-only), stored per tab and stripped from the URL, or from a previous visit. */
+export function readAccess(): Access | null {
   const params = new URLSearchParams(location.search);
-  const fromUrl = params.get('token');
+  const monitor = params.get('monitor');
+  const fromUrl = monitor ?? params.get('token');
+  const found = (key: string, isMonitor: boolean): Access => (isMonitor ? { key, role: 'monitor' } : { key });
   try {
     if (fromUrl) {
       sessionStorage.setItem(TOKEN_KEY, fromUrl);
+      if (monitor) sessionStorage.setItem(MONITOR_KEY, '1');
+      else sessionStorage.removeItem(MONITOR_KEY);
       params.delete('token');
+      params.delete('monitor');
       const q = params.size ? `?${params}` : '';
       history.replaceState(history.state, '', `${location.pathname}${q}${location.hash}`);
-      return fromUrl;
+      return found(fromUrl, !!monitor);
     }
-    return sessionStorage.getItem(TOKEN_KEY);
+    const stored = sessionStorage.getItem(TOKEN_KEY);
+    return stored ? found(stored, sessionStorage.getItem(MONITOR_KEY) === '1') : null;
   } catch {
-    return fromUrl;
+    return fromUrl ? found(fromUrl, !!monitor) : null;
   }
 }
 
-/** Phone: data over HTTP, machine over a websocket to the desktop hub. */
-export function createRemoteLink(token: string): Link {
+/** Phone or monitor: data over HTTP, machine over a websocket to the desktop hub. The hub enforces the role. */
+export function createRemoteLink(token: string, role?: 'monitor'): Link {
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const listeners = new Set<(m: HubMsg) => void>();
   const upListeners = new Set<(up: boolean) => void>();
@@ -65,6 +77,7 @@ export function createRemoteLink(token: string): Link {
   return {
     kind: 'remote',
     machine: true,
+    role,
     async loadData() {
       const r = await fetch('/api/data', { headers });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -80,6 +93,11 @@ export function createRemoteLink(token: string): Link {
       if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
     },
     snapshot: async (): Promise<HubSnapshot | null> => null,
+    async jobProgram() {
+      const r = await fetch('/api/job', { headers });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return (await r.json()) as JobProgram;
+    },
     subscribe(cb) {
       listeners.add(cb);
       ensure();

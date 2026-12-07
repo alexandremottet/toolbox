@@ -78,7 +78,6 @@ impl Shared {
         self.job.state = state;
         self.job.ended_at = Some(now_ms());
         self.job.error = error;
-        self.job_lines.clear();
         self.job_dirty = false;
         Some(HubMsg::Job { job: self.job.clone() })
     }
@@ -144,7 +143,13 @@ impl Hub {
             last_status: s.last_status.clone(),
             job: s.job.clone(),
             rev: self.store.rev(),
+            now: Some(now_ms()),
         }
+    }
+
+    /// Lines stay after the job ends, so a monitor that joins late still sees what ran.
+    pub fn job_program(&self) -> JobProgram {
+        JobProgram { lines: self.lock().job_lines.clone() }
     }
 
     pub fn load_data(&self) -> Revisioned {
@@ -431,7 +436,6 @@ impl Hub {
                 if s.job.acked >= s.job.total {
                     s.job.state = JobState::Done;
                     s.job.ended_at = Some(now_ms());
-                    s.job_lines.clear();
                     s.job_dirty = false;
                     Some(HubMsg::Job { job: s.job.clone() })
                 } else {
@@ -514,6 +518,8 @@ mod tests {
                     let reply: &[u8] = match b {
                         b'?' => b"<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n",
                         b'\n' => {
+                            // A real controller takes time per line; without it a long job ends before the test can pause it.
+                            std::thread::sleep(Duration::from_millis(1));
                             let l = std::mem::take(&mut line);
                             if l == b"BAD" { b"error:20\r\n" } else { b"ok\r\n" }
                         }
@@ -562,6 +568,7 @@ mod tests {
         assert_eq!((job.state, job.acked, job.total, job.start_line, job.preamble), (JobState::Done, 3, 3, Some(7), Some(1)));
         assert!(job.started_at.is_some_and(|s| job.ended_at.is_some_and(|e| e >= s)));
         assert!(hub.snapshot().connected);
+        assert_eq!(hub.job_program().lines, vec!["G21", "G0 X1", "G0 X2"]);
 
         hub.submit(ClientMsg::JobStart { name: "b".into(), gcode: "G0\nBAD\nG1".into(), start_line: None, preamble: None });
         let job = wait_job(&hub, |j| j.name == "b" && !j.state.active());

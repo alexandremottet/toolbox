@@ -9,6 +9,7 @@ Two apps for a hobby GRBL router with a bed of threaded holes.
 - Import and check G-code from CAM (Fusion 360) before running it.
 - Do all of it from a keyboard or USB keypad, with printable key stickers.
 - Use a phone as a pendant.
+- Follow a running job from another computer, read-only, with a stop button.
 
 **Prépa CNC**, at the desk: [prep/FEATURES.md](prep/FEATURES.md)
 - Arrange parts on a stock, or find the smallest stock.

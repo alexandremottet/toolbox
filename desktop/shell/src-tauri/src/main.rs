@@ -108,11 +108,15 @@ fn main() {
             cnc::cnc_data_save,
             cnc::cnc_server_start,
             cnc::cnc_server_stop,
-            cnc::cnc_server_info
+            cnc::cnc_server_info,
+            cnc::cnc_server_settings,
+            cnc::cnc_server_autostart,
+            cnc::cnc_job_program
         ])
         .setup(|app| {
             app.manage(dictionary::init(app.handle()));
             app.manage(cnc::init(app.handle()));
+            cnc::autostart(app.handle());
             if app.config().identifier == LAUNCHER_ID {
                 install_apps_menu(app.handle())?;
             }

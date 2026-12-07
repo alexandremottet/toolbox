@@ -10,7 +10,7 @@ import {
   type TemplateParam,
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
-import { isHeld, runBlocker, useMachine, useRunAction } from '../../shared/machine';
+import { formatStopwatch, isHeld, runBlocker, useJobElapsed, useMachine, useRunAction } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcProgram, type NcFile } from '../../shared/nc';
 import { NcViewer } from '../../shared/viewer';
@@ -18,7 +18,6 @@ import { ResumePanel } from './ResumePanel';
 import { NumberInput } from '@toolbox/cnc-editor';
 import { PrepJob } from './PrepJob';
 import { type JobChoice } from './shared';
-import { formatStopwatch, useJobElapsed } from './JobStopwatch';
 
 const NO_PARAMS: TemplateParam[] = [];
 

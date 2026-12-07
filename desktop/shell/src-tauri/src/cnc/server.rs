@@ -1,11 +1,12 @@
-//! LAN server for phones: static cnc web app, token-guarded data API and hub WebSocket.
+//! LAN server: static cnc web app, data API and hub WebSocket for phones (token), read-only job view for monitors (code).
 
+use super::auth::{self, Keys, Role};
 use super::hub::Hub;
-use super::protocol::{ClientMsg, HubMsg, Revisioned, ServerInfo};
+use super::protocol::{ClientMsg, HubMsg, JobProgram, Revisioned, ServerInfo};
 use super::store::{SaveError, MAX_BYTES};
 use axum::body::Body;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::extract::{DefaultBodyLimit, Request, State};
+use axum::extract::{DefaultBodyLimit, Extension, Request, State};
 use axum::http::{header, HeaderValue, StatusCode, Uri};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Redirect, Response};
@@ -30,7 +31,7 @@ pub enum Assets {
 
 struct Srv {
     hub: Arc<Hub>,
-    token: String,
+    keys: Keys,
     base: String,
     assets: Assets,
     shutdown: watch::Receiver<bool>,
@@ -47,23 +48,6 @@ impl Running {
     }
 }
 
-pub fn new_token() -> String {
-    let mut b = [0u8; 16];
-    getrandom::fill(&mut b).expect("os rng");
-    b.iter().map(|x| format!("{x:02x}")).collect()
-}
-
-fn ct_eq(a: &[u8], b: &[u8]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
-}
-
-/// Accepts `Authorization: Bearer <token>` or `?token=<token>`.
-pub fn token_ok(expected: &str, authorization: Option<&str>, query: Option<&str>) -> bool {
-    let from_header = authorization.and_then(|h| h.strip_prefix("Bearer ")).map(str::trim);
-    let from_query = query.and_then(|q| q.split('&').find_map(|kv| kv.strip_prefix("token=")));
-    [from_header, from_query].into_iter().flatten().any(|t| ct_eq(t.as_bytes(), expected.as_bytes()))
-}
-
 /// Maps a request path to an asset path relative to the app root; None = not ours.
 pub fn asset_rel(base: &str, path: &str) -> Option<String> {
     let rest = path.strip_prefix(base)?;
@@ -76,25 +60,33 @@ pub fn asset_rel(base: &str, path: &str) -> Option<String> {
     Some(if last.contains('.') { rest.to_string() } else { "index.html".to_string() })
 }
 
-pub fn urls(port: u16, base: &str, token: &str, ips: &[IpAddr]) -> Vec<String> {
+/// `param` is `token` (pendant) or `monitor` (read-only view): the page tells the two apart by its name.
+pub fn urls(port: u16, base: &str, param: &str, key: &str, ips: &[IpAddr]) -> Vec<String> {
     let hosts = ips.iter().filter(|ip| ip.is_ipv4() && !ip.is_loopback()).map(|ip| ip.to_string()).chain(["localhost".to_string()]);
-    hosts.map(|h| format!("http://{h}:{port}{base}?token={token}")).collect()
+    hosts.map(|h| format!("http://{h}:{port}{base}?{param}={key}")).collect()
 }
 
-pub async fn start(hub: Arc<Hub>, assets: Assets, base: String) -> std::io::Result<Running> {
+pub async fn start(hub: Arc<Hub>, assets: Assets, base: String, monitor_code: String) -> std::io::Result<Running> {
     let listener = match tokio::net::TcpListener::bind(("0.0.0.0", PORT)).await {
         Ok(l) => l,
         Err(_) => tokio::net::TcpListener::bind(("0.0.0.0", 0)).await?,
     };
     let port = listener.local_addr()?.port();
-    let token = new_token();
+    let keys = Keys { token: auth::new_token(), monitor: monitor_code };
     let ips: Vec<IpAddr> = if_addrs::get_if_addrs().unwrap_or_default().iter().map(|i| i.ip()).collect();
-    let info = ServerInfo { port, token: token.clone(), urls: urls(port, &base, &token, &ips) };
+    let info = ServerInfo {
+        port,
+        token: keys.token.clone(),
+        urls: urls(port, &base, "token", &keys.token, &ips),
+        monitor_code: keys.monitor.clone(),
+        monitor_urls: urls(port, &base, "monitor", &keys.monitor, &ips),
+    };
     let (stop, shutdown) = watch::channel(false);
-    let state = Arc::new(Srv { hub, token, base, assets, shutdown: shutdown.clone() });
+    let state = Arc::new(Srv { hub, keys, base, assets, shutdown: shutdown.clone() });
 
     let api = Router::new()
         .route("/api/data", get(get_data).put(put_data))
+        .route("/api/job", get(get_job))
         .route("/api/ws", get(ws))
         .layer(middleware::from_fn_with_state(state.clone(), auth))
         .layer(DefaultBodyLimit::max(MAX_BYTES + 64 * 1024));
@@ -108,17 +100,26 @@ pub async fn start(hub: Arc<Hub>, assets: Assets, base: String) -> std::io::Resu
     Ok(Running { info, stop })
 }
 
-async fn auth(State(st): State<Arc<Srv>>, req: Request, next: Next) -> Response {
+async fn auth(State(st): State<Arc<Srv>>, mut req: Request, next: Next) -> Response {
     let authz = req.headers().get(header::AUTHORIZATION).and_then(|v| v.to_str().ok());
-    if token_ok(&st.token, authz, req.uri().query()) {
-        next.run(req).await
-    } else {
-        StatusCode::UNAUTHORIZED.into_response()
+    match auth::role_of(&st.keys, authz, req.uri().query()) {
+        Some(role) => {
+            req.extensions_mut().insert(role);
+            next.run(req).await
+        }
+        None => StatusCode::UNAUTHORIZED.into_response(),
     }
 }
 
-async fn get_data(State(st): State<Arc<Srv>>) -> Json<Revisioned> {
-    Json(st.hub.load_data())
+async fn get_data(State(st): State<Arc<Srv>>, Extension(role): Extension<Role>) -> Response {
+    if role != Role::Full {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    Json::<Revisioned>(st.hub.load_data()).into_response()
+}
+
+async fn get_job(State(st): State<Arc<Srv>>) -> Json<JobProgram> {
+    Json(st.hub.job_program())
 }
 
 #[derive(Deserialize)]
@@ -127,7 +128,10 @@ struct SaveBody {
     data: Value,
 }
 
-async fn put_data(State(st): State<Arc<Srv>>, Json(body): Json<SaveBody>) -> Response {
+async fn put_data(State(st): State<Arc<Srv>>, Extension(role): Extension<Role>, Json(body): Json<SaveBody>) -> Response {
+    if role != Role::Full {
+        return StatusCode::FORBIDDEN.into_response();
+    }
     let hub = st.hub.clone();
     let res = tauri::async_runtime::spawn_blocking(move || hub.save_data(body.rev, body.data)).await;
     match res {
@@ -139,8 +143,8 @@ async fn put_data(State(st): State<Arc<Srv>>, Json(body): Json<SaveBody>) -> Res
     }
 }
 
-async fn ws(State(st): State<Arc<Srv>>, upgrade: WebSocketUpgrade) -> Response {
-    upgrade.on_upgrade(move |sock| ws_client(st, sock))
+async fn ws(State(st): State<Arc<Srv>>, Extension(role): Extension<Role>, upgrade: WebSocketUpgrade) -> Response {
+    upgrade.on_upgrade(move |sock| ws_client(st, role, sock))
 }
 
 async fn send_msg(tx: &mut (impl SinkExt<Message> + Unpin), msg: &HubMsg) -> bool {
@@ -148,7 +152,7 @@ async fn send_msg(tx: &mut (impl SinkExt<Message> + Unpin), msg: &HubMsg) -> boo
     tx.send(Message::Text(text.into())).await.is_ok()
 }
 
-async fn ws_client(st: Arc<Srv>, sock: WebSocket) {
+async fn ws_client(st: Arc<Srv>, role: Role, sock: WebSocket) {
     let (mut tx, mut rx) = sock.split();
     let mut sub = st.hub.subscribe();
     let mut shutdown = st.shutdown.clone();
@@ -167,7 +171,8 @@ async fn ws_client(st: Arc<Srv>, sock: WebSocket) {
             }
             incoming = rx.next() => match incoming {
                 Some(Ok(Message::Text(t))) => match serde_json::from_str::<ClientMsg>(&t) {
-                    Ok(msg) => st.hub.submit(msg),
+                    Ok(msg) if auth::allowed(role, &msg) => st.hub.submit(msg),
+                    Ok(_) => if !send_msg(&mut tx, &HubMsg::rx("error: read-only access")).await { break; },
                     Err(e) => if !send_msg(&mut tx, &HubMsg::rx(format!("error: bad message: {e}"))).await { break; },
                 },
                 Some(Ok(Message::Close(_))) | Some(Err(_)) | None => break,
@@ -216,19 +221,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn token_check() {
-        let t = "0123456789abcdef0123456789abcdef";
-        assert!(token_ok(t, Some(&format!("Bearer {t}")), None));
-        assert!(token_ok(t, None, Some(&format!("a=1&token={t}"))));
-        assert!(!token_ok(t, Some("Bearer nope"), Some("token=nope")));
-        assert!(!token_ok(t, Some(t), None));
-        assert!(!token_ok(t, None, None));
-        assert!(!token_ok(t, None, Some(&format!("token={t}x"))));
-        assert_eq!(new_token().len(), 32);
-        assert_ne!(new_token(), new_token());
-    }
-
-    #[test]
     fn asset_paths() {
         assert_eq!(asset_rel("/cnc/", "/cnc/").as_deref(), Some("index.html"));
         assert_eq!(asset_rel("/cnc/", "/cnc/assets/app.js").as_deref(), Some("assets/app.js"));
@@ -242,7 +234,8 @@ mod tests {
     #[test]
     fn lan_urls() {
         let ips: Vec<IpAddr> = vec!["192.168.1.20".parse().unwrap(), "127.0.0.1".parse().unwrap(), "::1".parse().unwrap()];
-        assert_eq!(urls(8765, "/cnc/", "tok", &ips), vec!["http://192.168.1.20:8765/cnc/?token=tok", "http://localhost:8765/cnc/?token=tok"]);
+        assert_eq!(urls(8765, "/cnc/", "token", "tok", &ips), vec!["http://192.168.1.20:8765/cnc/?token=tok", "http://localhost:8765/cnc/?token=tok"]);
+        assert_eq!(urls(8765, "/", "monitor", "ABCD2345", &ips)[0], "http://192.168.1.20:8765/?monitor=ABCD2345");
     }
 
     fn http(port: u16, req: &str) -> String {
@@ -260,7 +253,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("index.html"), "<html>cnc</html>").unwrap();
         let hub = Hub::new(super::super::store::Store::open(None), Box::new(|_| {}));
-        let run = tauri::async_runtime::block_on(start(hub, Assets::Dir(dir.clone()), "/cnc/".into())).unwrap();
+        let run = tauri::async_runtime::block_on(start(hub, Assets::Dir(dir.clone()), "/cnc/".into(), "ABCD2345".into())).unwrap();
         let (port, tok) = (run.info.port, run.info.token.clone());
         assert!(http(port, "GET /api/data HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").starts_with("HTTP/1.1 401"));
         let ok = http(port, &format!("GET /api/data?token={tok} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"));
@@ -269,6 +262,12 @@ mod tests {
         let put = |b: &str| http(port, &format!("PUT /api/data HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {tok}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{b}", b.len()));
         assert!(put(body).ends_with(r#"{"rev":1}"#));
         assert!(put(body).starts_with("HTTP/1.1 409"));
+        assert_eq!(run.info.monitor_urls.last().unwrap(), &format!("http://localhost:{port}/cnc/?monitor=ABCD2345"));
+        let monitor = |method: &str, path: &str| http(port, &format!("{method} {path} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer ABCD2345\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()));
+        assert!(monitor("GET", "/api/data").starts_with("HTTP/1.1 403"));
+        assert!(monitor("PUT", "/api/data").starts_with("HTTP/1.1 403"));
+        assert!(monitor("GET", "/api/job").ends_with(r#"{"lines":[]}"#));
+        assert!(http(port, "GET /api/job HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").starts_with("HTTP/1.1 401"));
         assert!(http(port, "GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").contains("location: /cnc/"));
         assert!(http(port, "GET /cnc/projects/1 HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").ends_with("<html>cnc</html>"));
         assert!(http(port, "GET /cnc/missing.js HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").starts_with("HTTP/1.1 404"));

@@ -31,6 +31,10 @@ The desktop app has Accès téléphone → Démarrer. Scan the QR code. Every re
 - **USB, Android**: turn on USB tethering ("Partage de connexion USB") and use the URL of the new interface. Or run `adb reverse tcp:8765 tcp:8765` and open `http://localhost:8765/cnc/?token=…`.
 - **USB, iPhone**: Personal Hotspot over USB, then use the URL of that interface.
 
+## Monitor
+
+Another computer follows the job with `http://<ip>:8765/?monitor=<code>`. The code (8 characters, no 0/O/1/I) is generated once and kept in `cnc-hub.json` next to `cnc.json`, with the "start with the app" switch. The page is the same web app: `?monitor=` makes `createLink` build a remote link with `role: 'monitor'`, and `App` renders `MonitorPage` alone, without the data, machine and keyboard providers. The role is decided by the hub, not by the page: a monitor key gets 403 on `/api/data`, may read `/api/job` (the streamed lines, kept after the job ends), and over the websocket only `job.stop` is accepted. `HubSnapshot.now` is the hub clock, so the run time is right on a computer whose clock differs.
+
 In dev, the hub serves `cnc/web/dist`, so build it first with `TOOLBOX_BASE=/cnc/ pnpm --filter @toolbox/cnc build`. Use `/` for the standalone `pnpm desktop:app dev cnc`.
 
 ## Simulated machine (dev only)

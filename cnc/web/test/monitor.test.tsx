@@ -1,0 +1,94 @@
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { HubSnapshot } from '@toolbox/cnc-core';
+import { App } from '../src/app/App';
+import { createLink, type Link } from '../src/shared/link';
+import { fakeLink } from './helpers';
+
+function monitor(snap?: Partial<HubSnapshot>, lines: string[] = []) {
+  const f = fakeLink(snap);
+  const loadData = vi.fn(f.link.loadData);
+  const link: Link = { ...f.link, kind: 'remote', role: 'monitor', loadData, jobProgram: async () => ({ lines }) };
+  return { ...f, link, loadData };
+}
+
+describe('monitor', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the running program, its progress and its time on the hub clock, and none of the app', async () => {
+    // The hub clock is centuries ahead of this computer's: only the hub's own `now` gives the right time.
+    const hubNow = 10_000_000_000_000;
+    const m = monitor({ job: { state: 'running', name: 'poche.nc', acked: 25, total: 100, startedAt: hubNow - 3_723_000 }, now: hubNow });
+    render(<App link={m.link} />);
+    const prog = await screen.findByRole('region', { name: 'Programme' });
+    expect(await within(prog).findByText('poche.nc')).toBeInTheDocument();
+    expect(within(prog).getByTestId('job-state')).toHaveTextContent('En cours');
+    expect(within(prog).getByText('25 %')).toBeInTheDocument();
+    expect(within(prog).getByText('25/100')).toBeInTheDocument();
+    expect(within(prog).getByText(/^1:02:0\d$/)).toBeInTheDocument();
+    expect(screen.getByTestId('state')).toHaveTextContent('Idle');
+    expect(screen.queryByRole('button', { name: 'Projets' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Machine' })).not.toBeInTheDocument();
+    expect(m.loadData).not.toHaveBeenCalled();
+  });
+
+  it('follows the job as the hub reports it', async () => {
+    const m = monitor();
+    render(<App link={m.link} />);
+    expect(await screen.findByTestId('job-state')).toHaveTextContent('Aucun programme');
+    act(() => m.emit({ t: 'job', job: { state: 'paused', name: 'a.nc', acked: 5, total: 10 } }));
+    expect(screen.getByTestId('job-state')).toHaveTextContent('En pause');
+    expect(screen.getByText('50 %')).toBeInTheDocument();
+    act(() => m.emit({ t: 'status', raw: '<Hold:0|MPos:1.000,2.000,3.000|WCO:0.000,0.000,0.000|FS:0,0>' }));
+    expect(screen.getByTestId('state')).toHaveTextContent('Hold');
+  });
+
+  it('stops the machine after a confirmation, and sends nothing else', async () => {
+    const m = monitor({ job: { state: 'running', name: 'a.nc', acked: 1, total: 10 } });
+    const user = userEvent.setup();
+    render(<App link={m.link} />);
+    await user.click(await screen.findByRole('button', { name: 'Arrêt d’urgence' }));
+    expect(m.sent).toEqual([]);
+    await user.click(within(screen.getByRole('alertdialog', { name: 'Arrêter la machine ?' })).getByRole('button', { name: 'Oui' }));
+    expect(m.sent).toEqual([{ t: 'job.stop' }]);
+  });
+
+  it('cannot stop while the machine is unreachable', async () => {
+    const m = monitor({ connected: false, lastStatus: undefined });
+    render(<App link={m.link} />);
+    expect(await screen.findByRole('button', { name: 'Arrêt d’urgence' })).toBeDisabled();
+    expect(screen.getByText('Machine déconnectée')).toBeInTheDocument();
+  });
+
+  it('draws the program fetched from the hub', async () => {
+    const m = monitor({ job: { state: 'running', name: 'a.nc', acked: 2, total: 4 } }, ['G21 G90', 'G0 X10 Y0', 'G1 X20 F300', 'G1 Y10']);
+    render(<App link={m.link} />);
+    expect(await screen.findByRole('region', { name: 'Vue 3D' })).toBeInTheDocument();
+  });
+
+  it('opens as a monitor from a ?monitor= address and identifies itself with the code', async () => {
+    history.replaceState(null, '', '/?monitor=ABCD2345');
+    const urls: string[] = [];
+    class FakeWs {
+      readyState = 0;
+      constructor(url: string) {
+        urls.push(url);
+      }
+      close() {}
+    }
+    vi.stubGlobal('WebSocket', FakeWs);
+    const fetchMock = vi.fn(async () => Response.json({ lines: ['G0 X1'] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const link = createLink();
+    expect(link.role).toBe('monitor');
+    expect(location.search).toBe('');
+    link.subscribe(() => {})();
+    expect(urls[0]).toMatch(/\/api\/ws\?token=ABCD2345$/);
+    expect(await link.jobProgram!()).toEqual({ lines: ['G0 X1'] });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/job');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer ABCD2345');
+    await waitFor(() => expect(createLink().role).toBe('monitor'));
+  });
+});

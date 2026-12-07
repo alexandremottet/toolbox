@@ -2,7 +2,7 @@
 
 Everything the CNC app offers its user, screen by screen. Labels in quotes are the French labels of the UI. Technical background: [../README.md](../README.md).
 
-Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a phone (through the desktop), or as a plain web page (editing and export only).
+Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a phone (through the desktop), as a read-only monitor on another computer (through the desktop), or as a plain web page (editing and export only).
 
 ## Projets and Bibliothèque: G-code programs without writing G-code
 
@@ -113,10 +113,19 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - **Comportement machine**: the global machine options.
 - **Données**: export and import all the data.
 
-## Accès téléphone
+## Accès distant
 
 - On the desktop app: "Démarrer" shows a QR code; scan it and the phone becomes a pendant for the same machine (wifi, or USB tethering).
 - Access protected by a token in the address; "Arrêter" closes it.
+- "Suivi depuis un autre ordinateur": a code of 8 characters, kept between launches, and the addresses that carry it. It opens the monitor below and nothing else.
+- "Démarrer le serveur au lancement de l’application": the machine computer is reachable without a click at the workshop.
+
+## Moniteur: follow a job from another computer
+
+- Opened with the monitor address (`http://<ip>:8765/?monitor=<code>`) in any browser on the same network. No tabs, no data, no keyboard shortcuts.
+- Shows the link and machine state, the program name and state, progress (percent and lines), the run time on the hub clock (right even when the two computers disagree on the time), the work position, and the 3D view of the program with the machined part coloured and the tool at the machine position. The program comes from the hub, so nothing has to be imported on the monitor.
+- "Arrêt d’urgence": one button, confirmed by a second click. It stops the program and the spindle (same as Stop: soft reset, so the machine ends in alarm when it was moving). It does not replace the emergency stop of the machine.
+- The hub refuses everything else from a monitor: jog, commands, starting a program, reading or writing the data.
 
 ## Simulator (development)
 
@@ -124,4 +133,4 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 
 ## Where the code is
 
-`src/features/<screen>/` per screen (`projects`, `library`, `editor`, `machine`, `pointings`, `ncfiles`, `keyboard`, `personalize`, `settings`, `phone`), `src/shared/` for the machine link and viewers, one test file per feature in `test/`. Logic without UI: [`@toolbox/cnc-core`](../core/FEATURES.md).
+`src/features/<screen>/` per screen (`projects`, `library`, `editor`, `machine`, `pointings`, `ncfiles`, `keyboard`, `personalize`, `settings`, `phone`, `monitor`), `src/shared/` for the machine link and viewers, one test file per feature in `test/`. Logic without UI: [`@toolbox/cnc-core`](../core/FEATURES.md).

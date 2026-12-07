@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import type { ClientMsg, CncData, HubMsg, HubSnapshot, Revisioned } from '@toolbox/cnc-core';
-import { ConflictError, isConflict, type Link, type ServerInfo } from './types';
+import type { ClientMsg, CncData, HubMsg, HubSnapshot, JobProgram, Revisioned } from '@toolbox/cnc-core';
+import { ConflictError, isConflict, type Link, type ServerInfo, type ServerSettings } from './types';
 
 /** Tauri desktop: the Rust hub owns the serial port, the data file and the phone server. */
 export function createDesktopLink(): Link {
@@ -20,6 +20,7 @@ export function createDesktopLink(): Link {
       void invoke('cnc_send', { msg });
     },
     snapshot: () => invoke<HubSnapshot>('cnc_snapshot'),
+    jobProgram: () => invoke<JobProgram>('cnc_job_program'),
     subscribe(cb) {
       let off: (() => void) | undefined;
       let cancelled = false;
@@ -49,6 +50,8 @@ export function createDesktopLink(): Link {
       start: () => invoke<ServerInfo>('cnc_server_start'),
       stop: () => invoke<void>('cnc_server_stop'),
       info: () => invoke<ServerInfo | null>('cnc_server_info'),
+      settings: () => invoke<ServerSettings>('cnc_server_settings'),
+      setAutostart: (on) => invoke<void>('cnc_server_autostart', { on }),
     },
   };
 }
