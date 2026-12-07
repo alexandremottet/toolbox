@@ -1,5 +1,11 @@
 # @toolbox/cnc-core
 
+## 0.13.0
+
+### Minor Changes
+
+- 521a3ae: CNC: a program made of several .nc files shows its 3D view one file at a time, following the file being cut, in the machine panel and on the monitor.
+
 ## 0.12.0
 
 ### Minor Changes

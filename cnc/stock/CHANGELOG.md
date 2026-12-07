@@ -1,5 +1,12 @@
 # @toolbox/cnc-stock
 
+## 0.5.2
+
+### Patch Changes
+
+- Updated dependencies [521a3ae]
+  - @toolbox/cnc-core@0.13.0
+
 ## 0.5.1
 
 ### Patch Changes
