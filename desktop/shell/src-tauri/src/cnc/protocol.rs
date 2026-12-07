@@ -50,6 +50,8 @@ pub enum ClientMsg {
         start_line: Option<u64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         preamble: Option<u64>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        sections: Vec<JobSection>,
     },
     #[serde(rename = "job.stop")]
     JobStop,
@@ -170,6 +172,14 @@ pub struct ServerInfo {
     pub monitor_urls: Vec<String>,
 }
 
+/// A .nc file run inside a program: `count` streamed lines from line `start`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct JobSection {
+    pub name: String,
+    pub start: u64,
+    pub count: u64,
+}
+
 /// The G-code of the current (or last) job as streamed, for a client that did not start it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 pub struct JobProgram {
@@ -177,6 +187,9 @@ pub struct JobProgram {
     /// The last complete run of the same program, when there was one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<RunProfile>,
+    /// The files the program runs, when it groups several.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sections: Vec<JobSection>,
 }
 
 #[cfg(test)]
@@ -206,10 +219,14 @@ mod tests {
         for c in ["status", "hold", "resume", "reset"] {
             client(json!({"t":"realtime","cmd":c}));
         }
-        assert_eq!(client(json!({"t":"job.start","name":"a","gcode":"G0"})), ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: None, preamble: None });
+        assert_eq!(
+            client(json!({"t":"job.start","name":"a","gcode":"G0","sections":[{"name":"a.nc","start":2,"count":5}]})),
+            ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: None, preamble: None, sections: vec![JobSection { name: "a.nc".into(), start: 2, count: 5 }] }
+        );
+        assert_eq!(client(json!({"t":"job.start","name":"a","gcode":"G0"})), ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: None, preamble: None, sections: vec![] });
         assert_eq!(
             client(json!({"t":"job.start","name":"a","gcode":"G0","startLine":40,"preamble":9})),
-            ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: Some(40), preamble: Some(9) }
+            ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: Some(40), preamble: Some(9), sections: vec![] }
         );
         assert_eq!(client(json!({"t":"job.stop"})), ClientMsg::JobStop);
         assert!(serde_json::from_value::<ClientMsg>(json!({"t":"realtime","cmd":"jog_cancel"})).is_err());

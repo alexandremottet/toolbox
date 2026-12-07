@@ -162,6 +162,37 @@ describe('.nc files', () => {
       expect(start.gcode.match(/M30/g)).toHaveLength(1);
     });
 
+    async function onMachine() {
+      const h = await grouped();
+      await h.user.type(screen.getByLabelText('Nom du programme'), 'Porte');
+      await h.user.click(screen.getByRole('button', { name: 'Créer un programme' }));
+      await screen.findByRole('region', { name: 'Séquence' });
+      await h.user.click(screen.getByRole('button', { name: 'Machine' }));
+      await h.user.selectOptions(screen.getByLabelText('Modèle à exécuter'), screen.getByRole('option', { name: /Porte/ }));
+      return { ...h, view: await screen.findByRole('group', { name: 'Fichiers du programme' }) };
+    }
+
+    it('previews each file of the program on its own before the run', async () => {
+      const { user, view } = await onMachine();
+      expect(within(view).getByTestId('section-shown')).toHaveTextContent('Fichier 1/2 · b.nc');
+      await user.click(within(view).getByRole('button', { name: '2. a.nc' }));
+      expect(within(view).getByTestId('section-shown')).toHaveTextContent('Fichier 2/2 · a.nc');
+    });
+
+    it('shows the file being cut and moves to the next one as the job goes on', async () => {
+      const { user, sent, emit, view } = await onMachine();
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Lancer' })).toBeEnabled());
+      await user.click(screen.getByRole('button', { name: 'Lancer' }));
+      await user.click(screen.getByRole('button', { name: 'Oui' }));
+      const start = sent.find((m) => m.t === 'job.start') as { sections: { name: string; start: number; count: number }[] };
+      expect(start.sections.map((s) => s.name)).toEqual(['b.nc', 'a.nc']);
+      act(() => emit({ t: 'job', job: { state: 'running', name: 'Porte', acked: start.sections[0]!.start + 1, total: 60 } }));
+      expect(within(view).getByRole('button', { name: '1. b.nc · en cours' })).toHaveAttribute('aria-pressed', 'true');
+      act(() => emit({ t: 'job', job: { state: 'running', name: 'Porte', acked: start.sections[1]!.start + 1, total: 60 } }));
+      expect(within(view).getByRole('button', { name: '2. a.nc · en cours' })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(view).getByRole('button', { name: '1. b.nc · fait' })).toBeInTheDocument();
+    });
+
     it('refuses to run once a file of the program is deleted', async () => {
       const { user } = await grouped();
       await user.click(screen.getByRole('button', { name: 'Créer un programme' }));

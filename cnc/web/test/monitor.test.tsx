@@ -1,15 +1,15 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { HubSnapshot, RunProfile } from '@toolbox/cnc-core';
+import type { HubSnapshot, JobSection, RunProfile } from '@toolbox/cnc-core';
 import { App } from '../src/app/App';
 import { createLink, type Link } from '../src/shared/link';
 import { fakeLink } from './helpers';
 
-function monitor(snap?: Partial<HubSnapshot>, lines: string[] = [], profile?: RunProfile) {
+function monitor(snap?: Partial<HubSnapshot>, lines: string[] = [], profile?: RunProfile, sections?: JobSection[]) {
   const f = fakeLink(snap);
   const loadData = vi.fn(f.link.loadData);
-  const link: Link = { ...f.link, kind: 'remote', role: 'monitor', loadData, jobProgram: async () => ({ lines, profile }) };
+  const link: Link = { ...f.link, kind: 'remote', role: 'monitor', loadData, jobProgram: async () => ({ lines, profile, sections }) };
   return { ...f, link, loadData };
 }
 
@@ -107,5 +107,18 @@ describe('monitor', () => {
     expect(url).toBe('/api/job');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer ABCD2345');
     await waitFor(() => expect(createLink().role).toBe('monitor'));
+  });
+
+  it('shows the file a grouped program is cutting, one file at a time', async () => {
+    const lines = ['G21', 'G0 X0 Y0 Z5', 'G1 X10 F300', 'M0', 'G0 X0 Y0 Z5', 'G1 Y10 F300', 'M30'];
+    const sections = [
+      { name: 'a.nc', start: 1, count: 2 },
+      { name: 'b.nc', start: 4, count: 2 },
+    ];
+    const m = monitor({ job: { state: 'running', name: 'Porte', acked: 5, total: 7 } }, lines, undefined, sections);
+    render(<App link={m.link} />);
+    const view = await screen.findByRole('group', { name: 'Fichiers du programme' });
+    expect(within(view).getByTestId('section-shown')).toHaveTextContent('Fichier 2/2 · b.nc');
+    expect(within(view).getByRole('button', { name: '1. a.nc · fait' })).toBeInTheDocument();
   });
 });

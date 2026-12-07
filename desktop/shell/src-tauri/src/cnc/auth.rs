@@ -98,7 +98,7 @@ mod tests {
             ClientMsg::Send { lines: vec!["G0 X1".into()] },
             ClientMsg::Realtime { cmd: Realtime::Resume },
             ClientMsg::Realtime { cmd: Realtime::Reset },
-            ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: None, preamble: None },
+            ClientMsg::JobStart { name: "a".into(), gcode: "G0".into(), start_line: None, preamble: None, sections: vec![] },
         ];
         for m in &refused {
             assert!(!allowed(Role::Monitor, m), "{m:?}");

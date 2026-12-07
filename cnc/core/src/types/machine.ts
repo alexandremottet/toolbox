@@ -34,7 +34,7 @@ export type ClientMsg =
   | { t: 'send'; lines: string[] }
   | { t: 'realtime'; cmd: Realtime }
   /** `startLine`/`preamble`: a resumed program (see `resumeFrom`), echoed in `JobInfo` for progress. */
-  | { t: 'job.start'; name: string; gcode: string; startLine?: number; preamble?: number }
+  | { t: 'job.start'; name: string; gcode: string; startLine?: number; preamble?: number; sections?: JobSection[] }
   /** Soft reset + drop the queue. */
   | { t: 'job.stop' };
 
@@ -92,9 +92,18 @@ export interface RunProfile {
   marks: number[];
 }
 
+/** A .nc file run inside a program: `count` streamed lines from line `start`. */
+export interface JobSection {
+  name: string;
+  start: number;
+  count: number;
+}
+
 export interface JobProgram {
   lines: string[];
   profile?: RunProfile;
+  /** The files the program runs, when it groups several. */
+  sections?: JobSection[];
 }
 
 export interface Revisioned {

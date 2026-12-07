@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   analyzeGcode,
+  cleanGcode,
   compile,
   jobProgramLine,
   paramValues,
+  programSections,
   remainingMs,
   segmentsDone,
   type CncData,
@@ -15,7 +17,7 @@ import { formatRemaining, formatStopwatch, isHeld, runBlocker, useJobElapsed, us
 import { useLink } from '../../shared/link';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcIncludes, useNcProgram, type NcFile } from '../../shared/nc';
-import { NcViewer } from '../../shared/viewer';
+import { NcViewer, SectionsViewer } from '../../shared/viewer';
 import { ResumePanel } from './ResumePanel';
 import { NumberInput } from '@toolbox/cnc-editor';
 import { PrepJob } from './PrepJob';
@@ -58,6 +60,8 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
   const gcode = template ? (result?.gcode ?? '') : (prog?.text ?? '');
   const lineCount = template ? (gcode !== '' ? gcode.replace(/\n$/, '').split('\n').length : 0) : (prog?.analysis.lineCount ?? 0);
   const { job, status } = m;
+  const sections = useMemo(() => (template && result ? programSections(result, template.graph) : undefined), [template, result]);
+  const streamed = useMemo(() => (sections ? cleanGcode(gcode) : []), [sections, gcode]);
   const active = job.state === 'running' || job.state === 'paused';
   const ready = template ? !!result && result.errors.length === 0 : !!prog && !prog.analysis.noCode;
   const canRun = ready && runBlocker(m) === null;
@@ -162,7 +166,7 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
               ? `Lancer malgré ${dangers.length === 1 ? 'l’alerte' : `les ${dangers.length} alertes`} ?`
               : 'Lancer le programme ?'
           }
-          onConfirm={() => ready && m.send({ t: 'job.start', name: runName, gcode })}
+          onConfirm={() => ready && m.send({ t: 'job.start', name: runName, gcode, sections })}
         >
           Lancer
         </ConfirmButton>
@@ -210,6 +214,17 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
           onStart={(plan) => {
             setResumeAt(null);
             m.send({ t: 'job.start', name: runName, gcode: plan.gcode, startLine: plan.startLine, preamble: plan.preamble.length });
+          }}
+        />
+      )}
+      {sections && !resuming && (
+        <SectionsViewer
+          lines={streamed}
+          sections={sections}
+          live={job.name === runName && job.state !== 'idle' && job.startLine === undefined ? { line: job.acked, tool: status && m.connected ? status.wpos : null } : null}
+          diameterOf={(name) => {
+            const f = files.find((x) => x.name === name);
+            return f ? toolsOf(f, files)[0]?.diameter : undefined;
           }}
         />
       )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compile, compileSteps, createNode, defaultSettings, groupTemplate, includeLines, includedFiles, defaultData } from '../src/index';
+import { compile, compileSteps, programSections, sectionAt, cleanGcode, createNode, defaultSettings, groupTemplate, includeLines, includedFiles, defaultData } from '../src/index';
 import type { GraphNode, TemplateGraph } from '../src/index';
 
 const chain = (...nodes: GraphNode[]): TemplateGraph => ({
@@ -45,6 +45,30 @@ describe('Fichier .nc block', () => {
     const g = chain(createNode('start', at), file('a.nc'));
     const steps = compileSteps(compile(g, defaultSettings(), { files }));
     expect(steps[1]!.lines.slice(0, 4)).toEqual(['(Fichier a.nc)', 'G21', 'G0 X1', 'M5']);
+  });
+});
+
+describe('programSections', () => {
+  const g = chain(createNode('start', at, { comment: 'x' }), file('a.nc'), createNode('pause', at, { message: 'outil' }), file('b.nc'));
+  const r = compile(g, defaultSettings(), { files });
+  const sections = programSections(r, g)!;
+
+  it('locates each file in the lines as they are streamed', () => {
+    const streamed = cleanGcode(r.gcode);
+    expect(sections.map((s) => s.name)).toEqual(['a.nc', 'b.nc']);
+    expect(streamed.slice(sections[0]!.start, sections[0]!.start + 3)).toEqual(['G21', 'G0 X1', 'M5']);
+    expect(streamed[sections[1]!.start]).toBe('G0 X2');
+  });
+
+  it('tells which file a line belongs to, the previous one between two files', () => {
+    expect(sectionAt(sections, 0)).toBe(0);
+    expect(sectionAt(sections, sections[1]!.start - 1)).toBe(0);
+    expect(sectionAt(sections, sections[1]!.start)).toBe(1);
+  });
+
+  it('is absent for a program without files', () => {
+    const plain = chain(createNode('start', at));
+    expect(programSections(compile(plain, defaultSettings()), plain)).toBeUndefined();
   });
 });
 

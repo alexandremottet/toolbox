@@ -4,11 +4,13 @@ import { FormulaError, builtinScope, paramValues, resolveNumeric } from './formu
 import { PROBE_PLACE_MESSAGE, PROBE_REMOVE_MESSAGE, homeCommands, probeZCommands } from './grbl';
 import { gridHomeMissing, setWorkOriginXYCommands, workOriginFromGrid } from './grid';
 import { NODE_SPECS } from './nodes';
+import { cleanGcodeLine } from './streamer';
 import type {
   CompileResult,
   GraphNode,
   Id,
   Issue,
+  JobSection,
   MachineSettings,
   Move,
   NcInclude,
@@ -366,6 +368,35 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
   emit('M5', 'M30');
   const ok = errors.length === 0;
   return { gcode: ok ? lines.join('\n') + '\n' : '', sequence: ok ? seq.map((n) => n.id) : [], lineNodes: ok ? lineNodes : [], moves, holes, nodePoints, errors, warnings };
+}
+
+/** The .nc files of a compiled program, in streamed line numbers (comments are not streamed); undefined when it runs none. */
+export function programSections(r: CompileResult, graph: TemplateGraph): JobSection[] | undefined {
+  const files = new Map(graph.nodes.flatMap((n) => (n.type === 'ncFile' ? [[n.id, n.data.file] as const] : [])));
+  if (!r.gcode || files.size === 0) return undefined;
+  const out: JobSection[] = [];
+  let line = 0;
+  let open: { id: Id; section: JobSection } | undefined;
+  r.gcode.replace(/\n$/, '').split('\n').forEach((text, k) => {
+    if (cleanGcodeLine(text) === null) return;
+    const id = r.lineNodes[k];
+    const name = id === undefined ? undefined : files.get(id);
+    if (name !== undefined && id !== undefined) {
+      if (open?.id !== id) out.push((open = { id, section: { name, start: line, count: 0 } }).section);
+      open.section.count++;
+    } else open = undefined;
+    line++;
+  });
+  return out.length ? out : undefined;
+}
+
+/** Index of the file a program has reached at streamed line `line`: the last one started, the first before any. */
+export function sectionAt(sections: JobSection[], line: number): number {
+  let at = 0;
+  sections.forEach((s, k) => {
+    if (line >= s.start) at = k;
+  });
+  return at;
 }
 
 /** One block of a step-by-step run; `nodeId` null = program end. */

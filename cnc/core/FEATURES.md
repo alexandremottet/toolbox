@@ -3,7 +3,7 @@
 Pure TypeScript, no DOM. Everything the CNC apps compute. One test file per module in `test/`.
 
 - **Compiler** (`src/compile.ts`, `src/nodes.ts`): block graph to GRBL G-code; pecks expanded by hand; errors and warnings; line-to-block attribution; `compileSteps` for step-by-step runs. `test/compile.test.ts`
-- **Grouped programs** (`ncFile` block, `groupTemplate`, `includeLines`, `includedFiles`): a program runs imported .nc files given to `compile` by name; the program end of each file is dropped. `test/include.test.ts`
+- **Grouped programs** (`ncFile` block, `groupTemplate`, `includeLines`, `includedFiles`): a program runs imported .nc files given to `compile` by name; the program end of each file is dropped; `programSections` / `sectionAt` locate each file in the streamed lines. `test/include.test.ts`
 - **Params and formulas** (`src/formula.ts`): sandboxed expressions, French errors. `test/formula.test.ts`
 - **Data** (`src/data`, `src/types`): defaults, normalizer for stored data, migrations of old saves. `test/data.test.ts`
 - **Project and program files**: `.cncproj.json`, `.cncprog.json`; pointing import with keep / replace / both. `test/pointing.test.ts`
