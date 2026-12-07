@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { useLink } from '../../shared/link';
+import { useLink, type Discovery } from '../../shared/link';
 import { useToast } from '../../shared/ui/Toast';
+import { Found } from './Found';
 import { cleanCode, loadMachines, machineError, saveMachines, withMachine, type Machine } from './machines';
 
 /** Follow the machine of another computer: its address and monitor code once, then one click. */
@@ -12,6 +13,7 @@ export function FollowMachine() {
   const [host, setHost] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [found, setFound] = useState<Discovery | 'searching' | null>(null);
   const openMonitor = link.openMonitor;
   if (!openMonitor) return null;
 
@@ -20,6 +22,14 @@ export function FollowMachine() {
     saveMachines(list);
   };
   const open = (m: Machine) => void openMonitor(m).catch((e) => toast(`Erreur : ${String((e as Error)?.message ?? e)}`));
+  const search = () => {
+    if (!link.discover) return;
+    setFound('searching');
+    link.discover().then(setFound, (e) => {
+      setFound(null);
+      toast(`Erreur : ${String((e as Error)?.message ?? e)}`);
+    });
+  };
   const add = (e: FormEvent) => {
     e.preventDefault();
     const m: Machine = { name: name.trim() || host.trim(), host: host.trim(), code: cleanCode(code) };
@@ -74,7 +84,21 @@ export function FollowMachine() {
         <button className="tbtn-accent" type="submit">
           Enregistrer et suivre
         </button>
+        {link.discover && (
+          <button className="tbtn" type="button" disabled={found === 'searching'} onClick={search}>
+            {found === 'searching' ? 'Recherche…' : 'Rechercher sur le réseau'}
+          </button>
+        )}
       </form>
+      {found && found !== 'searching' && (
+        <Found
+          found={found}
+          onPick={(m) => {
+            setName(m.name);
+            setHost(m.host);
+          }}
+        />
+      )}
       {error && <p className="text-sm text-c-alarm">{error}</p>}
     </section>
   );

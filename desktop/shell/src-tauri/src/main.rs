@@ -112,7 +112,8 @@ fn main() {
             cnc::cnc_server_settings,
             cnc::cnc_server_autostart,
             cnc::cnc_job_program,
-            cnc::follow::cnc_monitor_open
+            cnc::follow::cnc_monitor_open,
+            cnc::cnc_discover
         ])
         .setup(|app| {
             app.manage(dictionary::init(app.handle()));

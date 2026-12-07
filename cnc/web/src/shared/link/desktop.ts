@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import type { ClientMsg, CncData, HubMsg, HubSnapshot, JobProgram, Revisioned } from '@toolbox/cnc-core';
-import { ConflictError, isConflict, type Link, type ServerInfo, type ServerSettings } from './types';
+import { ConflictError, isConflict, type Discovery, type Link, type ServerInfo, type ServerSettings } from './types';
 
 /** Tauri desktop: the Rust hub owns the serial port, the data file and the phone server. */
 export function createDesktopLink(): Link {
@@ -47,6 +47,7 @@ export function createDesktopLink(): Link {
       };
     },
     openMonitor: ({ host, code, name }) => invoke<void>('cnc_monitor_open', { host, code, title: name }),
+    discover: () => invoke<Discovery>('cnc_discover'),
     server: {
       start: () => invoke<ServerInfo>('cnc_server_start'),
       stop: () => invoke<void>('cnc_server_stop'),

@@ -7,6 +7,10 @@
     <key>NSAllowsLocalNetworking</key>
     <true/>
   </dict>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_toolbox-cnc._tcp</string>
+  </array>
   <key>NSLocalNetworkUsageDescription</key>
   <string>Toolbox reaches the CNC machine of another computer on your network, and lets a phone reach this one.</string>
 </dict>

@@ -21,6 +21,12 @@ export interface SimControl {
   unplug(): void;
 }
 
+/** Result of a search on the local network; `vpn` names the interface that made it refuse. */
+export interface Discovery {
+  vpn?: string;
+  machines: { name: string; host: string }[];
+}
+
 export interface ServerControl {
   start(): Promise<ServerInfo>;
   stop(): Promise<void>;
@@ -51,6 +57,8 @@ export interface Link {
   server?: ServerControl;
   /** Desktop: opens the monitor of another machine's hub in its own window. */
   openMonitor?(machine: { host: string; code: string; name: string }): Promise<void>;
+  /** Desktop: other hubs announced on the local network. Never searches while a VPN is up. */
+  discover?(): Promise<Discovery>;
   /** Dev only: the GRBL simulator behind this link. */
   sim?: SimControl;
   /** Desktop: the user tried to quit while a job runs (the shell refused). */

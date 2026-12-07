@@ -121,6 +121,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - "Suivi depuis un autre ordinateur": a code of 8 characters, kept between launches, and the addresses that carry it. It opens the monitor below and nothing else.
 - "Démarrer le serveur au lancement de l’application": the machine computer is reachable without a click at the workshop.
 - "Suivre une machine" (desktop app): type the name, IP address and monitor code of another computer once; it is remembered on this computer and "Suivre" opens its monitor in a window of the app. "Oublier" removes it. An address or code that cannot be one is refused.
+- "Rechercher sur le réseau": lists the CNC apps whose server is running on the same network; "Choisir" fills the name and address (the code is still typed). Only on that click, never in the background. While a VPN is up the search is refused and says which interface; the IP address is typed instead.
 
 ## Moniteur: follow a job from another computer
 

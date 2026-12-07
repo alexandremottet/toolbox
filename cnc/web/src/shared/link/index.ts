@@ -8,7 +8,7 @@ import { createSimLink, simRequested } from './sim';
 
 export { LinkProvider, useLink } from './context';
 export { ConflictError, isConflict } from './types';
-export type { Link, ServerInfo, ServerSettings } from './types';
+export type { Discovery, Link, ServerInfo, ServerSettings } from './types';
 export { createRemoteLink, createWebLink, createDesktopLink, createWebSerialLink, createSimLink };
 
 /** Picks the adapter once at startup. */

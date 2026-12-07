@@ -1,6 +1,7 @@
 //! CNC hub: GRBL serial link owned by the desktop app, shared with the webview (IPC) and phones (LAN server).
 
 mod auth;
+mod discovery;
 pub mod follow;
 mod gcode;
 mod hub;
@@ -21,6 +22,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 pub struct Cnc {
     hub: Arc<Hub>,
     server: tokio::sync::Mutex<Option<server::Running>>,
+    advert: std::sync::Mutex<Option<discovery::Advert>>,
     settings: Settings,
 }
 
@@ -40,7 +42,7 @@ pub fn init(app: &AppHandle) -> Cnc {
         }
         let _ = handle.emit("cnc", m);
     });
-    Cnc { hub: Hub::new(store::Store::open(dir.clone()), runs::Runs::open(dir.clone()), sink), server: Default::default(), settings: Settings::open(dir) }
+    Cnc { hub: Hub::new(store::Store::open(dir.clone()), runs::Runs::open(dir.clone()), sink), server: Default::default(), advert: Default::default(), settings: Settings::open(dir) }
 }
 
 /// Starts the LAN server at launch when the user asked for it; call once the state is managed.
@@ -133,6 +135,7 @@ async fn start_server(app: &AppHandle, cnc: &Cnc) -> Result<ServerInfo, String> 
     };
     let running = server::start(cnc.hub.clone(), assets, base.to_string(), cnc.settings.get().monitor_code).await.map_err(|e| e.to_string())?;
     let info = running.info.clone();
+    *cnc.advert.lock().unwrap() = Some(discovery::advertise(info.port));
     *slot = Some(running);
     Ok(info)
 }
@@ -142,12 +145,24 @@ pub async fn cnc_server_stop(cnc: State<'_, Cnc>) -> Result<(), String> {
     if let Some(running) = cnc.server.lock().await.take() {
         running.stop();
     }
+    cnc.advert.lock().unwrap().take();
     Ok(())
 }
 
 #[tauri::command]
 pub async fn cnc_server_info(cnc: State<'_, Cnc>) -> Result<Option<ServerInfo>, String> {
     Ok(cnc.server.lock().await.as_ref().map(|r| r.info.clone()))
+}
+
+/// Other hubs on the local network; refused (with the interface name) while a VPN is up.
+#[tauri::command]
+pub async fn cnc_discover() -> Result<discovery::Discovery, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let own = discovery::lan_ips(&discovery::interfaces());
+        discovery::browse(std::time::Duration::from_millis(2500), &own)
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

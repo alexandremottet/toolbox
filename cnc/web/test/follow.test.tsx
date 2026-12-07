@@ -2,15 +2,17 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
-import type { Link } from '../src/shared/link';
+import type { Discovery, Link } from '../src/shared/link';
 import { fakeLink } from './helpers';
 
-function desktop() {
+function desktop(found: Discovery = { machines: [] }) {
   const f = fakeLink();
+  const discover = vi.fn(async () => found);
   const openMonitor = vi.fn(async () => {});
   const link: Link = {
     ...f.link,
     openMonitor,
+    discover,
     server: {
       start: async () => ({ port: 8765, token: 't', urls: [], monitorCode: 'WXYZ6789', monitorUrls: ['http://192.168.1.9:8765/?monitor=WXYZ6789'] }),
       stop: async () => {},
@@ -19,7 +21,7 @@ function desktop() {
       setAutostart: vi.fn(async () => {}),
     },
   };
-  return { link, openMonitor };
+  return { link, openMonitor, discover };
 }
 
 async function openRemote(link: Link) {
@@ -58,6 +60,29 @@ describe('follow a machine', () => {
     await user.click(within(follow).getByRole('button', { name: 'Enregistrer et suivre' }));
     expect(within(follow).getByText(/^Code invalide/)).toBeInTheDocument();
     expect(d.openMonitor).not.toHaveBeenCalled();
+  });
+
+  it('finds the machines of the network and fills the address of the one chosen', async () => {
+    const d = desktop({ machines: [{ name: 'PC-Atelier', host: '192.168.1.20' }] });
+    const { user, follow } = await openRemote(d.link);
+    await user.click(within(follow).getByRole('button', { name: 'Rechercher sur le réseau' }));
+    await user.click(await within(follow).findByRole('button', { name: 'Choisir PC-Atelier' }));
+    expect(within(follow).getByLabelText('Adresse IP')).toHaveValue('192.168.1.20');
+    expect(within(follow).getByLabelText('Nom')).toHaveValue('PC-Atelier');
+    expect(d.openMonitor).not.toHaveBeenCalled();
+  });
+
+  it('says the search is off while a VPN is up', async () => {
+    const d = desktop({ vpn: 'utun4', machines: [] });
+    const { user, follow } = await openRemote(d.link);
+    await user.click(within(follow).getByRole('button', { name: 'Rechercher sur le réseau' }));
+    expect(await within(follow).findByText(/^VPN actif \(utun4\) : la recherche sur le réseau est désactivée/)).toBeInTheDocument();
+  });
+
+  it('does not search the network until asked', async () => {
+    const d = desktop();
+    await openRemote(d.link);
+    expect(d.discover).not.toHaveBeenCalled();
   });
 
   it('forgets a machine', async () => {

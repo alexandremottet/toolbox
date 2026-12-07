@@ -24,7 +24,7 @@ pub struct RunProfile {
 /// FNV-1a of the streamed lines: the same program gives the same key on every run.
 pub fn key(lines: &[String]) -> String {
     let mut h: u64 = 0xcbf29ce484222325;
-    for b in lines.iter().flat_map(|l| l.bytes().chain([b'\n'])) {
+    for b in lines.iter().flat_map(|l| l.bytes().chain(*b"\n")) {
         h = (h ^ b as u64).wrapping_mul(0x100000001b3);
     }
     format!("{h:016x}")
