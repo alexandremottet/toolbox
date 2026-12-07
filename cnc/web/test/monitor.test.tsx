@@ -109,6 +109,13 @@ describe('monitor', () => {
     await waitFor(() => expect(createLink().role).toBe('monitor'));
   });
 
+  it('is the monitor in the window the desktop app opens to follow another machine', () => {
+    history.replaceState(null, '', '/?monitor=ABCD2345');
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke: async () => undefined });
+    vi.stubGlobal('WebSocket', class {});
+    expect(createLink().role).toBe('monitor');
+  });
+
   it('shows the file a grouped program is cutting, one file at a time', async () => {
     const lines = ['G21', 'G0 X0 Y0 Z5', 'G1 X10 F300', 'M0', 'G0 X0 Y0 Z5', 'G1 Y10 F300', 'M30'];
     const sections = [
