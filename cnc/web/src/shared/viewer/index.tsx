@@ -10,3 +10,5 @@ export function NcViewer(props: ComponentProps<typeof Viewer>) {
     </Suspense>
   );
 }
+
+export { SectionsViewer } from './SectionsViewer';

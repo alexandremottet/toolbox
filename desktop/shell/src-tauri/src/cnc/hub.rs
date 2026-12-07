@@ -60,6 +60,7 @@ struct Shared {
     queue: VecDeque<String>,
     job: JobInfo,
     job_lines: Vec<String>,
+    job_sections: Vec<JobSection>,
     job_next: usize,
     job_dirty: bool,
     rec: Option<Recorder>,
@@ -155,7 +156,7 @@ impl Hub {
     /// Lines stay after the job ends, so a monitor that joins late still sees what ran.
     pub fn job_program(&self) -> JobProgram {
         let s = self.lock();
-        JobProgram { lines: s.job_lines.clone(), profile: s.prev.clone() }
+        JobProgram { lines: s.job_lines.clone(), profile: s.prev.clone(), sections: s.job_sections.clone() }
     }
 
     pub fn load_data(&self) -> Revisioned {
@@ -175,7 +176,7 @@ impl Hub {
             ClientMsg::Disconnect => self.disconnect(None, None),
             ClientMsg::Send { lines } => self.send(lines),
             ClientMsg::Realtime { cmd } => self.realtime(cmd),
-            ClientMsg::JobStart { name, gcode, start_line, preamble } => self.start_job(name, &gcode, start_line, preamble),
+            ClientMsg::JobStart { name, gcode, start_line, preamble, sections } => self.start_job(name, &gcode, start_line, preamble, sections),
             ClientMsg::JobStop => self.stop_job(),
         }
     }
@@ -225,7 +226,7 @@ impl Hub {
         self.emit_opt(msg);
     }
 
-    fn start_job(&self, name: String, gcode: &str, start_line: Option<u64>, preamble: Option<u64>) {
+    fn start_job(&self, name: String, gcode: &str, start_line: Option<u64>, preamble: Option<u64>, sections: Vec<JobSection>) {
         let lines = gcode::clean_lines(gcode);
         let msg = {
             let mut s = self.lock();
@@ -243,6 +244,7 @@ impl Hub {
                 s.prev = self.runs.get(&rec.key);
                 s.rec = Some(rec);
                 s.job_lines = lines;
+                s.job_sections = sections;
                 s.job_next = 0;
                 s.job_dirty = false;
                 Ok(HubMsg::Job { job: s.job.clone() })
@@ -587,22 +589,23 @@ mod tests {
     #[test]
     fn streams_job_and_reports_errors() {
         let (hub, log) = setup();
-        hub.submit(ClientMsg::JobStart { name: "a".into(), gcode: "G21 ; mm\n\nG0 X1\nG0 X2\n".into(), start_line: Some(7), preamble: Some(1) });
+        hub.submit(ClientMsg::JobStart { name: "a".into(), gcode: "G21 ; mm\n\nG0 X1\nG0 X2\n".into(), start_line: Some(7), preamble: Some(1), sections: vec![] });
         let job = wait_job(&hub, |j| !j.state.active() && j.total > 0);
         assert_eq!((job.state, job.acked, job.total, job.start_line, job.preamble), (JobState::Done, 3, 3, Some(7), Some(1)));
         assert!(job.started_at.is_some_and(|s| job.ended_at.is_some_and(|e| e >= s)));
         assert!(hub.snapshot().connected);
         let first = hub.job_program();
+        assert!(first.sections.is_empty());
         assert_eq!(first.lines, vec!["G21", "G0 X1", "G0 X2"]);
         assert_eq!(first.profile, None);
         assert!(job.active_ms.is_some());
 
-        hub.submit(ClientMsg::JobStart { name: "again".into(), gcode: "G21\nG0 X1\nG0 X2".into(), start_line: None, preamble: None });
+        hub.submit(ClientMsg::JobStart { name: "again".into(), gcode: "G21\nG0 X1\nG0 X2".into(), start_line: None, preamble: None, sections: vec![] });
         wait_job(&hub, |j| j.name == "again" && !j.state.active());
         let profile = hub.job_program().profile.expect("profile of the first run");
         assert_eq!((profile.total, profile.marks.len()), (3, 3));
 
-        hub.submit(ClientMsg::JobStart { name: "b".into(), gcode: "G0\nBAD\nG1".into(), start_line: None, preamble: None });
+        hub.submit(ClientMsg::JobStart { name: "b".into(), gcode: "G0\nBAD\nG1".into(), start_line: None, preamble: None, sections: vec![] });
         let job = wait_job(&hub, |j| j.name == "b" && !j.state.active());
         assert_eq!((job.state, job.acked), (JobState::Error, 1));
         assert!(job.error.unwrap().starts_with("error:20 at line 2"));
@@ -621,7 +624,7 @@ mod tests {
         let (hub, _log) = setup();
         std::thread::sleep(Duration::from_millis(300));
         let gcode = (0..2000).map(|i| format!("G1 X{i}")).collect::<Vec<_>>().join("\n");
-        hub.submit(ClientMsg::JobStart { name: "long".into(), gcode, start_line: None, preamble: None });
+        hub.submit(ClientMsg::JobStart { name: "long".into(), gcode, start_line: None, preamble: None, sections: vec![] });
         wait_job(&hub, |j| j.state == JobState::Running);
         hub.submit(ClientMsg::Realtime { cmd: Realtime::Hold });
         assert_eq!(hub.snapshot().job.state, JobState::Paused);

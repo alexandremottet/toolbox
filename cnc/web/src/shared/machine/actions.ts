@@ -11,6 +11,7 @@ import {
   homeCommands,
   keyActionSpec,
   probeZCommands,
+  programSections,
   findTemplate,
   setHereCommands,
   zeroHereCommands,
@@ -129,7 +130,7 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
         const blocked = runBlocker(m);
         if (blocked) return refused(blocked);
         m.setProjectId(t.project?.id ?? null);
-        m.send({ t: 'job.start', name: t.template.name, gcode: r.gcode });
+        m.send({ t: 'job.start', name: t.template.name, gcode: r.gcode, sections: programSections(r, t.template.graph) });
         return done(`Lancement : ${t.template.name}`);
       }
       case 'runProgram': {

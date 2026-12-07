@@ -37,6 +37,8 @@ Another computer follows the job with `http://<ip>:8765/?monitor=<code>`. The co
 
 **Discovery and VPN.** A hub whose server runs announces itself over mDNS (`_toolbox-cnc._tcp`, IPv4, private addresses only); the monitor code is never announced. "Rechercher sur le réseau" browses for 2.5 s on demand. `discovery::vpn` decides from the interface list, so it sees a VPN client on this computer (WireGuard, OpenVPN, Tailscale, corporate clients…) but not a VPN carried by the router, which no interface shows. A tunnel left configured but down after a disconnect does not count. The guard is rechecked every 5 s while announcing, and at each search.
 
+**Files of a program.** `job.start` may carry `sections` (`{ name, start, count }` in streamed line numbers, from `programSections`), one per Fichier .nc block. The hub keeps them with the lines and gives them back in `/api/job`, so the monitor can show one file at a time without knowing the template. A resumed job sends none.
+
 **Time left.** The Rust hub times each job on a clock that stops while GRBL reports Hold or Door (`JobInfo.activeMs`). When the job reaches its last line, the time at up to 200 evenly spaced lines is stored under a hash of the streamed lines in `cnc-runs.json`. The next run of the same lines gets that profile from `/api/job` (`cnc_job_program` on desktop), and `remainingMs` (cnc-core) reads the time left off it. Without a profile it scales the `analyzeGcode` estimate by the pace measured so far, between ×0.5 and ×4, once 10 s of program are done. The in-tab hub (Web Serial, simulator) records nothing, so it always estimates.
 
 `HubSnapshot.now` is the hub clock, so the run time is right on a computer whose clock differs.

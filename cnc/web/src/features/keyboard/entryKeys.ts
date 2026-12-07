@@ -1,4 +1,4 @@
-import { compile, matchBinding } from '@toolbox/cnc-core';
+import { compile, matchBinding, programSections } from '@toolbox/cnc-core';
 import { runBlocker } from '../../shared/machine';
 import type { KeyCtx } from './ctx';
 import { inRange, type Entry } from './model';
@@ -13,7 +13,7 @@ export function entryKeyHandler({ live, say, setEntry, setStep }: KeyCtx) {
     const blocked = runBlocker(m);
     if (blocked) return blocked;
     m.setRunValues(en.template.id, en.vals);
-    m.send({ t: 'job.start', name: en.template.name, gcode: r.gcode });
+    m.send({ t: 'job.start', name: en.template.name, gcode: r.gcode, sections: programSections(r, en.template.graph) });
     say(`Lancement : ${en.template.name}`);
     return null;
   };

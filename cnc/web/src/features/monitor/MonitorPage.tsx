@@ -3,7 +3,7 @@ import { analyzeGcode, remainingMs, segmentsDone, type JobState, type MachineSta
 import { useLink } from '../../shared/link';
 import { formatRemaining, formatStopwatch, useJobElapsed, useJobProgram } from '../../shared/machine';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
-import { NcViewer } from '../../shared/viewer';
+import { NcViewer, SectionsViewer } from '../../shared/viewer';
 import { useHub } from './useHub';
 
 const JOB_LABEL: Record<JobState, string> = {
@@ -89,7 +89,11 @@ export function MonitorPage() {
             </span>
           </section>
 
-          {analysis && analysis.path.count > 0 && (
+          {program?.sections?.length ? (
+            <section className="panel p-2" aria-label="Vue 3D">
+              <SectionsViewer lines={program.lines} sections={program.sections} live={{ line: job.acked, tool: status && hub.connected ? status.wpos : null }} />
+            </section>
+          ) : analysis && analysis.path.count > 0 ? (
             <section className="panel p-2" aria-label="Vue 3D">
               <NcViewer
                 path={analysis.path}
@@ -98,7 +102,7 @@ export function MonitorPage() {
                 marks={analysis.marks}
               />
             </section>
-          )}
+          ) : null}
         </div>
       </main>
     </div>
