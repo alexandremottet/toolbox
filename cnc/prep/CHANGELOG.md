@@ -1,5 +1,22 @@
 # @toolbox/cnc-prep
 
+## 0.5.0
+
+### Minor Changes
+
+- fe03caf: Prépa CNC: "Tourner le brut de 90°" turns the stock with its parts and screws, and the pointing program can send the bit to a chosen position after the last hole, before the pause for screwing.
+
+### Patch Changes
+
+- Updated dependencies [1bf47fe]
+- Updated dependencies [1bf47fe]
+- Updated dependencies [1bf47fe]
+- Updated dependencies [fe03caf]
+- Updated dependencies [9542eab]
+  - @toolbox/cnc-core@0.11.0
+  - @toolbox/cnc-stock@0.5.0
+  - @toolbox/cnc-editor@0.8.5
+
 ## 0.4.1
 
 ### Patch Changes

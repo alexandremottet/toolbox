@@ -1,5 +1,17 @@
 # @toolbox/cnc-core
 
+## 0.11.0
+
+### Minor Changes
+
+- 1bf47fe: CNC: pressing Escape twice cancels the command in progress (origin search, jog, manual move or program), and a new key action "Choisir un modèle ou un programme" lists templates and imported programs together.
+- 1bf47fe: The homing speeds ($25 seek, $24 feed) can be changed from Réglages. Machine coordinates can be shown from the home (0 0 at the home, positive) instead of GRBL's negative values; display only.
+- 1bf47fe: CNC: the Programme panel shows a stopwatch of the run, live while the job runs and kept after it ends until another starts. Both hubs (browser and desktop) now stamp the start and end time of each job.
+
+### Patch Changes
+
+- 9542eab: No change in behaviour. The CNC machine panel, the keyboard shortcuts and the core data and types modules are split into smaller files, and B-Analysis is built with Vite 8. Tests no longer depend on the speed of the machine, and CI runs them on every push.
+
 ## 0.10.1
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @toolbox/b-analysis
 
+## 0.2.2
+
+### Patch Changes
+
+- 9542eab: No change in behaviour. The CNC machine panel, the keyboard shortcuts and the core data and types modules are split into smaller files, and B-Analysis is built with Vite 8. Tests no longer depend on the speed of the machine, and CI runs them on every push.
+- Updated dependencies [9542eab]
+  - @toolbox/b-analysis-ui@0.2.1
+
 ## 0.2.1
 
 ### Patch Changes

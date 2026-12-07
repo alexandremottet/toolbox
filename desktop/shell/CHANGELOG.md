@@ -1,5 +1,11 @@
 # @toolbox/desktop
 
+## 0.5.0
+
+### Minor Changes
+
+- 1bf47fe: CNC: the Programme panel shows a stopwatch of the run, live while the job runs and kept after it ends until another starts. Both hubs (browser and desktop) now stamp the start and end time of each job.
+
 ## 0.4.0
 
 ### Minor Changes
