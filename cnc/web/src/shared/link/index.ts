@@ -14,8 +14,9 @@ export { createRemoteLink, createWebLink, createDesktopLink, createWebSerialLink
 /** Picks the adapter once at startup. */
 export function createLink(): Link {
   if (import.meta.env.DEV && simRequested()) return createSimLink();
-  if (isDesktop()) return createDesktopLink();
+  // An access key wins over the desktop shell: the window that follows another machine is a Tauri window too.
   const access = readAccess();
   if (access) return createRemoteLink(access.key, access.role);
+  if (isDesktop()) return createDesktopLink();
   return typeof navigator !== 'undefined' && 'serial' in navigator ? createWebSerialLink() : createWebLink();
 }

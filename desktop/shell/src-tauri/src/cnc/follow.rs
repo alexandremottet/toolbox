@@ -15,6 +15,9 @@ pub fn monitor_url(host: &str, code: &str) -> Option<String> {
     (name_ok && code_ok).then(|| format!("http://{name}:{port}/?monitor={code}"))
 }
 
+/// The page of a hub released before it told a followed machine from the shell would take this window for the app itself.
+const NO_SHELL: &str = "try{delete window.__TAURI_INTERNALS__}catch(e){}try{Object.defineProperty(window,'__TAURI_INTERNALS__',{value:undefined,writable:false,configurable:false})}catch(e){}";
+
 fn label(host: &str) -> String {
     format!("monitor-{}", host.replace(|c: char| !c.is_ascii_alphanumeric(), "-"))
 }
@@ -29,6 +32,7 @@ pub async fn cnc_monitor_open(app: AppHandle, host: String, code: String, title:
     }
     // No capability names these windows: the remote page gets no access to the app's commands.
     WebviewWindowBuilder::new(&app, label, WebviewUrl::External(url.parse().map_err(|_| "invalid address")?))
+        .initialization_script(NO_SHELL)
         .title(if title.trim().is_empty() { format!("CNC · {host}") } else { format!("CNC · {}", title.trim()) })
         .inner_size(1100.0, 800.0)
         .min_inner_size(480.0, 480.0)
