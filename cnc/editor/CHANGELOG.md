@@ -1,5 +1,18 @@
 # @toolbox/cnc-editor
 
+## 0.9.0
+
+### Minor Changes
+
+- 5d66261: CNC: run several .nc files as one program. Check the files in "Fichiers .nc" and create a program, or add "Fichier .nc" blocks in the editor; a pause is added where the tool changes.
+
+### Patch Changes
+
+- Updated dependencies [5d66261]
+- Updated dependencies [e51522a]
+- Updated dependencies [5442d4d]
+  - @toolbox/cnc-core@0.12.0
+
 ## 0.8.5
 
 ### Patch Changes

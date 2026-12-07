@@ -1,5 +1,13 @@
 # @toolbox/cnc-core
 
+## 0.12.0
+
+### Minor Changes
+
+- 5d66261: CNC: run several .nc files as one program. Check the files in "Fichiers .nc" and create a program, or add "Fichier .nc" blocks in the editor; a pause is added where the tool changes.
+- e51522a: CNC: follow a running job from another computer. "Accès distant" gives a monitor code and address; the page shows the program, its progress, run time, position and 3D view, with one stop button. The hub refuses any other command from a monitor. The server can start with the app.
+- 5442d4d: CNC: time left of the running program, in the Programme panel and on the monitor. A program that already ran to its end gives the time of its last run from the current line (pauses excluded); otherwise the estimate, corrected by the pace so far and marked "≈".
+
 ## 0.11.0
 
 ### Minor Changes
