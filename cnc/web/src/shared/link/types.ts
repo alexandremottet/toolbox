@@ -49,6 +49,8 @@ export interface Link {
   /** Web Serial only: asks the browser for a port (must run from a click handler). */
   requestPort?(): Promise<void>;
   server?: ServerControl;
+  /** Desktop: opens the monitor of another machine's hub in its own window. */
+  openMonitor?(machine: { host: string; code: string; name: string }): Promise<void>;
   /** Dev only: the GRBL simulator behind this link. */
   sim?: SimControl;
   /** Desktop: the user tried to quit while a job runs (the shell refused). */

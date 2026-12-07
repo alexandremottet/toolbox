@@ -9,6 +9,7 @@ import { NcFilesPage } from '../features/ncfiles';
 import { ConnIndicator, JobGuard, MachinePanel, StatusBar, type JobChoice } from '../features/machine';
 import { SimPanel } from '../features/machine/SimPanel';
 import { PersonalizePage } from '../features/personalize';
+import { FollowMachine } from '../features/follow';
 import { MonitorPage } from '../features/monitor';
 import { PhoneAccess } from '../features/phone';
 import { PointingsPage } from '../features/pointings';
@@ -142,7 +143,10 @@ function Shell({ link }: { link: Link }) {
             ) : tab === 'personalize' ? (
               <PersonalizePage />
             ) : (
-              <PhoneAccess />
+              <div className="flex flex-col gap-3">
+                <FollowMachine />
+                <PhoneAccess />
+              </div>
             )}
           </div>
         )}

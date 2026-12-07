@@ -1,6 +1,7 @@
 //! CNC hub: GRBL serial link owned by the desktop app, shared with the webview (IPC) and phones (LAN server).
 
 mod auth;
+pub mod follow;
 mod gcode;
 mod hub;
 mod protocol;

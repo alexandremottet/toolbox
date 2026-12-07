@@ -120,10 +120,11 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - Access protected by a token in the address; "Arrêter" closes it.
 - "Suivi depuis un autre ordinateur": a code of 8 characters, kept between launches, and the addresses that carry it. It opens the monitor below and nothing else.
 - "Démarrer le serveur au lancement de l’application": the machine computer is reachable without a click at the workshop.
+- "Suivre une machine" (desktop app): type the name, IP address and monitor code of another computer once; it is remembered on this computer and "Suivre" opens its monitor in a window of the app. "Oublier" removes it. An address or code that cannot be one is refused.
 
 ## Moniteur: follow a job from another computer
 
-- Opened with the monitor address (`http://<ip>:8765/?monitor=<code>`) in any browser on the same network. No tabs, no data, no keyboard shortcuts.
+- Opened from "Suivre une machine" in the desktop app, or with the monitor address (`http://<ip>:8765/?monitor=<code>`) in any browser on the same network. No tabs, no data, no keyboard shortcuts.
 - Shows the link and machine state, the program name and state, progress (percent and lines), the time left (from the last run of the same program, else an estimate marked "≈") with the expected end time, the run time on the hub clock (right even when the two computers disagree on the time), the work position, and the 3D view of the program with the machined part coloured and the tool at the machine position. The program comes from the hub, so nothing has to be imported on the monitor.
 - "Arrêt d’urgence": one button, confirmed by a second click. It stops the program and the spindle (same as Stop: soft reset, so the machine ends in alarm when it was moving). It does not replace the emergency stop of the machine.
 - The hub refuses everything else from a monitor: jog, commands, starting a program, reading or writing the data.
@@ -134,4 +135,4 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 
 ## Where the code is
 
-`src/features/<screen>/` per screen (`projects`, `library`, `editor`, `machine`, `pointings`, `ncfiles`, `keyboard`, `personalize`, `settings`, `phone`, `monitor`), `src/shared/` for the machine link and viewers, one test file per feature in `test/`. Logic without UI: [`@toolbox/cnc-core`](../core/FEATURES.md).
+`src/features/<screen>/` per screen (`projects`, `library`, `editor`, `machine`, `pointings`, `ncfiles`, `keyboard`, `personalize`, `settings`, `phone`, `monitor`, `follow`), `src/shared/` for the machine link and viewers, one test file per feature in `test/`. Logic without UI: [`@toolbox/cnc-core`](../core/FEATURES.md).

@@ -46,6 +46,7 @@ export function createDesktopLink(): Link {
         off?.();
       };
     },
+    openMonitor: ({ host, code, name }) => invoke<void>('cnc_monitor_open', { host, code, title: name }),
     server: {
       start: () => invoke<ServerInfo>('cnc_server_start'),
       stop: () => invoke<void>('cnc_server_stop'),

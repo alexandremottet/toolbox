@@ -111,7 +111,8 @@ fn main() {
             cnc::cnc_server_info,
             cnc::cnc_server_settings,
             cnc::cnc_server_autostart,
-            cnc::cnc_job_program
+            cnc::cnc_job_program,
+            cnc::follow::cnc_monitor_open
         ])
         .setup(|app| {
             app.manage(dictionary::init(app.handle()));
@@ -124,7 +125,8 @@ fn main() {
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if cnc::job_active(window.app_handle()) {
+                // Only the main window drives the machine; a monitor window closes freely.
+                if window.label() == "main" && cnc::job_active(window.app_handle()) {
                     api.prevent_close();
                     let _ = window.app_handle().emit("cnc-close-blocked", ());
                 }

@@ -187,7 +187,9 @@ async fn ws_client(st: Arc<Srv>, role: Role, sock: WebSocket) {
 async fn static_files(State(st): State<Arc<Srv>>, uri: Uri) -> Response {
     let path = uri.path();
     if st.base != "/" && (path == "/" || path == st.base.trim_end_matches('/')) {
-        return Redirect::temporary(&st.base).into_response();
+        // The query carries the access key (`?monitor=`, `?token=`).
+        let query = uri.query().map(|q| format!("?{q}")).unwrap_or_default();
+        return Redirect::temporary(&format!("{}{query}", st.base)).into_response();
     }
     if path.starts_with("/api/") {
         return StatusCode::NOT_FOUND.into_response();
@@ -268,7 +270,8 @@ mod tests {
         assert!(monitor("PUT", "/api/data").starts_with("HTTP/1.1 403"));
         assert!(monitor("GET", "/api/job").ends_with(r#"{"lines":[]}"#));
         assert!(http(port, "GET /api/job HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").starts_with("HTTP/1.1 401"));
-        assert!(http(port, "GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").contains("location: /cnc/"));
+        assert!(http(port, "GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").contains("location: /cnc/\r\n"));
+        assert!(http(port, "GET /?monitor=ABCD2345 HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").contains("location: /cnc/?monitor=ABCD2345\r\n"));
         assert!(http(port, "GET /cnc/projects/1 HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").ends_with("<html>cnc</html>"));
         assert!(http(port, "GET /cnc/missing.js HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").starts_with("HTTP/1.1 404"));
         run.stop();
