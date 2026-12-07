@@ -232,6 +232,7 @@ function normalizeNode(raw: unknown): GraphNode | undefined {
         data[field.key] = v === null ? null : (numeric(v) ?? def);
         break;
       case 'text':
+      case 'file':
         data[field.key] = str(v, def as string);
         break;
       case 'bool':

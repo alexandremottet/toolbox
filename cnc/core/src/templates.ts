@@ -29,6 +29,12 @@ export function findTemplate(data: CncData, projectId: Id | null, templateId: Id
   return project && template ? { template, project } : undefined;
 }
 
+/** Names of the .nc files the templates run. */
+export function includedFiles(data: CncData): string[] {
+  const names = allTemplates(data).flatMap((f) => f.template.graph.nodes.flatMap((n) => (n.type === 'ncFile' && n.data.file ? [n.data.file] : [])));
+  return [...new Set(names)].sort();
+}
+
 /** Every template: projects, then the library, then the pointings. */
 export function allTemplates(data: CncData): FoundTemplate[] {
   return [

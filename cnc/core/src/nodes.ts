@@ -5,7 +5,7 @@ import type { GraphEdge, GraphNode, NodeDataMap, NodeType, TemplateGraph, Vec2 }
 export interface FieldSpec {
   key: string;
   label: string;
-  kind: 'number' | 'text' | 'bool' | 'select' | 'nullableNumber' | 'points';
+  kind: 'number' | 'text' | 'bool' | 'select' | 'nullableNumber' | 'points' | 'file';
   unit?: string;
   min?: number;
   max?: number;
@@ -129,6 +129,12 @@ export const NODE_SPECS: Record<NodeType, NodeSpec> = {
       { key: 'fixture', label: 'N° d’équerre (0 = aucune)', kind: 'number', min: 0, step: 1 },
     ],
   },
+  ncFile: {
+    label: 'Fichier .nc',
+    description: 'Exécute un fichier G-code importé (Fichiers .nc), depuis l’origine pièce courante. Ajouter une Pause avant pour changer d’outil.',
+    color: '#84cc16',
+    fields: [{ key: 'file', label: 'Fichier', kind: 'file' }],
+  },
 };
 
 const DEFAULTS: { [K in NodeType]: () => NodeDataMap[K] } = {
@@ -143,6 +149,7 @@ const DEFAULTS: { [K in NodeType]: () => NodeDataMap[K] } = {
   fixture: () => ({ fixture: 1, useZero: false }),
   move: () => ({ x: null, y: null, z: null }),
   gridOrigin: () => ({ holeX: 1, holeY: 1, fixture: 0 }),
+  ncFile: () => ({ file: '' }),
 };
 
 export function defaultNodeData<K extends NodeType>(type: K): NodeDataMap[K] {
@@ -181,6 +188,8 @@ export function summarize(n: Pick<GraphNode, 'type' | 'data'>): string {
       return d.fixture === 0 ? 'X0 Y0 ici' : `équerre n°${d.fixture}${d.useZero ? ' · son 0' : ''}`;
     case 'gridOrigin':
       return `trou ${d.holeX}·${d.holeY}${d.fixture && d.fixture !== 0 ? ` · équerre n°${d.fixture}` : ''}`;
+    case 'ncFile':
+      return d.file || 'aucun fichier';
     case 'move':
       return (['x', 'y', 'z'] as const).map((a) => `${a.toUpperCase()}${d[a] ?? '·'}`).join(' ');
   }
@@ -197,6 +206,29 @@ function chain(nodes: GraphNode[]): TemplateGraph {
     edges.push({ id: newId(), source: nodes[k - 1]!.id, target: nodes[k]!.id });
   }
   return { nodes, edges };
+}
+
+/** A .nc file as a grouped program reads it. */
+export interface GroupFile {
+  name: string;
+  /** Tools in the order the file uses them. */
+  tools: { number: number; diameter?: number }[];
+}
+
+/** Graph running the files in order, with a pause wherever the tool changes from one file to the next. */
+export function groupGraph(files: GroupFile[]): TemplateGraph {
+  const nodes: GraphNode[] = [createNode('start', { x: 0, y: 0 })];
+  const at = (): Vec2 => ({ x: nodes.length * 260, y: 0 });
+  let tool: number | undefined;
+  for (const f of files) {
+    const first = f.tools[0];
+    if (first && tool !== undefined && first.number !== tool) {
+      nodes.push(createNode('pause', at(), { message: `Changer d’outil : T${first.number}${first.diameter ? ` Ø${first.diameter}` : ''}` }));
+    }
+    nodes.push(createNode('ncFile', at(), { file: f.name }));
+    tool = f.tools.at(-1)?.number ?? tool;
+  }
+  return chain(nodes);
 }
 
 export function exampleCornerSpotGraph(): TemplateGraph {

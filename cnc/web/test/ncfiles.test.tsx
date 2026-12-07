@@ -104,4 +104,74 @@ describe('.nc files', () => {
     press();
     await waitFor(() => expect(h.sent).toContainEqual({ t: 'job.start', name: 'b_2_Contour.nc', gcode: op }));
   });
+
+  describe('grouped program', () => {
+    const second = op.replace(/T14/g, 'T3').replace('D=4', 'D=6').replace('X20', 'X33');
+    async function grouped() {
+      const h = await openNc();
+      await h.upload(nc('a.nc', op), nc('b.nc', second));
+      await screen.findByText('2 fichiers importés');
+      await h.user.click(screen.getByLabelText('Sélectionner b.nc'));
+      await h.user.click(screen.getByLabelText('Sélectionner a.nc'));
+      return h;
+    }
+
+    it('needs two files before a program can be created', async () => {
+      const { user } = await openNc().then(async (h) => {
+        await h.upload(nc('a.nc', op), nc('b.nc', second));
+        await screen.findByText('2 fichiers importés');
+        return h;
+      });
+      await user.click(screen.getByLabelText('Sélectionner a.nc'));
+      expect(screen.getByRole('button', { name: 'Créer un programme' })).toBeDisabled();
+    });
+
+    it('shows the files in the order they were checked', async () => {
+      await grouped();
+      expect(screen.getByRole('form', { name: 'Grouper les fichiers' })).toHaveTextContent('2 fichiers : b.nc → a.nc');
+    });
+
+    it('creates a program that runs the files in that order, with a pause to change tool', async () => {
+      const { user } = await grouped();
+      await user.type(screen.getByLabelText('Nom du programme'), 'Porte');
+      await user.click(screen.getByRole('button', { name: 'Créer un programme' }));
+      const steps = within(await screen.findByRole('region', { name: 'Séquence' })).getAllByRole('button');
+      expect(steps.map((b) => b.textContent)).toEqual([
+        expect.stringContaining('Départ'),
+        expect.stringContaining('b.nc'),
+        expect.stringContaining('Changer d’outil : T14 Ø4'),
+        expect.stringContaining('a.nc'),
+      ]);
+      await waitFor(() => expect(screen.getByTestId('gcode')).toHaveTextContent(/X33[\s\S]*M0[\s\S]*X20/));
+      expect(screen.getByText('Aucun problème.')).toBeInTheDocument();
+    });
+
+    it('sends the files as one job from the machine panel', async () => {
+      const { user, sent } = await grouped();
+      await user.type(screen.getByLabelText('Nom du programme'), 'Porte');
+      await user.click(screen.getByRole('button', { name: 'Créer un programme' }));
+      await screen.findByRole('region', { name: 'Séquence' });
+      await user.click(screen.getByRole('button', { name: 'Machine' }));
+      await user.selectOptions(screen.getByLabelText('Modèle à exécuter'), screen.getByRole('option', { name: /Porte/ }));
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Lancer' })).toBeEnabled());
+      await user.click(screen.getByRole('button', { name: 'Lancer' }));
+      await user.click(screen.getByRole('button', { name: 'Oui' }));
+      const start = sent.find((m) => m.t === 'job.start') as { name: string; gcode: string };
+      expect(start.name).toBe('Porte');
+      expect(start.gcode).toMatch(/X33[\s\S]*X20[\s\S]*M30\n$/);
+      expect(start.gcode.match(/M30/g)).toHaveLength(1);
+    });
+
+    it('refuses to run once a file of the program is deleted', async () => {
+      const { user } = await grouped();
+      await user.click(screen.getByRole('button', { name: 'Créer un programme' }));
+      await screen.findByRole('region', { name: 'Séquence' });
+      await user.click(screen.getByRole('button', { name: 'Fichiers .nc' }));
+      await user.click(within(rows()[0]!).getByRole('button', { name: 'Supprimer' }));
+      await user.click(screen.getByRole('button', { name: 'Oui' }));
+      await user.click(screen.getByRole('button', { name: 'Bibliothèque' }));
+      await user.click(screen.getByRole('button', { name: 'Ouvrir Programme groupé' }));
+      expect(await screen.findByText(/Fichier « a\.nc » introuvable sur cet appareil/)).toBeInTheDocument();
+    });
+  });
 });

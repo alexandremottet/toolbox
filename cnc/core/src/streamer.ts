@@ -27,6 +27,14 @@ export function cleanGcode(gcode: string): string[] {
   return gcode.split(/\r?\n|\r/).flatMap((l) => cleanGcodeLine(l) ?? []);
 }
 
+/** Lines of a file run inside a larger program: its own program end (M2, M30) is dropped so the rest still runs. */
+export function includeLines(gcode: string): string[] {
+  return cleanGcode(gcode).flatMap((l) => {
+    const s = l.replace(/(?<![A-Z\d.])M0*(?:2|30)(?![\d.])/gi, '').trim();
+    return s ? [s] : [];
+  });
+}
+
 export const REALTIME_BYTES: Record<Realtime, number> = { status: 0x3f, hold: 0x21, resume: 0x7e, reset: 0x18, jogCancel: 0x85, spindleStop: 0x9e };
 
 const STATUS_MIN_GAP = 100;

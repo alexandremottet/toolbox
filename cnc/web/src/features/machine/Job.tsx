@@ -14,7 +14,7 @@ import { useData } from '../../shared/data';
 import { formatRemaining, formatStopwatch, isHeld, runBlocker, useJobElapsed, useJobProgram, useMachine, useRunAction } from '../../shared/machine';
 import { useLink } from '../../shared/link';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
-import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcProgram, type NcFile } from '../../shared/nc';
+import { IssueList, formatDuration, toolsLabel, toolsOf, useNc, useNcIncludes, useNcProgram, type NcFile } from '../../shared/nc';
 import { NcViewer } from '../../shared/viewer';
 import { ResumePanel } from './ResumePanel';
 import { NumberInput } from '@toolbox/cnc-editor';
@@ -44,6 +44,7 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
   const nc = choice?.nc;
   const loaded = useNcProgram(nc?.id);
   const { files } = useNc();
+  const includes = useNcIncludes();
   const tools = nc ? toolsOf(nc, files) : [];
   const prog = loaded && loaded !== 'loading' ? loaded : null;
   const params = template?.params ?? NO_PARAMS;
@@ -51,8 +52,8 @@ export function Job({ jobs, initialKey }: { jobs: JobChoice[]; initialKey?: stri
   const shown = paramValues(params, stored);
   const typed = (k: string) => stored?.[k] ?? shown[k] ?? 0;
   const result = useMemo(
-    () => (template ? compile(template.graph, data.settings, { params, values: stored }) : null),
-    [template, data.settings, params, stored],
+    () => (template ? compile(template.graph, data.settings, { params, values: stored, files: includes }) : null),
+    [template, data.settings, params, stored, includes],
   );
   const gcode = template ? (result?.gcode ?? '') : (prog?.text ?? '');
   const lineCount = template ? (gcode !== '' ? gcode.replace(/\n$/, '').split('\n').length : 0) : (prog?.analysis.lineCount ?? 0);

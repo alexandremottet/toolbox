@@ -20,6 +20,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
   - **Home machine**: homing inside a program, work origin kept.
   - **Équerre / gabarit**: go to a fixture and make its corner (or its own zero) X0 Y0.
   - **Origine grille**: set the work origin on a bed hole plus a fixture, then go there.
+  - **Fichier .nc**: runs an imported .nc file inside the program; several of them make one program out of several files. After each file the program is back in absolute millimetres, spindle off, at the safe Z. A file missing from the device blocks the run.
 - Launch parameters ("params") and formulas in any block field: one template serves several sizes, values asked at launch.
 - Live result while editing: generated G-code, 2D preview with the current machine position, errors and warnings (missing spindle, unreachable block, drilling after a pause without restart, retract too high…).
 - Click a block: its G-code lines and its part of the preview are highlighted.
@@ -80,6 +81,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - Checks before running: codes that would move the work origin set by hand (G10, G92, G55 to G59), G28 / G30, G53, inches, codes GRBL refuses (M6, canned cycles…), tool change without pause, plunge without spindle.
 - A Fusion setup sheet imported alongside gives the tool diameters to the operation files.
 - 3D view of rapids and cuts with a simulation slider, orthographic by default.
+- Group files into one program: check several files (the number shows the order they will run), name it, "Créer un programme". The program lands in the library and opens in the editor, one Fichier .nc block per file, with a Pause wherever the tool changes from one file to the next. The files are not merged: the program refers to them by name, so reimporting a file updates the program.
 - Files stay on the device; the phone has its own list.
 
 ## Clavier: run the machine from a keyboard or a USB keypad

@@ -1,5 +1,5 @@
 import { newId } from '../id';
-import { exampleCornerSpotGraph, starterGraph } from '../nodes';
+import { exampleCornerSpotGraph, groupGraph, starterGraph, type GroupFile } from '../nodes';
 import { defaultKeymap } from '../keys';
 import { defaultOptions } from '../options';
 import type { CncData, GraphEdge, GraphNode, MachineSettings, Prefs, Project, Swatch, Template } from '../types';
@@ -59,6 +59,11 @@ export function defaultPrefs(): Prefs {
 
 export function newTemplate(name: string): Template {
   return { id: newId(), name, description: '', graph: starterGraph(), params: [], updatedAt: Date.now() };
+}
+
+/** Program running several .nc files one after the other. */
+export function groupTemplate(name: string, files: GroupFile[]): Template {
+  return { ...newTemplate(name), description: files.map((f) => f.name).join(' + '), graph: groupGraph(files) };
 }
 
 export function newProject(name: string): Project {

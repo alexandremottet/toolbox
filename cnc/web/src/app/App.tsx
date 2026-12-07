@@ -18,7 +18,7 @@ import { SettingsPage } from '../features/settings';
 import { DataProvider, useData } from '../shared/data';
 import { createLink, LinkProvider, type Link } from '../shared/link';
 import { MachineProvider } from '../shared/machine';
-import { NcProvider, useNc } from '../shared/nc';
+import { NcIncludesProvider, NcProvider, useNc } from '../shared/nc';
 import { ToastProvider } from '../shared/ui/Toast';
 import { accentVars } from '../shared/ui/color';
 
@@ -135,6 +135,7 @@ function Shell({ link }: { link: Link }) {
                   setLastJob(`nc/${id}`);
                   setTab('machine');
                 }}
+                onGrouped={(t) => open('library', t)}
               />
             ) : tab === 'machine' ? (
               <MachinePanel jobs={jobs} initialJobKey={lastJob} />
@@ -172,9 +173,11 @@ export function App({ link }: { link?: Link }) {
       <LinkProvider link={l}>
         <DataProvider>
           <NcProvider>
-            <MachineProvider>
-              <Shell link={l} />
-            </MachineProvider>
+            <NcIncludesProvider>
+              <MachineProvider>
+                <Shell link={l} />
+              </MachineProvider>
+            </NcIncludesProvider>
           </NcProvider>
         </DataProvider>
       </LinkProvider>

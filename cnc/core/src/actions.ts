@@ -5,7 +5,7 @@ import { programSub, findProgram, programChoices, templateChoices, anyChoices, t
 import { findTemplate, templateGroup, POINTINGS_LABEL } from './templates';
 import { homeCommands, jogCommand, probeZCommands } from './grbl';
 import { gotoMachineXYCommands, gotoWorkCommands, type MoveOptions, gotoWorkZeroCommands, jobWorkZeroCommands, setHereCommands, setWorkOriginXYCommands, workOriginFromGrid, zeroHereCommands } from './grid';
-import type { Axis, CncData, GridHoleMode, KeyAction, KeyActionKind, MachineOptions, MachineSettings } from './types';
+import type { Axis, CncData, GridHoleMode, KeyAction, KeyActionKind, MachineOptions, MachineSettings, NcInclude } from './types';
 
 export type ActionOf<K extends KeyActionKind> = Extract<KeyAction, { kind: K }>;
 
@@ -17,6 +17,8 @@ export interface ActionEnv {
   programs: ProgramRef[];
   /** Resolved machine options; the global settings when absent. */
   options?: MachineOptions;
+  /** Imported files the programs may run. */
+  files?: Record<string, NcInclude>;
 }
 
 const moveOpts = (env: ActionEnv): MoveOptions => ({ keepZ: (env.options ?? env.data.settings.options).keepZ });
@@ -281,10 +283,10 @@ export const ACTIONS: { [K in KeyActionKind]: ActionDef<K> } = {
       return found ? `Lancer « ${found.template.name} » — ${templateGroup(found)}` : 'Modèle introuvable';
     },
     short: (a, d) => clip(findTemplate(d, a.projectId, a.templateId, a.scope)?.template.name ?? '?'),
-    details: (a, { data: d }) => {
+    details: (a, { data: d, files }) => {
       const t = findTemplate(d, a.projectId, a.templateId, a.scope);
       if (!t) return 'Modèle introuvable';
-      const r = compile(t.template.graph, d.settings, { params: t.template.params });
+      const r = compile(t.template.graph, d.settings, { params: t.template.params, files });
       return `Modèle « ${t.template.name} » · ${t.project ? `projet « ${t.project.name} »` : templateGroup(t)} · ${lineCount(r.gcode)} lignes de G-code${r.errors.length ? ` · ${r.errors.length} erreur(s)` : ''}`;
     },
     parse: (r) => {
