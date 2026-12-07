@@ -17,7 +17,7 @@ import {
   type Template,
 } from '@toolbox/cnc-core';
 import { useData } from '../../shared/data';
-import { programRefs, useNc } from '../../shared/nc';
+import { programRefs, useNc, useNcIncludes } from '../../shared/nc';
 import { isKeyCapturing, useMachine, useRunAction } from '../../shared/machine';
 import { StepRunOverlay, type StepRun } from './StepRun';
 import { CONFIRM_MS, HUD_MS, MODIFIERS, editable, lineCount, type Entry, type GridEntry, type Pending, type Picker } from './model';
@@ -40,9 +40,10 @@ export function KeyboardShortcuts() {
   const m = useMachine();
   const { data } = useData();
   const { files } = useNc();
+  const includes = useNcIncludes();
   const env: ActionEnv = useMemo(
-    () => ({ data, programs: programRefs(files), options: m.options.values }),
-    [data, files, m.options.values],
+    () => ({ data, programs: programRefs(files), options: m.options.values, files: includes }),
+    [data, files, m.options.values, includes],
   );
   const exec = useRunAction();
   const lastChoice = useRef(new Map<string, string>());
@@ -284,9 +285,9 @@ export function KeyboardShortcuts() {
 
   const summary = useMemo(() => {
     if (!entry || entry.stage !== 'summary') return null;
-    const r = compile(entry.template.graph, data.settings, { params: entry.params, values: entry.vals });
+    const r = compile(entry.template.graph, data.settings, { params: entry.params, values: entry.vals, files: includes });
     return { lines: lineCount(r.gcode), errors: r.errors };
-  }, [entry, data.settings]);
+  }, [entry, data.settings, includes]);
 
   const gridPos = grid
     ? workOriginFromGrid(data.settings, {

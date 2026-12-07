@@ -16,7 +16,7 @@ export function MachinePanel({ jobs, initialJobKey }: { jobs: JobChoice[]; initi
       <p className="panel p-3 text-sm text-c-muted">
         Le pilotage de la machine n’est pas disponible dans le navigateur seul : ce navigateur ne gère pas l’USB (Web Serial). Utilisez
         Chrome ou Edge sur un ordinateur, ou l’application de bureau. iPhone et Safari ne peuvent pas piloter en USB : ouvrez plutôt cette
-        page depuis le téléphone via « Accès téléphone » de l’application de bureau. Vous pouvez toujours exporter le G-code (.nc) depuis
+        page depuis le téléphone via « Accès distant » de l’application de bureau. Vous pouvez toujours exporter le G-code (.nc) depuis
         l’éditeur.
       </p>
     );

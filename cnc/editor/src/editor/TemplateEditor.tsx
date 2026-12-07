@@ -13,7 +13,7 @@ import {
   type Node,
 } from '@xyflow/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { builtinScope, compile, createNode, NODE_SPECS, summarize, newId, paramValues, type GraphNode, type MachineSettings, type NodeType, type Template, type TemplateGraph, type TemplateParam } from '@toolbox/cnc-core';
+import { builtinScope, compile, createNode, NODE_SPECS, summarize, newId, paramValues, type GraphNode, type MachineSettings, type NcInclude, type NodeType, type Template, type TemplateGraph, type TemplateParam } from '@toolbox/cnc-core';
 import { downloadText } from '@toolbox/platform';
 import { BlockNode } from './BlockNode';
 import { NodeForm } from './NodeForm';
@@ -54,9 +54,12 @@ export interface TemplateEditorProps {
   /** Debounced; called with the edited graph and params. */
   onChange: (graph: TemplateGraph, params: TemplateParam[]) => void;
   onBack: () => void;
+  /** Imported .nc files the Fichier .nc blocks run, and the names offered for them. */
+  files?: Record<string, NcInclude>;
+  fileNames?: string[];
 }
 
-function Editor({ template, settings, onChange, onBack }: TemplateEditorProps) {
+function Editor({ template, settings, onChange, onBack, files, fileNames }: TemplateEditorProps) {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const initial = useMemo(() => toRf(template.graph), [template.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -82,7 +85,7 @@ function Editor({ template, settings, onChange, onBack }: TemplateEditorProps) {
   }, [template.graph, template.params]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const graph = useMemo(() => toGraph(nodes, edges), [nodes, edges]);
-  const result = useMemo(() => compile(graph, settings, { params }), [graph, settings, params]);
+  const result = useMemo(() => compile(graph, settings, { params, files }), [graph, settings, params, files]);
   const vars = useMemo(() => ({ ...builtinScope(settings), ...paramValues(params) }), [settings, params]);
   const selected = nodes.find((n) => n.selected);
   const order = chainOrder(nodes, edges);
@@ -154,7 +157,7 @@ function Editor({ template, settings, onChange, onBack }: TemplateEditorProps) {
           <section className="flex shrink-0 flex-col bg-c-panel" aria-label="Palette de blocs">
             <h3 className="panel-header">Blocs</h3>
             <div className="flex flex-col py-1">
-              {NODE_TYPES.map((t) => (
+              {NODE_TYPES.filter((t) => t !== 'ncFile' || fileNames).map((t) => (
                 <button key={t} className="row flex h-7 cursor-pointer items-center gap-2 px-2 text-left text-sm" onClick={() => addNode(t)}>
                   <span className="h-2.5 w-2.5 shrink-0" style={{ background: NODE_SPECS[t].color }} aria-hidden />
                   {NODE_SPECS[t].label}
@@ -235,7 +238,7 @@ function Editor({ template, settings, onChange, onBack }: TemplateEditorProps) {
             <h3 className="panel-header">Propriétés</h3>
             <div className="min-h-0 flex-1 overflow-auto">
               {selected ? (
-                <NodeForm node={{ id: selected.id, type: selected.type as NodeType, data: selected.data } as never} onChange={patchNode} onDelete={deleteNode} scope={vars} />
+                <NodeForm node={{ id: selected.id, type: selected.type as NodeType, data: selected.data } as never} onChange={patchNode} onDelete={deleteNode} scope={vars} files={fileNames} />
               ) : (
                 <p className="p-3 text-sm text-c-muted">Sélectionner un bloc pour modifier ses paramètres.</p>
               )}

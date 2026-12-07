@@ -31,6 +31,16 @@ The desktop app has Accès téléphone → Démarrer. Scan the QR code. Every re
 - **USB, Android**: turn on USB tethering ("Partage de connexion USB") and use the URL of the new interface. Or run `adb reverse tcp:8765 tcp:8765` and open `http://localhost:8765/cnc/?token=…`.
 - **USB, iPhone**: Personal Hotspot over USB, then use the URL of that interface.
 
+## Monitor
+
+Another computer follows the job with `http://<ip>:8765/?monitor=<code>`. The code (8 characters, no 0/O/1/I) is generated once and kept in `cnc-hub.json` next to `cnc.json`, with the "start with the app" switch. The page is the same web app: `?monitor=` makes `createLink` build a remote link with `role: 'monitor'`, and `App` renders `MonitorPage` alone, without the data, machine and keyboard providers. The role is decided by the hub, not by the page: a monitor key gets 403 on `/api/data`, may read `/api/job` (the streamed lines, kept after the job ends), and over the websocket only `job.stop` is accepted. In the desktop app, "Suivre une machine" keeps the machines in `localStorage` (`cnc-machines`) and opens that address in a Tauri window loaded from the hub itself, so the page always matches the hub version and needs no CORS. The window is outside every capability: no IPC.
+
+**Discovery and VPN.** A hub whose server runs announces itself over mDNS (`_toolbox-cnc._tcp`, IPv4, private addresses only); the monitor code is never announced. "Rechercher sur le réseau" browses for 2.5 s on demand. `discovery::vpn` decides from the interface list, so it sees a VPN client on this computer (WireGuard, OpenVPN, Tailscale, corporate clients…) but not a VPN carried by the router, which no interface shows. A tunnel left configured but down after a disconnect does not count. The guard is rechecked every 5 s while announcing, and at each search.
+
+**Time left.** The Rust hub times each job on a clock that stops while GRBL reports Hold or Door (`JobInfo.activeMs`). When the job reaches its last line, the time at up to 200 evenly spaced lines is stored under a hash of the streamed lines in `cnc-runs.json`. The next run of the same lines gets that profile from `/api/job` (`cnc_job_program` on desktop), and `remainingMs` (cnc-core) reads the time left off it. Without a profile it scales the `analyzeGcode` estimate by the pace measured so far, between ×0.5 and ×4, once 10 s of program are done. The in-tab hub (Web Serial, simulator) records nothing, so it always estimates.
+
+`HubSnapshot.now` is the hub clock, so the run time is right on a computer whose clock differs.
+
 In dev, the hub serves `cnc/web/dist`, so build it first with `TOOLBOX_BASE=/cnc/ pnpm --filter @toolbox/cnc build`. Use `/` for the standalone `pnpm desktop:app dev cnc`.
 
 ## Simulated machine (dev only)

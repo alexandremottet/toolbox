@@ -2,7 +2,7 @@
 
 Everything the CNC app offers its user, screen by screen. Labels in quotes are the French labels of the UI. Technical background: [../README.md](../README.md).
 
-Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a phone (through the desktop), or as a plain web page (editing and export only).
+Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a phone (through the desktop), as a read-only monitor on another computer (through the desktop), or as a plain web page (editing and export only).
 
 ## Projets and Bibliothèque: G-code programs without writing G-code
 
@@ -20,6 +20,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
   - **Home machine**: homing inside a program, work origin kept.
   - **Équerre / gabarit**: go to a fixture and make its corner (or its own zero) X0 Y0.
   - **Origine grille**: set the work origin on a bed hole plus a fixture, then go there.
+  - **Fichier .nc**: runs an imported .nc file inside the program; several of them make one program out of several files. After each file the program is back in absolute millimetres, spindle off, at the safe Z. A file missing from the device blocks the run.
 - Launch parameters ("params") and formulas in any block field: one template serves several sizes, values asked at launch.
 - Live result while editing: generated G-code, 2D preview with the current machine position, errors and warnings (missing spindle, unreachable block, drilling after a pause without restart, retract too high…).
 - Click a block: its G-code lines and its part of the preview are highlighted.
@@ -59,6 +60,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - "Reprendre à partir d'ici…": restart a program part way after a broken tool, a stop or a power cut. Drag the 3D timeline to the restart point (marks for tool changes and pauses, elapsed / remaining time); the app shows the tool to mount and the warnings, then approaches safely and continues.
 - Prépa job: "Aller au 0 0 du travail" puts X0 Y0 on the stock corner in one click; the CAM .nc files attached to the job are run from the same panel.
 - Stopwatch of the run in the progress line: live while the job runs or is paused, frozen once it is done, stopped or in error, until another job starts. Times come from the hub (`startedAt` / `endedAt`), so a reload or a phone joining mid-job shows the right value; nothing is shown when an older hub sends none.
+- Time left, next to the stopwatch ("reste 12:30"): on the desktop app, a program that already ran to its end gives the time its last run still needed from the current line, pauses and tool changes excluded. A program never run before, or a resumed one, gives the G-code estimate corrected by the pace seen so far, marked "≈".
 - Leaving the page or quitting the app during a job is blocked or explained; on desktop the job keeps running if the phone or the window drops.
 
 **Options and console**
@@ -79,6 +81,7 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - Checks before running: codes that would move the work origin set by hand (G10, G92, G55 to G59), G28 / G30, G53, inches, codes GRBL refuses (M6, canned cycles…), tool change without pause, plunge without spindle.
 - A Fusion setup sheet imported alongside gives the tool diameters to the operation files.
 - 3D view of rapids and cuts with a simulation slider, orthographic by default.
+- Group files into one program: check several files (the number shows the order they will run), name it, "Créer un programme". The program lands in the library and opens in the editor, one Fichier .nc block per file, with a Pause wherever the tool changes from one file to the next. The files are not merged: the program refers to them by name, so reimporting a file updates the program.
 - Files stay on the device; the phone has its own list.
 
 ## Clavier: run the machine from a keyboard or a USB keypad
@@ -113,10 +116,21 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 - **Comportement machine**: the global machine options.
 - **Données**: export and import all the data.
 
-## Accès téléphone
+## Accès distant
 
 - On the desktop app: "Démarrer" shows a QR code; scan it and the phone becomes a pendant for the same machine (wifi, or USB tethering).
 - Access protected by a token in the address; "Arrêter" closes it.
+- "Suivi depuis un autre ordinateur": a code of 8 characters, kept between launches, and the addresses that carry it. It opens the monitor below and nothing else.
+- "Démarrer le serveur au lancement de l’application": the machine computer is reachable without a click at the workshop.
+- "Suivre une machine" (desktop app): type the name, IP address and monitor code of another computer once; it is remembered on this computer and "Suivre" opens its monitor in a window of the app. "Oublier" removes it. An address or code that cannot be one is refused.
+- "Rechercher sur le réseau": lists the CNC apps whose server is running on the same network; "Choisir" fills the name and address (the code is still typed). Only on that click, never in the background. While a VPN is up the search is refused and says which interface; the IP address is typed instead.
+
+## Moniteur: follow a job from another computer
+
+- Opened from "Suivre une machine" in the desktop app, or with the monitor address (`http://<ip>:8765/?monitor=<code>`) in any browser on the same network. No tabs, no data, no keyboard shortcuts.
+- Shows the link and machine state, the program name and state, progress (percent and lines), the time left (from the last run of the same program, else an estimate marked "≈") with the expected end time, the run time on the hub clock (right even when the two computers disagree on the time), the work position, and the 3D view of the program with the machined part coloured and the tool at the machine position. The program comes from the hub, so nothing has to be imported on the monitor.
+- "Arrêt d’urgence": one button, confirmed by a second click. It stops the program and the spindle (same as Stop: soft reset, so the machine ends in alarm when it was moving). It does not replace the emergency stop of the machine.
+- The hub refuses everything else from a monitor: jog, commands, starting a program, reading or writing the data.
 
 ## Simulator (development)
 
@@ -124,4 +138,4 @@ Runs as a desktop app (USB), in Chrome / Edge (USB through Web Serial), on a pho
 
 ## Where the code is
 
-`src/features/<screen>/` per screen (`projects`, `library`, `editor`, `machine`, `pointings`, `ncfiles`, `keyboard`, `personalize`, `settings`, `phone`), `src/shared/` for the machine link and viewers, one test file per feature in `test/`. Logic without UI: [`@toolbox/cnc-core`](../core/FEATURES.md).
+`src/features/<screen>/` per screen (`projects`, `library`, `editor`, `machine`, `pointings`, `ncfiles`, `keyboard`, `personalize`, `settings`, `phone`, `monitor`, `follow`), `src/shared/` for the machine link and viewers, one test file per feature in `test/`. Logic without UI: [`@toolbox/cnc-core`](../core/FEATURES.md).

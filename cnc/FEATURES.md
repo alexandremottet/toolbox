@@ -6,9 +6,10 @@ Two apps for a hobby GRBL router with a bed of threaded holes.
 - Build drilling and spotting programs from blocks, with parameters, without writing G-code.
 - Drive the machine: connect, jog, home, probe Z, set the work origin from the bed grid and fixtures.
 - Run programs, pause, resume, restart part way; follow the job in 3D.
-- Import and check G-code from CAM (Fusion 360) before running it.
+- Import and check G-code from CAM (Fusion 360) before running it; chain several files into one program.
 - Do all of it from a keyboard or USB keypad, with printable key stickers.
 - Use a phone as a pendant.
+- Follow a running job from another computer, read-only, with a stop button.
 
 **Prépa CNC**, at the desk: [prep/FEATURES.md](prep/FEATURES.md)
 - Arrange parts on a stock, or find the smallest stock.

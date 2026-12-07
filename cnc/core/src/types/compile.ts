@@ -15,6 +15,14 @@ export interface Issue {
   message: string;
 }
 
+/** Imported .nc file a program may run, by file name. */
+export interface NcInclude {
+  /** Lines as streamed, without the program end (see includeLines). */
+  lines: string[];
+  /** Danger issues found when it was imported. */
+  dangers: number;
+}
+
 export interface CompileResult {
   gcode: string;
   moves: Move[];

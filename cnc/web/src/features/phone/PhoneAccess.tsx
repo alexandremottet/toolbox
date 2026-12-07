@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useLink, type ServerInfo } from '../../shared/link';
 import { useToast } from '../../shared/ui/Toast';
+import { MonitorAccess } from './MonitorAccess';
 
 const urlWithToken = (base: string, token: string) => `${base}${base.includes('?') ? '&' : '?'}token=${token}`;
 
@@ -73,6 +74,7 @@ export function PhoneAccess() {
           </ul>
         )}
       </section>
+      <MonitorAccess info={info} settings={server.settings} setAutostart={server.setAutostart} />
       <section className="panel flex flex-col gap-2 p-3 text-sm" aria-label="Aide">
         <h3 className="font-semibold">Comment se connecter</h3>
         <ul className="list-disc space-y-1 pl-5 text-c-muted">

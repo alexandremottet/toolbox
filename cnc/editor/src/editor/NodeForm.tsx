@@ -26,7 +26,7 @@ function PointsEditor({ points, scope, onChange }: { points: Pt[]; scope: Scope;
   );
 }
 
-function Field({ spec, value, scope, onChange }: { spec: FieldSpec; value: unknown; scope: Scope; onChange: (v: unknown) => void }) {
+function Field({ spec, value, scope, files, onChange }: { spec: FieldSpec; value: unknown; scope: Scope; files: string[]; onChange: (v: unknown) => void }) {
   const unit = spec.unit ? <span className="w-10 shrink-0 text-xs text-c-muted">{spec.unit}</span> : null;
   switch (spec.kind) {
     case 'number':
@@ -69,6 +69,20 @@ function Field({ spec, value, scope, onChange }: { spec: FieldSpec; value: unkno
           ))}
         </select>
       );
+    case 'file': {
+      const v = String(value ?? '');
+      return (
+        <select className="tfield w-full" aria-label={spec.label} value={v} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Choisir…</option>
+          {v !== '' && !files.includes(v) && <option value={v}>{v} (introuvable)</option>}
+          {files.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
+          ))}
+        </select>
+      );
+    }
     case 'points':
       return <PointsEditor points={(value as Pt[]) ?? []} scope={scope} onChange={onChange} />;
   }
@@ -80,10 +94,12 @@ interface Props {
   onDelete?: (id: string) => void;
   /** Variables formulas resolve against (built-ins + param defaults). */
   scope?: Scope;
+  /** Names of the imported .nc files a block may run. */
+  files?: string[];
 }
 
 /** Form generated from NODE_SPECS for the selected block. */
-export function NodeForm({ node, onChange, onDelete, scope = {} }: Props) {
+export function NodeForm({ node, onChange, onDelete, scope = {}, files = [] }: Props) {
   const spec = NODE_SPECS[node.type];
   const data = node.data as Data;
   return (
@@ -99,7 +115,7 @@ export function NodeForm({ node, onChange, onDelete, scope = {} }: Props) {
         <div key={f.key} className={`flex gap-2 text-sm ${f.kind === 'points' ? 'flex-col' : 'items-center'}`}>
           <span className="w-28 shrink-0 text-xs text-c-muted">{f.label}</span>
           <div className="min-w-0 flex-1">
-            <Field spec={f} value={data[f.key]} scope={scope} onChange={(v) => onChange(node.id, { [f.key]: v })} />
+            <Field spec={f} value={data[f.key]} scope={scope} files={files} onChange={(v) => onChange(node.id, { [f.key]: v })} />
           </div>
         </div>
       ))}

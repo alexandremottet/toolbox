@@ -36,6 +36,8 @@ export interface NodeDataMapOf<N> {
   move: { x: N | null; y: N | null; z: N | null };
   /** G54 XY = bed hole (holeX, holeY) + fixture by number (0 = none), then rapid to X0 Y0. */
   gridOrigin: { holeX: N; holeY: N; fixture: N };
+  /** Runs an imported .nc file, by name (the file stays on the device). */
+  ncFile: { file: string };
 }
 export type NodeDataMap = NodeDataMapOf<Numeric>;
 export type ResolvedNodeDataMap = NodeDataMapOf<number>;

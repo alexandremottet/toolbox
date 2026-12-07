@@ -11,6 +11,7 @@ import type {
   Issue,
   MachineSettings,
   Move,
+  NcInclude,
   Numeric,
   NodeType,
   ResolvedNodeDataMap,
@@ -22,6 +23,8 @@ import type {
 export interface CompileOptions {
   params?: TemplateParam[];
   values?: Record<string, number>;
+  /** Imported files the Fichier .nc blocks may run, by name. */
+  files?: Record<string, NcInclude>;
 }
 
 type ResolvedNode = {
@@ -289,6 +292,22 @@ export function compile(graph: TemplateGraph, settings: MachineSettings, opts: C
         emit('G10 L20 P1 X0 Y0');
         pos.x = 0;
         pos.y = 0;
+        break;
+      }
+      case 'ncFile': {
+        const name = node.data.file;
+        const inc = name ? opts.files?.[name] : undefined;
+        if (!name) errors.push({ nodeId: node.id, message: 'Aucun fichier choisi.' });
+        else if (!inc) errors.push({ nodeId: node.id, message: `Fichier « ${name} » introuvable sur cet appareil (Fichiers .nc).` });
+        else if (inc.lines.length === 0) errors.push({ nodeId: node.id, message: `Fichier « ${name} » sans G-code.` });
+        if (!inc || inc.lines.length === 0) break;
+        if (inc.dangers > 0) warnings.push({ nodeId: node.id, message: `« ${name} » : ${inc.dangers} alerte(s) à vérifier dans Fichiers .nc.` });
+        toSafe();
+        emit(gcodeComment(`Fichier ${name}`), ...inc.lines);
+        // The file may leave any modal state and height: back to the program's own, spindle off.
+        spindleOn = false;
+        emit('M5', 'G21', 'G90', 'G17', 'G94', 'G54', `G0 Z${f(safeZ)}`);
+        pos.z = safeZ;
         break;
       }
       case 'drill': {

@@ -10,8 +10,11 @@ export function formatStopwatch(ms: number): string {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-/** Run time of a job from the hub's clock: live while active, frozen once ended; null without `startedAt`. */
-export function useJobElapsed(job: Pick<JobInfo, 'state' | 'startedAt' | 'endedAt'>): number | null {
+/** "≈ 12:30" for an estimate, "12:30" when it comes from a previous run. */
+export const formatRemaining = (r: { ms: number; measured: boolean }): string => `${r.measured ? '' : '≈ '}${formatStopwatch(r.ms)}`;
+
+/** Run time of a job from the hub's clock: live while active, frozen once ended; null without `startedAt`. `skew` = hub clock minus this one. */
+export function useJobElapsed(job: Pick<JobInfo, 'state' | 'startedAt' | 'endedAt'>, skew = 0): number | null {
   const [now, setNow] = useState(() => Date.now());
   const ticking = job.startedAt !== undefined && job.endedAt === undefined && (job.state === 'running' || job.state === 'paused');
   useEffect(() => {
@@ -21,5 +24,5 @@ export function useJobElapsed(job: Pick<JobInfo, 'state' | 'startedAt' | 'endedA
     return () => clearInterval(id);
   }, [ticking]);
   if (job.startedAt === undefined) return null;
-  return (job.endedAt ?? now) - job.startedAt;
+  return (job.endedAt ?? now + skew) - job.startedAt;
 }

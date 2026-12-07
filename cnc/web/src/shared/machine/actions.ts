@@ -17,7 +17,7 @@ import {
   type KeyAction,
 } from '@toolbox/cnc-core';
 import { useData } from '../data';
-import { useNc } from '../nc';
+import { useNc, useNcIncludes } from '../nc';
 import { isHeld } from './held';
 import { useMachine } from './MachineProvider';
 import { runBlocker } from './ready';
@@ -40,10 +40,11 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
   const m = useMachine();
   const { data } = useData();
   const nc = useNc();
-  const live = useRef({ m, data, nc });
-  live.current = { m, data, nc };
+  const files = useNcIncludes();
+  const live = useRef({ m, data, nc, files });
+  live.current = { m, data, nc, files };
   return useCallback(async (a: KeyAction): Promise<ActionResult> => {
-    const { m, data, nc } = live.current;
+    const { m, data, nc, files } = live.current;
     const { needs, wizard } = keyActionSpec(a.kind);
     if (needs === 'machine' && !(m.up && m.connected)) return refused('Machine non connectée');
     if (needs === 'link' && !m.up) return refused('Liaison perdue');
@@ -123,7 +124,7 @@ export function useRunAction(): (a: KeyAction) => Promise<ActionResult> {
       case 'runTemplate': {
         const t = findTemplate(data, a.projectId, a.templateId, a.scope);
         if (!t) return refused('Modèle introuvable');
-        const r = compile(t.template.graph, data.settings, { params: t.template.params, values: m.runValues[t.template.id] });
+        const r = compile(t.template.graph, data.settings, { params: t.template.params, values: m.runValues[t.template.id], files });
         if (r.errors.length) return refused('Erreurs de compilation : lancement refusé');
         const blocked = runBlocker(m);
         if (blocked) return refused(blocked);

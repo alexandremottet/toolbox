@@ -1,4 +1,4 @@
-import { compile, compileSteps, NODE_SPECS, summarize, type JobInfo, type MachineSettings, type Step, type Template, type TemplateParam } from '@toolbox/cnc-core';
+import { compile, compileSteps, NODE_SPECS, summarize, type JobInfo, type MachineSettings, type NcInclude, type Step, type Template, type TemplateParam } from '@toolbox/cnc-core';
 
 export interface StepView extends Step {
   title: string;
@@ -21,8 +21,8 @@ export interface StepRun {
 }
 
 /** Compiles the template and splits it per block; returns an error text on failure. */
-export function buildStepRun(template: Template, where: string, settings: MachineSettings, params: TemplateParam[], vals: Record<string, number>): StepRun | string {
-  const r = compile(template.graph, settings, { params, values: vals });
+export function buildStepRun(template: Template, where: string, settings: MachineSettings, params: TemplateParam[], vals: Record<string, number>, files?: Record<string, NcInclude>): StepRun | string {
+  const r = compile(template.graph, settings, { params, values: vals, files });
   if (r.errors.length) return 'Erreurs de compilation : lancement refusé';
   const byId = new Map(template.graph.nodes.map((n) => [n.id, n]));
   const steps = compileSteps(r).map((s): StepView => {

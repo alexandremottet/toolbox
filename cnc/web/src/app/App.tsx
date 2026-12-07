@@ -9,6 +9,8 @@ import { NcFilesPage } from '../features/ncfiles';
 import { ConnIndicator, JobGuard, MachinePanel, StatusBar, type JobChoice } from '../features/machine';
 import { SimPanel } from '../features/machine/SimPanel';
 import { PersonalizePage } from '../features/personalize';
+import { FollowMachine } from '../features/follow';
+import { MonitorPage } from '../features/monitor';
 import { PhoneAccess } from '../features/phone';
 import { PointingsPage } from '../features/pointings';
 import { ProjectsPage } from '../features/projects';
@@ -16,7 +18,7 @@ import { SettingsPage } from '../features/settings';
 import { DataProvider, useData } from '../shared/data';
 import { createLink, LinkProvider, type Link } from '../shared/link';
 import { MachineProvider } from '../shared/machine';
-import { NcProvider, useNc } from '../shared/nc';
+import { NcIncludesProvider, NcProvider, useNc } from '../shared/nc';
 import { ToastProvider } from '../shared/ui/Toast';
 import { accentVars } from '../shared/ui/color';
 
@@ -68,7 +70,7 @@ function Shell({ link }: { link: Link }) {
     { id: 'machine', label: narrow ? 'Pendant' : 'Machine' },
     { id: 'settings', label: 'Réglages' },
     { id: 'personalize', label: 'Personnalisation' },
-    ...(link.server ? [{ id: 'phone' as const, label: 'Accès téléphone' }] : []),
+    ...(link.server ? [{ id: 'phone' as const, label: 'Accès distant' }] : []),
   ];
   const mi = tabs.findIndex((t) => t.id === 'machine');
   if (narrow && link.machine) [tabs[0], tabs[mi]] = [tabs[mi]!, tabs[0]!];
@@ -133,6 +135,7 @@ function Shell({ link }: { link: Link }) {
                   setLastJob(`nc/${id}`);
                   setTab('machine');
                 }}
+                onGrouped={(t) => open('library', t)}
               />
             ) : tab === 'machine' ? (
               <MachinePanel jobs={jobs} initialJobKey={lastJob} />
@@ -141,7 +144,10 @@ function Shell({ link }: { link: Link }) {
             ) : tab === 'personalize' ? (
               <PersonalizePage />
             ) : (
-              <PhoneAccess />
+              <div className="flex flex-col gap-3">
+                <FollowMachine />
+                <PhoneAccess />
+              </div>
             )}
           </div>
         )}
@@ -155,14 +161,23 @@ function Shell({ link }: { link: Link }) {
 
 export function App({ link }: { link?: Link }) {
   const [l] = useState(() => link ?? createLink());
+  if (l.role === 'monitor') {
+    return (
+      <LinkProvider link={l}>
+        <MonitorPage />
+      </LinkProvider>
+    );
+  }
   return (
     <ToastProvider>
       <LinkProvider link={l}>
         <DataProvider>
           <NcProvider>
-            <MachineProvider>
-              <Shell link={l} />
-            </MachineProvider>
+            <NcIncludesProvider>
+              <MachineProvider>
+                <Shell link={l} />
+              </MachineProvider>
+            </NcIncludesProvider>
           </NcProvider>
         </DataProvider>
       </LinkProvider>

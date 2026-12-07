@@ -8,7 +8,7 @@ import { buildStepRun } from './StepRun';
 export function entryKeyHandler({ live, say, setEntry, setStep }: KeyCtx) {
   const launch = (en: Entry) => {
     const { m, data } = live.current;
-    const r = compile(en.template.graph, data.settings, { params: en.params, values: en.vals });
+    const r = compile(en.template.graph, data.settings, { params: en.params, values: en.vals, files: live.current.env.files });
     if (r.errors.length) return 'Erreurs de compilation : lancement refusé';
     const blocked = runBlocker(m);
     if (blocked) return blocked;
@@ -25,7 +25,7 @@ export function entryKeyHandler({ live, say, setEntry, setStep }: KeyCtx) {
       if (e.repeat) return;
       if (e.key === 'Enter' || matchBinding(data.settings.keymap, e)?.id === en.binding.id) {
         if (en.mode === 'step') {
-          const r = buildStepRun(en.template, en.where, data.settings, en.params, en.vals);
+          const r = buildStepRun(en.template, en.where, data.settings, en.params, en.vals, live.current.env.files);
           if (typeof r === 'string') return setEntry({ ...en, error: r });
           live.current.m.setRunValues(en.template.id, en.vals);
           setEntry(null);

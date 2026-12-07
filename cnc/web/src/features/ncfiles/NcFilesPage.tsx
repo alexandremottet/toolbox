@@ -5,6 +5,7 @@ import type { GcodeTool } from '@toolbox/cnc-core';
 import { ConfirmButton } from '../../shared/ui/ConfirmButton';
 import { useToast } from '../../shared/ui/Toast';
 import { NcViewer } from '../../shared/viewer';
+import { GroupBar } from './GroupBar';
 
 const range = (a: number, b: number) => `${formatNumber(Math.round(a * 10) / 10)}…${formatNumber(Math.round(b * 10) / 10)}`;
 
@@ -27,11 +28,13 @@ function Preview({ file, diameter }: { file: NcFile; diameter: number }) {
   return <NcViewer path={p.analysis.path} toolDiameter={diameter} />;
 }
 
-export function NcFilesPage({ onRun }: { onRun: (fileId: string) => void }) {
+export function NcFilesPage({ onRun, onGrouped }: { onRun: (fileId: string) => void; onGrouped: (templateId: string) => void }) {
   const { files, add, remove } = useNc();
   const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [checked, setChecked] = useState<string[]>([]);
+  const picked = checked.flatMap((id) => files.find((f) => f.id === id && !f.noCode) ?? []);
 
   const importFiles = async (list: File[]) => {
     try {
@@ -65,8 +68,10 @@ export function NcFilesPage({ onRun }: { onRun: (fileId: string) => void }) {
       </div>
       <p className="text-xs text-c-muted">
         G-code sorti d’une FAO avec un post-processeur GRBL (Fusion : post « Grbl », un fichier par opération). Le programme part de
-        l’origine pièce posée sur la machine. Les fichiers restent sur cet appareil ; réimporter un fichier du même nom le remplace.
+        l’origine pièce posée sur la machine. Les fichiers restent sur cet appareil ; réimporter un fichier du même nom le remplace. Cocher
+        plusieurs fichiers pour en faire un seul programme, exécuté dans l’ordre coché.
       </p>
+      <GroupBar picked={picked} onClear={() => setChecked([])} onCreated={onGrouped} />
       {files.length === 0 ? (
         <p className="text-sm text-c-muted">Aucun fichier.</p>
       ) : (
@@ -76,6 +81,17 @@ export function NcFilesPage({ onRun }: { onRun: (fileId: string) => void }) {
             return (
               <li key={f.id} className="row flex flex-col gap-2 px-3 py-1.5" data-testid="nc-row">
                 <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex w-9 shrink-0 items-center gap-1 font-mono text-xs text-c-muted">
+                    <input
+                      type="checkbox"
+                      className="accent-c-accent"
+                      aria-label={`Sélectionner ${f.name}`}
+                      disabled={f.noCode}
+                      checked={checked.includes(f.id)}
+                      onChange={(e) => setChecked(e.target.checked ? [...checked, f.id] : checked.filter((id) => id !== f.id))}
+                    />
+                    {checked.includes(f.id) ? picked.findIndex((p) => p.id === f.id) + 1 : ''}
+                  </label>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{f.name}</div>
                     <div className="truncate text-xs text-c-muted">{details(f, tools)}</div>

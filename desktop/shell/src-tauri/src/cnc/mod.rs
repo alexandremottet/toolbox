@@ -1,13 +1,19 @@
 //! CNC hub: GRBL serial link owned by the desktop app, shared with the webview (IPC) and phones (LAN server).
 
+mod auth;
+mod discovery;
+pub mod follow;
 mod gcode;
 mod hub;
 mod protocol;
+mod runs;
 mod server;
+mod settings;
 mod store;
 
 use hub::Hub;
-use protocol::{ClientMsg, HubMsg, HubSnapshot, JobState, Revisioned, ServerInfo};
+use protocol::{ClientMsg, HubMsg, HubSnapshot, JobProgram, JobState, Revisioned, ServerInfo};
+use settings::{HubSettings, Settings};
 use serde_json::Value;
 use std::path::Path;
 use std::sync::Arc;
@@ -16,6 +22,8 @@ use tauri::{AppHandle, Emitter, Manager, State};
 pub struct Cnc {
     hub: Arc<Hub>,
     server: tokio::sync::Mutex<Option<server::Running>>,
+    advert: std::sync::Mutex<Option<discovery::Advert>>,
+    settings: Settings,
 }
 
 /// Where the cnc app is served: `/cnc/` in the all-in-one shell, `/` in its own build.
@@ -34,7 +42,18 @@ pub fn init(app: &AppHandle) -> Cnc {
         }
         let _ = handle.emit("cnc", m);
     });
-    Cnc { hub: Hub::new(store::Store::open(dir), sink), server: Default::default() }
+    Cnc { hub: Hub::new(store::Store::open(dir.clone()), runs::Runs::open(dir.clone()), sink), server: Default::default(), advert: Default::default(), settings: Settings::open(dir) }
+}
+
+/// Starts the LAN server at launch when the user asked for it; call once the state is managed.
+pub fn autostart(app: &AppHandle) {
+    if !app.state::<Cnc>().settings.get().autostart {
+        return;
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let _ = start_server(&app, &app.state::<Cnc>()).await;
+    });
 }
 
 fn is_active(state: JobState) -> bool {
@@ -83,7 +102,26 @@ pub fn cnc_data_save(cnc: State<Cnc>, rev: u64, data: Value) -> Result<u64, Stri
 }
 
 #[tauri::command]
+pub fn cnc_job_program(cnc: State<Cnc>) -> JobProgram {
+    cnc.hub.job_program()
+}
+
+#[tauri::command]
+pub fn cnc_server_settings(cnc: State<Cnc>) -> HubSettings {
+    cnc.settings.get()
+}
+
+#[tauri::command]
+pub fn cnc_server_autostart(cnc: State<Cnc>, on: bool) {
+    cnc.settings.set_autostart(on);
+}
+
+#[tauri::command]
 pub async fn cnc_server_start(app: AppHandle, cnc: State<'_, Cnc>) -> Result<ServerInfo, String> {
+    start_server(&app, &cnc).await
+}
+
+async fn start_server(app: &AppHandle, cnc: &Cnc) -> Result<ServerInfo, String> {
     let mut slot = cnc.server.lock().await;
     if let Some(running) = slot.as_ref() {
         return Ok(running.info.clone());
@@ -95,8 +133,9 @@ pub async fn cnc_server_start(app: AppHandle, cnc: State<'_, Cnc>) -> Result<Ser
     } else {
         server::Assets::Bundled { app: app.clone(), prefix: base.trim_start_matches('/').to_string() }
     };
-    let running = server::start(cnc.hub.clone(), assets, base.to_string()).await.map_err(|e| e.to_string())?;
+    let running = server::start(cnc.hub.clone(), assets, base.to_string(), cnc.settings.get().monitor_code).await.map_err(|e| e.to_string())?;
     let info = running.info.clone();
+    *cnc.advert.lock().unwrap() = Some(discovery::advertise(info.port));
     *slot = Some(running);
     Ok(info)
 }
@@ -106,12 +145,24 @@ pub async fn cnc_server_stop(cnc: State<'_, Cnc>) -> Result<(), String> {
     if let Some(running) = cnc.server.lock().await.take() {
         running.stop();
     }
+    cnc.advert.lock().unwrap().take();
     Ok(())
 }
 
 #[tauri::command]
 pub async fn cnc_server_info(cnc: State<'_, Cnc>) -> Result<Option<ServerInfo>, String> {
     Ok(cnc.server.lock().await.as_ref().map(|r| r.info.clone()))
+}
+
+/// Other hubs on the local network; refused (with the interface name) while a VPN is up.
+#[tauri::command]
+pub async fn cnc_discover() -> Result<discovery::Discovery, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let own = discovery::lan_ips(&discovery::interfaces());
+        discovery::browse(std::time::Duration::from_millis(2500), &own)
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
